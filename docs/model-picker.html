@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Model picker order — Yazi docs</title>
+<meta name="description" content="/model opens a list of the models yazi can run. In the main list the order is deliberate." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html" aria-current="page">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#models">Models and providers</a>
+      </nav>
+      <h1 class="docs__title">Model picker order</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#models">Models and providers</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>7 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>6</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/model-picker.md" rel="noopener">docs/model-picker.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#the-footer-names-the-model-by-its-full-identity"><span class="toc__n mono">01</span><span>The footer names the model by its full identity</span></a></li><li class="toc__item toc__item--2"><a href="#when-the-saved-default-is-managed"><span class="toc__n mono">02</span><span>When the saved default is managed</span></a></li><li class="toc__item toc__item--2"><a href="#the-effort-each-model-remembers"><span class="toc__n mono">03</span><span>The effort each model remembers</span></a></li><li class="toc__item toc__item--2"><a href="#the-effort-menu-follows-the-model"><span class="toc__n mono">04</span><span>The /effort menu follows the model</span></a></li><li class="toc__item toc__item--2"><a href="#picking-a-model-that-is-not-signed-in"><span class="toc__n mono">05</span><span>Picking a model that is not signed in</span></a></li><li class="toc__item toc__item--2"><a href="#sending-an-image"><span class="toc__n mono">06</span><span>Sending an image</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p><code>/model</code> opens a list of the models yazi can run. In the main list the order is
+deliberate:</p>
+<ol class="prose-list--rows"><li><strong>The session's current model.</strong> This is the model you used last in this
+session; it always leads the list, even if another session has used a
+different model more recently.</li><li><strong>The recent history.</strong> The ten most recently used models across sessions,
+newest first. The list is stored in the <code>recent_models</code> UI preference, so it
+survives a restart.</li><li><strong>Configured providers, then pinned models.</strong> Models whose provider has a
+stored login come before the rest; Prime Inference models are pinned next.</li><li><strong>The catalog tail</strong>, ordered by provider and then by model id.</li></ol>
+<p>Typing in the search box filters the list but keeps the same recency order:
+among matches, the recent history leads, then configured and pinned entries,
+and only then match quality. The current model breaks a tie at the end. A
+filtered list therefore favours what you used before over a technically closer
+match.</p>
+<p>The <code>scoped</code> tab keeps the session's own model list in the order the session
+recorded it; the current model is selected there too when it is present.</p>
+</div>
+<section class="prose-section"><h2 id="the-footer-names-the-model-by-its-full-identity">The footer names the model by its full identity<a class="prose-anchor" href="#the-footer-names-the-model-by-its-full-identity" aria-label="Link to this section">#</a></h2>
+<p>The footer's model segment (and the <code>/model</code> panel's header line) is the
+model's full identity — <code>provider/model-id</code>, with the reasoning effort after a
+colon: <code>nanogpt/z.ai/glm-5.3-flash:medium</code> — not the catalog's display name.
+The effort suffix is omitted when the model has none, and a narrow footer
+shortens the segment from the left.</p>
+<p>The panel's rows keep the catalog display name and the trailing provider
+label, the way they always did; only the footer names the full identity. The
+footer name is <code>modelView.key</code> plus the effort in
+<code>internal/tui2/app/root_view.go</code>; the row layout is the name column plus
+<code>modelProviderLabel</code> in <code>internal/tui2/app/model_panel.go</code>. Both are pinned by
+<code>TestFooterShowsTheFullModelIdentity</code> and
+<code>TestModelPanelRowsKeepTheDisplayNameAndTheProviderLabel</code>
+(<code>internal/tui2/app/model_identity_test.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="when-the-saved-default-is-managed">When the saved default is managed<a class="prose-anchor" href="#when-the-saved-default-is-managed" aria-label="Link to this section">#</a></h2>
+<p>If <code>config.json</code> (home-manager) manages the saved default provider/model pair,
+a <code>/model</code> switch or a picker confirm changes only the session's live model.
+The status line then says so, in the daemon's own sentence: <em>"the session model
+changed, but the saved default pair (default_provider, default_model) is
+managed by config.json (home-manager) and was not updated; change it there and
+reload"</em>. The model flow never writes the managed pair itself — change the pair
+in <code>config.json</code> and reload. The web chat behaves the same: picking a model in the composer's
+model menu switches the open conversation, and the daemon's sentence shows
+under the composer as a status line (not an error); the page never writes the
+pair itself (<code>web/src/lib/modelswitch.ts</code>). Pinned by
+<code>TestModelSwitchWhileTheDefaultIsManagedSaysSo</code>
+(<code>internal/tui2/app/model_effort_test.go</code>) and
+<code>web/tests/model_managed_note.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="the-effort-each-model-remembers">The effort each model remembers<a class="prose-anchor" href="#the-effort-each-model-remembers" aria-label="Link to this section">#</a></h2>
+<p>Reasoning models show an effort level next to the model name, and <code>Left</code>/<code>Right</code>
+move it. Two behaviours make the level stick:</p>
+<ul class="prose-list--rows"><li><strong>The level you pick is the level you get.</strong> Picking a model and changing its
+effort applies both in one step: the model switch happens first and the
+effort is written right after it, so the daemon's model switch — which resets
+the session's stored reasoning — can no longer wipe the level you just chose.
+Before, the first effort change after picking a model silently arrived at the
+previous level, and only a second change stuck.</li><li><strong>Each recently used model remembers the effort it was last confirmed with.</strong>
+The list is the <code>model_efforts</code> UI preference, kept to ten entries like
+<code>recent_models</code>. The panel opens every remembered model at its own level, and
+confirming a model without touching the effort reuses it, so switching
+between two models that run at different levels does not drag one level over
+to the other. A model with no memory yet behaves as before: the session
+resolves its own level.</li></ul>
+<p>Example: you run <code>openai/gpt-5</code> at <code>high</code> and <code>deepseek/deepseek-v4.1</code> at
+<code>low</code>. Open <code>/model</code>, see <code>gpt-5</code> already showing <code>high</code> and the DeepSeek row
+showing <code>low</code>, pick either, press Enter, and the effort travels with the model
+— no re-adjusting after every switch. Change the level with <code>←</code>/<code>→</code> when you
+want a different one; the change applies at once and is remembered.</p>
+<p>The level memory is <code>loadModelPanelData</code>/<code>newModelPanelState</code> and the confirm
+path in <code>model_panel.go</code>'s <code>key</code>, with the write in <code>Commands.recordModelEffort</code>
+(<code>internal/tui2/app/commands_misc.go</code>). The ordered model-plus-effort effect is
+<code>Commands.setModelEffort</code> in the same file, pinned by
+<code>TestTheEffortChangeSurvivesTheModelSwitch</code>; the memory is pinned by
+<code>TestModelPanelOpensAtTheRememberedEffort</code>,
+<code>TestPickingAModelWithoutTouchingEffortReusesTheRememberedEffort</code> and
+<code>TestConfirmingAModelRemembersItsEffort</code> (<code>internal/tui2/app/model_effort_test.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="the-effort-menu-follows-the-model">The /effort menu follows the model<a class="prose-anchor" href="#the-effort-menu-follows-the-model" aria-label="Link to this section">#</a></h2>
+<p><code>/effort</code> opens a selector over the effort levels the session's CURRENT model
+supports — the same <code>selectableLevels</code> the picker's effort squares come from —
+so a model that advertises <code>off/low/medium/high</code> offers exactly those four
+rows and never <code>minimal</code>, <code>xhigh</code> or <code>max</code>. The highlight starts on the level
+in effect (the session's stored reasoning), so <code>Enter</code> re-applies what the
+session already runs instead of dropping it to the first row. When the current
+model supports no reasoning levels at all, <code>/effort</code> reports that —
+<code>Model p/plain supports no reasoning effort levels</code> — instead of offering the
+generic list, every row of which the daemon would refuse. A model the catalog
+does not carry (a custom id, or an ACP agent's own model value) answers
+nothing about support, so there the generic ladder is still offered rather
+than a claim that the model has none.</p>
+<p>The catalog read is <code>Commands.currentModelLevels</code> and the panel is
+<code>Commands.reasoningPanel</code> (<code>internal/tui2/app/commands_misc.go</code>), pinned by
+<code>TestEffortMenuListsOnlyTheCurrentModelsLevels</code>,
+<code>TestEffortMenuOpensOnTheLevelInEffect</code>,
+<code>TestEffortOnAModelWithoutLevelsReportsIt</code> and
+<code>TestEffortMenuFallsBackWhenTheCatalogLacksTheModel</code>
+(<code>internal/tui2/app/reasoning_panel_test.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="picking-a-model-that-is-not-signed-in">Picking a model that is not signed in<a class="prose-anchor" href="#picking-a-model-that-is-not-signed-in" aria-label="Link to this section">#</a></h2>
+<p>Choosing a model does not need a credential. <code>/model</code> -&gt; Enter on an Anthropic
+model on a machine with no Anthropic key switches the session to it and says
+<code>Model: anthropic/claude-fable-5-1</code>; the picker closes and the header shows the
+new model. The picker marks such a row <code>require sign in</code>, so you can see what
+will need a login before you pick it.</p>
+<p>The credential is needed for the first prompt, not for the switch. Sending one
+to a provider that has no key or login is refused before any request is made,
+and the refusal names the fix:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>No API key or login for provider &quot;anthropic&quot;. Add one with /login anthropic before sending.</code></pre></div>
+<p>That message appears in the transcript, where it stays, and the draft comes
+back to the composer so nothing is lost. The same refusal covers every provider
+that takes a credential - <code>openai</code>, <code>anthropic</code>, <code>google</code>, <code>mistral</code>,
+<code>opencode-go</code>, <code>nanogpt</code>, <code>openai-codex</code> and the rest - and the message always
+names that provider. An ACP agent is different: it is refused when you pick it,
+with <code>... is not connected; connect it with /acp &lt;agent&gt; or /acp connect &lt;agent&gt;</code>, because the agent's own CLI owns its login.</p>
+<p>To fix a refusal, run <code>/login &lt;provider&gt;</code> (or export the provider's API key, for
+example <code>ANTHROPIC_API_KEY</code>) and send the message again; the restored draft is
+already in the composer.</p>
+<p>The switch is <code>Commands.setModel</code> in <code>internal/tui2/app/commands_misc.go</code>; the
+refusal is <code>ensurePromptCredential</code> in <code>internal/app/service_handle.go</code>; the
+transcript half is <code>sendFailed</code> in <code>internal/tui2/app/root_events.go</code>, pinned by
+<code>TestFailedSendPutsTheActionableErrorInTheTranscript</code>, and the per-provider
+table by <code>TestPromptRefusesEveryProviderWithoutACredential</code> in
+<code>internal/app/prompt_credential_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="sending-an-image">Sending an image<a class="prose-anchor" href="#sending-an-image" aria-label="Link to this section">#</a></h2>
+<p>An image (a pasted screenshot, a dragged file, or an image a tool returned) can
+only go to a model that accepts image input. When the session's model does not,
+yazi refuses the message before anything is sent and says what you can do:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>image routing: model mistral/devstral-medium-latest does not support images; switch the
+session to an image-capable model with /models (for example mistral/mistral-medium-2604,
+mistral/mistral-small-latest, mistral/mistral-large-latest), or send the message without
+the image</code></pre></div>
+<p>The examples are image-capable models of the same provider, so they work with the
+login you already have; when that provider has none, the message only points at
+<code>/models</code>. The text comes from <code>noImageModelError</code> in <code>internal/imageroute/route.go</code>
+(<code>TestNoFallbackIsActionable</code>). The refusal happens before the message is stored
+(<code>refuseImagesBeforeStore</code> in <code>internal/app/session_settings.go</code>), so the
+composer keeps the draft and a failed send leaves nothing behind. Images
+already in the conversation follow a different rule: on a model that cannot
+display them they are replaced with
+<code>[image omitted: this model does not display images]</code> in the request instead
+of refusing every later turn — see
+<a href="pasting-images.html#images-already-in-the-conversation">Pasting images</a>.</p>
+<p>Whether a model takes images comes from the provider's own model list. For the
+ChatGPT login (<code>openai-codex</code>) that is the <code>input_modalities</code> field of each model;
+a list without the field is read as text and image (<code>CatalogProvider</code> in
+<code>internal/provider/codex/models.go</code>,
+<code>TestCatalogProviderCarriesImageInput</code>). Before this was read, every
+<code>openai-codex</code> model was treated as text-only and a pasted screenshot was refused.
+A model list stored by an older yazi can still say text-only for up to six hours;
+<code>/refresh openai-codex</code> re-reads it now (see <a href="model-refresh.html">Refreshing model lists</a>).</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="pasting-images.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Pasting images into the composer</span></a></li><li><a class="rel__item" href="model-refresh.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Refreshing model lists</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="footer-statistics.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Footer statistics</span></a></li><li><a class="rel__item" href="pasting-images.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Pasting images into the composer</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="reply-pictures.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Pictures in replies</span></a><a class="pager__link pager__link--next" href="model-refresh.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Refreshing model lists</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#the-footer-names-the-model-by-its-full-identity" data-toc-link><span class="toc__n mono">01</span><span>The footer names the model by its full identity</span></a></li><li class="toc__item toc__item--2"><a href="#when-the-saved-default-is-managed" data-toc-link><span class="toc__n mono">02</span><span>When the saved default is managed</span></a></li><li class="toc__item toc__item--2"><a href="#the-effort-each-model-remembers" data-toc-link><span class="toc__n mono">03</span><span>The effort each model remembers</span></a></li><li class="toc__item toc__item--2"><a href="#the-effort-menu-follows-the-model" data-toc-link><span class="toc__n mono">04</span><span>The /effort menu follows the model</span></a></li><li class="toc__item toc__item--2"><a href="#picking-a-model-that-is-not-signed-in" data-toc-link><span class="toc__n mono">05</span><span>Picking a model that is not signed in</span></a></li><li class="toc__item toc__item--2"><a href="#sending-an-image" data-toc-link><span class="toc__n mono">06</span><span>Sending an image</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Usage: plan limits and token totals — Yazi docs</title>
+<meta name="description" content="The Usage page answers two questions in one place, in the terminal and in the browser." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html" aria-current="page">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#models">Models and providers</a>
+      </nav>
+      <h1 class="docs__title">Usage: plan limits and token totals</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#models">Models and providers</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>36 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>9</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/usage.md" rel="noopener">docs/usage.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#opening-it"><span class="toc__n mono">01</span><span>Opening it</span></a></li><li class="toc__item toc__item--3"><a href="#keys-in-the-terminal"><span>Keys in the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-page-shows"><span class="toc__n mono">02</span><span>What the page shows</span></a></li><li class="toc__item toc__item--2"><a href="#where-the-numbers-come-from"><span class="toc__n mono">03</span><span>Where the numbers come from</span></a></li><li class="toc__item toc__item--3"><a href="#per-account"><span>Per account</span></a></li><li class="toc__item toc__item--3"><a href="#card-states"><span>Card states</span></a></li><li class="toc__item toc__item--2"><a href="#refresh-rules"><span class="toc__n mono">04</span><span>Refresh rules</span></a></li><li class="toc__item toc__item--3"><a href="#when-an-endpoint-answers-429"><span>When an endpoint answers 429</span></a></li><li class="toc__item toc__item--3"><a href="#reading-it-yourself"><span>Reading it yourself</span></a></li><li class="toc__item toc__item--2"><a href="#privacy-and-security"><span class="toc__n mono">05</span><span>Privacy and security</span></a></li><li class="toc__item toc__item--2"><a href="#the-footer-chip"><span class="toc__n mono">06</span><span>The footer chip</span></a></li><li class="toc__item toc__item--2"><a href="#totals-and-statistics"><span class="toc__n mono">07</span><span>Totals and statistics</span></a></li><li class="toc__item toc__item--3"><a href="#kinds-of-token"><span>Kinds of token</span></a></li><li class="toc__item toc__item--3"><a href="#cost-and-plan"><span>Cost and &quot;plan&quot;</span></a></li><li class="toc__item toc__item--3"><a href="#session-cost"><span>Session cost</span></a></li><li class="toc__item toc__item--3"><a href="#every-call-counted-once"><span>Every call counted once</span></a></li><li class="toc__item toc__item--3"><a href="#periods-days-and-scope"><span>Periods, days and scope</span></a></li><li class="toc__item toc__item--3"><a href="#number-formats"><span>Number formats</span></a></li><li class="toc__item toc__item--2"><a href="#the-usage-limits-notification"><span class="toc__n mono">08</span><span>The Usage limits notification</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">09</span><span>Limits</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The <strong>Usage</strong> page answers two questions in one place, in the terminal and in the
+browser:</p>
+<ul class="prose-list--rows"><li><strong>How close am I to my plan's limits?</strong> The ChatGPT, Claude, Antigravity and
+OpenCode Go plans, and the per-minute rate limits of the OpenAI and Anthropic API
+keys.</li><li><strong>How much have I used with yazi?</strong> Tokens and cost per provider for today, this
+week, this month or all time, with a chart of the last 30 days, a table per model
+and the sessions that used the most.</li></ul>
+<p>It reads only what yazi already has or what the provider tells it about your own
+account. Nothing is fetched in the background: the page asks the providers' usage
+endpoints only while it is open.</p>
+</div>
+<section class="prose-section"><h2 id="opening-it">Opening it<a class="prose-anchor" href="#opening-it" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Where</th><th>How</th></tr></thead><tbody><tr><td>Terminal</td><td>Type <code>/usage</code>, or click the limit chip in the footer when it shows (only while the selected model is at a limit).</td></tr><tr><td>Web, sidebar</td><td>The <strong>Usage</strong> row under <strong>New chat</strong>. It took the place of the old <strong>Plugins &amp; skills</strong> row, which only opened Settings › Plugins; plugins are still in Settings › Plugins and in the command palette (⌘K / Ctrl+K, <em>Plugins</em>).</td></tr><tr><td>Web, anywhere</td><td>Type <code>/usage</code> in the composer, pick <strong>Usage</strong> in the command palette, or click the limit chip in the composer's meta row.</td></tr></tbody></table></div>
+<p>On a phone the page is the full-screen main view and the drawer closes, as for the
+Specs page.</p>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>/usage</code> is a built-in command, <code>web</code> mode <code>page</code> (<code>internal/commands/commands.go</code>,
+<code>Usage</code> and <code>webModes</code>); the terminal opens the page in <code>Commands.usageOpen</code>
+(<code>internal/tui2/app/commands_usage.go</code>, <code>TestUsageCommandOpensThePageWithAViewRead</code> in
+<code>internal/tui2/app/usage_page_test.go</code>) and the web in <code>SlashStore</code> (<code>web/src/lib/slash.svelte.ts</code>,
+<code>case &#x27;usage&#x27;</code>; <code>/usage opens the page and puts the phone drawer away</code> in
+<code>web/tests/usage_store.test.ts</code>). The sidebar row is in <code>web/src/ui/sidebar/Sidebar.svelte</code>
+(<code>openUsage</code>), the palette entry is <code>action:usage</code> in <code>web/src/lib/palette.ts</code>. The row
+replacing <em>Plugins &amp; skills</em> and plugins staying reachable are pinned by
+<code>the sidebar row &quot;Usage&quot; replaces &quot;Plugins &amp; skills&quot; and puts the phone drawer away</code> and
+<code>plugins stay reachable: Settings › Plugins and the palette&#x27;s Plugins entry</code>
+(<code>web/tests/ui_usage.test.ts</code>).</p></details>
+<h3 id="keys-in-the-terminal">Keys in the terminal<a class="prose-anchor" href="#keys-in-the-terminal" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Key</th><th>Does</th></tr></thead><tbody><tr><td>Up / Down</td><td>move between the account cards, the model rows and the top sessions</td></tr><tr><td>Home / End</td><td>first / last row</td></tr><tr><td>Left / Right</td><td>change the period: Today · Week · Month · All time</td></tr><tr><td>s</td><td>switch the scope between <em>All workspaces</em> and <em>This workspace</em></td></tr><tr><td>Enter</td><td>on a top session, close the page and open that session; on a model row in a terminal narrower than 74 columns, open or fold its details</td></tr><tr><td>r</td><td>refresh now (asks the endpoints again, see <a href="#refresh-rules">Refresh rules</a>)</td></tr><tr><td>Esc</td><td>close the page</td></tr></tbody></table></div>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>Usage.HandleKey</code> and <code>Usage.activate</code> in <code>internal/tui2/app/panels/usage.go</code>
+(<code>usageWide = 74</code>); <code>TestUsageKeys</code> and <code>TestUsageEnterOpensASession</code> in
+<code>internal/tui2/app/panels/usage_test.go</code>.</p></details>
+<p>The web page has the same controls as buttons: the period and scope chips above
+Totals, a <strong>Refresh</strong> button in the page header, and a click on a top session
+(<code>web/src/ui/usage/UsagePage.svelte</code>).</p>
+</section>
+<section class="prose-section"><h2 id="what-the-page-shows">What the page shows<a class="prose-anchor" href="#what-the-page-shows" aria-label="Link to this section">#</a></h2>
+<p>The page has three sections, with the same words in both clients.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Usage
+
+Limits
+› ChatGPT plan                                                              now
+    5h              ━━━━━━━━━━━━━━━─────────         62%  resets 15:40
+    Week            ━━━━━━━━━━──────────────         41%  resets Mon 09:00
+    Credits         1,840 left
+  OpenAI API key  managed                                             2 min ago
+    Requests/min    ━───────────────────────  4,812 left  of 5,000
+    Tokens/min      ━━━━━───────────────────  1.62M left  of 2M
+  Claude plan                                                               now
+    5h              ━━━━━━━━━━━━━━━━━━━━━───         86%  resets 14:20
+    7d              ━━━━━━━━━━━━━───────────         54%  resets Fri 08:00
+    7d Opus         ━━━━━━━━━━━━━━━━━───────         71%  resets Fri 08:00
+    7d Sonnet       ━━━━━━──────────────────         23%  resets Fri 08:00
+  Anthropic API key                                                   ⠋ Loading
+    Requests/min    ────────────────────────           …
+  Antigravity                                                               now
+    Gemini 3 Pro    ━━━━━━━━━━━─────────────         47%  resets 18:05
+  Google API key                                                      1 min ago
+    Limits          Not reported
+    Last refusal    14:02 · retry in 38s
+
+Totals   Today · Week · Month · All time   All workspaces · This workspace
+  10.31M tokens · $8.28 · 410 calls · cache hit 79%
+  ▬ Input 1.48M   ▬ Output 410k   ▬ Reasoning 230k
+  ▬ Cache read 7.62M   ▬ Cache write 570k
+  Provider                Tokens      Cost
+  ChatGPT plan             2.14M      plan
+  OpenAI API key           1.42M     $3.18
+  ...
+  Total                   10.31M     $8.28
+
+Statistics   last 30 days
+  Tokens per day  (a stacked column chart, one colour per kind of token)
+  Model               Calls   Input  Output Cache rd   Cost  TTFT  tok/s
+  gpt-5.1-codex          84    260k     90k    1.73M   plan  1.9s     74
+  ...
+  Top sessions
+  Fix provider retries          yazi                 3.12M   $1.94
+  ...
+  ↑↓ move · ←→ period · s scope · Enter open session · r refresh · Esc close</code></pre></div>
+<p>This is the terminal page at 80 columns painted from the test fixture
+(<code>usageFixture</code> in <code>internal/tui2/app/panels/usage_fixture_test.go</code>; a few rows are cut
+here). <code>TestUsagePageMatchesTheMockupAt80</code> and <code>TestUsagePageMatchesTheMockupAt40</code>
+(<code>internal/tui2/app/panels/usage_test.go</code>) hold the page to the approved mockup at 80
+and 40 columns; at 40 the rows stack, the chart lies on its side for the last 14 days
+and each model row folds. A label or value longer than the mockup's columns widens its
+column instead of being cut (<code>TestUsageLongLabelsAndValuesFit</code>), and in fullscreen mode
+the page takes the header picture's place with it, so iTerm2 and sixel terminals paint
+its first columns (<code>TestAFullScreenPageReleasesTheHeaderPicture</code> in
+<code>internal/tui2/app/usage_logo_test.go</code>). The web page draws the same answer
+(<code>the page draws Limits, Totals and Statistics from the answer, in the contract&#x27;s words</code>,
+<code>web/tests/ui_usage.test.ts</code>).</p>
+<ul class="prose-list--rows"><li><strong>Limits</strong> - one card per account (below), each with how old its values are.</li><li><strong>Totals</strong> - for the chosen period and scope: all tokens, the billed cost, the number
+of calls, the cache hit rate, the five kinds of token, and one row per provider.</li><li><strong>Statistics</strong> - tokens per day for the last 30 days, a table per model (calls, tokens
+by kind, cost, median time to first token, median output tokens per second) and the
+five sessions that used the most tokens.</li></ul>
+<p>Every word and number format on the page comes from one place, the daemon's answer and
+the tables in <code>internal/usage/report.go</code> (<code>StateLabels</code>, <code>PeriodLabels</code>,
+<code>TokenKindLabels</code>, <code>ChipFor</code>, <code>ResetLabel</code>) and <code>internal/usage/format.go</code>, so the two
+clients cannot word the same state differently.</p>
+</section>
+<section class="prose-section"><h2 id="where-the-numbers-come-from">Where the numbers come from<a class="prose-anchor" href="#where-the-numbers-come-from" aria-label="Link to this section">#</a></h2>
+<p>There are two sources for limits, and one for totals:</p>
+<ol class="prose-list--rows"><li><strong>Reply headers.</strong> Every reply from a provider already carries rate-limit headers.
+yazi reads them from the response it has anyway, so this costs no request at all.
+The provider clients for <code>openai</code>, <code>anthropic</code>, <code>google</code> and the ChatGPT sign-in
+(<code>openai-codex</code>) are built with a transport that looks at each reply and hands it
+back unchanged (<code>usageCaptureTransport</code> in <code>internal/app/usage_capture.go</code>; pinned by
+<code>TestUsageHeadersAreCapturedFromTheReplyWithNoExtraRequest</code> in
+<code>internal/app/usage_get_test.go</code>). Custom providers are not read.</li><li><strong>Usage endpoints.</strong> Four accounts have numbers no header carries: weekly
+windows, credits, per-model quotas and OpenCode Go's rolling, weekly and monthly
+windows. yazi asks their usage endpoints, one request each, but only while a
+Usage page is open (<code>internal/usage/endpoints.go</code>); OpenCode Go has no headers at
+all, so its endpoint is the only source.</li><li><strong>yazi's own records.</strong> Totals and Statistics are computed from the usage row yazi
+writes for every provider call (<code>usage_events</code> in the session store;
+<code>Store.UsageReport</code> in <code>internal/store/usage_report.go</code>).</li></ol>
+<h3 id="per-account">Per account<a class="prose-anchor" href="#per-account" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Card</th><th>What it shows</th><th>From</th></tr></thead><tbody><tr><td><strong>ChatGPT plan</strong> (the ChatGPT sign-in, provider <code>openai-codex</code>)</td><td>The 5-hour and weekly windows as % used with their reset time, one row per window of each <strong>per-model limit</strong> (<code>GPT-5.3-Codex-Spark 5h</code>, <code>GPT-5.3-Codex-Spark Week</code>), and the <strong>credit balance</strong></td><td>Headers <code>x-codex-primary-*</code> and <code>x-codex-secondary-*</code> on every reply (<code>-used-percent</code>, <code>-window-minutes</code>, <code>-reset-at</code> in unix seconds, else <code>-reset-after-seconds</code>), and the same set for each per-model limit, <code>x-&lt;limit&gt;-primary-*</code> / <code>x-&lt;limit&gt;-secondary-*</code> with its name in <code>x-&lt;limit&gt;-limit-name</code>. The endpoint <code>GET https://chatgpt.com/backend-api/wham/usage</code>: <code>rate_limit.primary_window</code> / <code>secondary_window</code>, <code>additional_rate_limits</code> (each <code>metered_feature</code>, <code>limit_name</code> and its own <code>rate_limit</code> windows) and <code>credits</code> (<code>has_credits</code>, <code>unlimited</code>, <code>balance</code>).</td></tr><tr><td><strong>OpenAI API key</strong></td><td><strong>Requests/min</strong> and <strong>Tokens/min</strong>, shown as what is left: <code>4,812 left of 5,000</code></td><td>Headers <code>x-ratelimit-limit-*</code>, <code>x-ratelimit-remaining-*</code> and <code>x-ratelimit-reset-*</code> for <code>requests</code> and <code>tokens</code> (the reset is a duration such as <code>6m0s</code>). No endpoint.</td></tr><tr><td><strong>Claude plan</strong> (an Anthropic sign-in token)</td><td>The 5-hour and 7-day windows; with the page open also <strong>7d Opus</strong> and <strong>7d Sonnet</strong></td><td>Headers <code>anthropic-ratelimit-unified-5h-utilization</code> / <code>-5h-reset</code> and <code>-7d-utilization</code> / <code>-7d-reset</code> (a fraction, 0.26 is 26%). The endpoint <code>GET https://api.anthropic.com/api/oauth/usage</code>: <code>five_hour</code>, <code>seven_day</code>, <code>seven_day_opus</code>, <code>seven_day_sonnet</code> (a percent, with <code>resets_at</code>).</td></tr><tr><td><strong>Anthropic API key</strong></td><td><strong>Requests/min</strong>, <strong>Input/min</strong>, <strong>Output/min</strong> as what is left</td><td>Headers <code>anthropic-ratelimit-{requests,input-tokens,output-tokens}-{limit,remaining,reset}</code> (the reset is an RFC 3339 time). No endpoint.</td></tr><tr><td><strong>Antigravity</strong> (the Google Antigravity sign-in)</td><td>One row per model with a quota, as % used, with its reset time</td><td>The endpoint <code>POST &lt;Antigravity endpoint&gt;/v1internal:fetchAvailableModels</code> with your project: each model's <code>quotaInfo.remainingFraction</code> and <code>resetTime</code>. Google reports what is <strong>left</strong>; yazi shows what is <strong>used</strong> (1 − remaining). A quota with a reset time and no fraction is used up. No headers.</td></tr><tr><td><strong>Google API key</strong></td><td><strong>Limits · Not reported</strong>, and the last time Google refused a call with its retry time: <code>Last refusal 14:02 · retry in 38s</code></td><td>Google sends no limit headers. A <code>429</code> reply's <code>Retry-After</code> header, or the <code>retryDelay</code> of the body's <code>google.rpc.RetryInfo</code>, becomes the refusal (at most a week).</td></tr><tr><td><strong>OpenCode Go</strong> (provider <code>opencode-go</code>)</td><td><strong>5h</strong>, <strong>Week</strong> and <strong>Month</strong> windows, as % used with their reset times; a rate-limited window reads <code>100%</code></td><td>The endpoint <code>GET https://opencode.ai/zen/go/v1/usage</code> with the stored <code>opencode-go</code> key: <code>usage.rolling</code>, <code>usage.weekly</code> and <code>usage.monthly</code>, each with <code>status</code> (<code>ok</code>, <code>rate-limited</code>, or omitted as <code>ok</code>), <code>percent</code> (0–100) and <code>resetsAt</code> (RFC 3339). A <code>rate-limited</code> window reads as 100% used whatever <code>percent</code> says (even when it is absent or lower). A missing, null or malformed window is skipped on its own; an unknown status or a missing or malformed percent skips that window; a malformed or wrong-typed <code>resetsAt</code> drops only the reset; an answer with no readable window at all is <strong>Unexpected answer</strong> and keeps the old values. No headers.</td></tr></tbody></table></div>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p>the header families and their units are in <code>ParseReply</code> and its helpers in
+<code>internal/usage/headers.go</code>, tested with recorded header sets, missing and malformed
+values included, by <code>TestParseReplyWindows</code>, <code>TestParseReplyWithoutRelevantHeaders</code>,
+<code>TestParseReplyGoogleRefusal</code> and <code>TestParseReplyCapsRetryAfter</code>
+(<code>internal/usage/headers_test.go</code>). The endpoints and their shapes are in
+<code>ChatGPTEndpoint</code>, <code>ClaudeEndpoint</code>, <code>AntigravityEndpoint</code> and <code>OpenCodeGoEndpoint</code>
+(<code>internal/usage/endpoints.go</code>), tested by <code>TestChatGPTEndpointFetch</code>,
+<code>TestChatGPTUsageShapes</code>, <code>TestClaudeEndpointFetch</code>, <code>TestAntigravityEndpointFetch</code>,
+<code>TestOpenCodeGoEndpointFetch</code> and <code>TestOpenCodeGoRecordedShapes</code>
+(<code>internal/usage/endpoints_test.go</code>). The Google refusal's body is read only on a 429,
+at most 64 KiB, and put back so the provider still reads the whole body
+(<code>usageRefusalPeek</code>, <code>internal/app/usage_capture.go</code>).</p></details>
+<p><strong>OpenCode Go's 401, 403 and unreadable answers.</strong> A <code>401</code> or <code>403</code> whose body is
+OpenCode's own JSON error (<code>AuthError</code> for a missing or unknown key, <code>EntitlementError</code>
+for no OpenCode Go plan) is an <code>AbsentError</code>. With no earlier numbers the account is left
+out of the Usage page. Once the card has numbers, it keeps them and
+reads <strong>Unavailable</strong> with <strong>Sign-in rejected</strong> (401) or <strong>OpenCode Go plan required</strong>
+(403). A non-JSON 401/403 — an HTML proxy or WAF page, plain text or another JSON error
+— is <strong>Unexpected answer</strong> and keeps the old values too. An unreadable <code>200</code> (malformed
+JSON, no <code>usage</code> object, or no readable window) is also <strong>Unexpected answer</strong> and never
+wipes good data; a wrong-typed or malformed <code>resetsAt</code> drops only the reset. The fixed
+phrase, never a URL, token, response body or server message, is all a client sees.
+Proof: <code>OpenCodeGoEndpoint.Fetch</code>, <code>isOpenCodeGoErrorBody</code>, <code>AbsentError</code> and
+<code>parseOpenCodeGoUsage</code> (<code>internal/usage/endpoints.go</code>), <code>usageTracker.finishFetch</code>
+(<code>internal/app/usage_state.go</code>); <code>TestOpenCodeGoEndpointAbsentStatuses</code>,
+<code>TestOpenCodeGoRecordedShapes</code> and <code>TestOpenCodeGoBadResetDropsOnlyTheReset</code>
+(<code>internal/usage/endpoints_test.go</code>); <code>TestOpenCodeGoAbsentStatusesLeaveTheAccountOut</code>,
+<code>TestOpenCodeGoRejectedAfterAnswerKeepsWindowsUnavailable</code> and
+<code>TestOpenCodeGoMissingAndMalformedWindows</code> (<code>internal/app/usage_get_test.go</code>).</p>
+<p><strong>OpenCode Go's dollar allowance is not read.</strong> OpenCode Go chat replies carry no usage
+windows in headers, and the inference API adds <code>usage.opencode.allowance</code> (a dollar
+amount toward the monthly limit) to the final usage object. It has no window id, used
+percent or reset time, so it cannot fill a window row, and yazi's provider code does not
+parse it (<code>internal/provider/openai/openai.go</code> and <code>internal/provider/codex/stream.go</code>
+read only the token counts; see the note in <code>internal/usage/endpoints.go</code>). The card's three windows come only from the
+usage endpoint (<code>TestOpenCodeGoUsageEndpointThroughTheDaemon</code>, <code>internal/app/usage_get_test.go</code>).</p>
+<p><strong>Per-model windows.</strong> Some ChatGPT plans have extra caps for one model, each with its
+own 5-hour and weekly window. yazi shows them on the ChatGPT card after the plan's own
+windows, named "&lt;limit name&gt; &lt;window&gt;" and sorted by name. Each window's id is
+<code>model:&lt;metered feature&gt;/&lt;slot&gt;</code> (for example <code>model:codex_bengalfox/primary</code>): the
+metered feature is the backend's own id for the limit, while the limit name is only
+display text, so a renamed model keeps its window, its chip and the notifications
+already sent for it. A reply's <code>x-codex-bengalfox-*</code> headers and the endpoint's
+<code>metered_feature: &quot;codex_bengalfox&quot;</code> name the same window, so the newer value wins as
+for any other window; when a reply spells one family two ways (<code>x-codex-bengalfox-*</code>
+and <code>x-codex_bengalfox-*</code>), the first in alphabetical order is read, on every reply.
+They count for the footer chip and the "Usage limits" notification like the 5-hour and
+weekly windows. A limit name and an Antigravity model name are server text: escape
+sequences and control characters are removed, a name is cut so the whole label fits 64
+characters, an id longer than 128 bytes is dropped, and a card shows at most 32
+per-model windows (yazi looks at no more than 128 entries of the endpoint's list, and
+reads no per-model headers from a reply with more than 256 <code>x-</code> headers or more than
+64 KiB of headers). Proof: <code>chatGPTModelWindows</code> and <code>codexHeaderWindows</code>
+(<code>internal/usage/endpoints.go</code>, <code>internal/usage/headers.go</code>), tested by
+<code>TestChatGPTUsageModelLimits</code>, <code>TestParseReplyCodexModelLimitFamilies</code>,
+<code>TestCodexFamilyCollisionIsDeterministic</code>, <code>TestChatGPTModelEntriesAreCapped</code> and
+<code>TestCodexModelFamiliesAreBounded</code>; the field names follow codex-rs
+(<code>codex-rs/codex-backend-openapi-models/src/models/additional_rate_limit_details.rs</code>).</p>
+<p><strong>ChatGPT window ids follow the slot.</strong> Every ChatGPT window, the plan's own and a
+per-model one, is keyed by the slot the backend reports it in, <code>primary</code> or
+<code>secondary</code>; the label says its length (<code>5h</code>, <code>Week</code>, <code>2h</code>, or <code>Primary</code>/<code>Secondary</code>
+when the length is not given). The reply headers may leave the length out while the
+endpoint always gives it, so an id built from the length would show one window twice.
+Proof: <code>codexWindow</code> (<code>internal/usage/headers.go</code>), tested by
+<code>TestCodexHeaderAndEndpointShareIDs</code> with and without the length on either side.</p>
+<p><strong>Per-minute caps.</strong> A ChatGPT window shorter than an hour (<code>1m</code>) is a per-minute cap:
+it is shown with its used share but never raises the footer chip or the "Usage limits"
+notification (<code>Window.CountsForLimits</code>, <code>internal/usage/report.go</code>;
+<code>TestCodexSubHourWindowsAreRate</code>, <code>TestChipCountsOnlyHourLongWindows</code>).</p>
+<p><strong>The usage requests identify as the chat requests do.</strong> The ChatGPT and Claude usage
+endpoints are asked with the same sign-in token as the chat requests, so they carry the
+same client identity at the same version: the ChatGPT request sends the Codex
+provider's <code>User-Agent</code> and <code>originator</code>, the Claude request the Claude Code
+<code>User-Agent</code> a Claude plan chat request sends. The version is the one yazi looks up
+once a day for the chat requests (the Codex CLI and Claude Code releases), or the
+release built into yazi when that lookup has no answer. Proof:
+<code>TestUsageRequestsIdentifyAsTheProvider</code> (<code>internal/usage/endpoints_test.go</code>) captures a
+chat request and a usage request and compares them. The OpenCode Go request sends the
+same <code>User-Agent: yazi</code> its chat requests send (<code>OpenCodeGoEndpoint.Fetch</code> in
+<code>internal/usage/endpoints.go</code>; <code>internal/provider/compat/compat.go</code>).</p>
+<p>A value that is missing, malformed or out of range is dropped on its own and never
+turns into an error; a percent is clamped to 0-100. A percent worked out from a fraction
+(Antigravity's remaining share, Claude's utilization headers) is rounded to a millionth
+of a percent before anything rounds it down, so a remaining 0.9 reads 10% used, not 9%
+(<code>percent</code> in <code>internal/usage/headers.go</code>; <code>TestFractionPercentsFloorToTheIntendedValue</code>
+in <code>internal/usage/fraction_percent_test.go</code> checks all 101 two-digit fractions). When the endpoint and the headers
+both report a window, the newer value wins (<code>usageTracker.windowsLocked</code>,
+<code>internal/app/usage_state.go</code>). A window whose reset time has passed reads 0%: it is a
+new window (<code>Window.Effective</code>, <code>internal/usage/report.go</code>).</p>
+<p><strong>Which accounts appear.</strong> Only accounts with something to show are listed. A plan with
+no sign-in is left out, and so is any account with no windows, credits or refusal yet
+(for example before its first reply or endpoint answer). A signed-in plan that is
+still <strong>Loading</strong> stays listed, and an <strong>Unavailable</strong> account stays listed with its
+reason (and any windows it still knows). The list can therefore be empty; when no
+account is left, neither client draws the Limits section — no heading and no blank
+lines — while Totals and Statistics still appear. An API-key card appears only while a
+key is set. The Anthropic credential decides between the two Anthropic cards: a Claude
+sign-in token is the Claude plan, any other key is the Anthropic API key. Sign in or
+change a key in <strong>Settings › Providers</strong> (the terminal's <code>/login</code> opens the same
+providers panel). Proof: <code>usageAccountShown</code> and <code>Service.usageReport</code> in
+<code>internal/app/usage_get.go</code>; <code>TestUsageAccountHidingRuleEveryState</code>,
+<code>TestUsageEndpointIsFetchedOnlyFromAnOpenView</code> and
+<code>TestOpenCodeGoAbsentStatusesLeaveTheAccountOut</code> (<code>internal/app/usage_get_test.go</code>);
+the terminal's <code>TestUsageEmptyAccountsHaveNoLimitsSection</code> and
+<code>TestUsageMixedAccountsWithOpenCodeGo</code> (<code>internal/tui2/app/panels/usage_test.go</code>); the
+web's <code>no accounts: the Limits heading and section are not drawn; Totals still is</code> and
+<code>a not-signed-in card from an old daemon is harmless and offers no Sign in; a loading card a skeleton; the managed tag</code> (<code>web/tests/ui_usage.test.ts</code>). For the headers,
+<code>TestUsageCaptureTransportPicksTheAccount</code> (the account is chosen from which header
+the request carried, <code>Authorization</code> or <code>x-api-key</code>, never from its value).
+Settings › Providers is <code>ProvidersSection.svelte</code> in <code>web/src/ui/settings/</code>, opened by
+<code>/login</code> from <code>web/src/lib/slash.svelte.ts</code>; the terminal <code>/login</code> panel is
+<code>internal/tui2/app/commands_login.go</code>.</p>
+<h3 id="card-states">Card states<a class="prose-anchor" href="#card-states" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>The card says</th><th>Meaning</th></tr></thead><tbody><tr><td><code>now</code>, <code>2 min ago</code>, <code>3 h ago</code></td><td>Fresh: the values shown are the newest yazi has, read that long ago.</td></tr><tr><td><code>Limits · Not reported</code></td><td>Fresh, and the provider has reported no limit yet: a listed account with credits or a refusal but no window (an account with nothing at all is left out).</td></tr><tr><td><code>Loading</code></td><td>A usage endpoint is being asked and nothing is known yet.</td></tr><tr><td><code>Unavailable</code> and a short reason</td><td>The endpoint failed or answered something yazi cannot read. Windows already known stay on the card under the reason.</td></tr><tr><td><code>Rate limited · next try 14:32</code></td><td>A 429 back-off is running: a note under the windows when the card has values, or the reason when it has none. See <a href="#when-an-endpoint-answers-429">When an endpoint answers 429</a>.</td></tr><tr><td><code>Not signed in</code></td><td>A plan with no sign-in. A current daemon leaves it out; an older daemon can still send it, and both clients show the words with no <strong>Sign in</strong> button.</td></tr><tr><td><code>managed</code> (a tag next to the name)</td><td>The key comes from the installation, not from <code>/login</code>: the <code>api_key</code> in <code>config.json</code> (home-manager) or <code>--api-key</code> for the configured provider, or <code>OPENAI_API_KEY</code> when the configured provider is <code>openai</code>.</td></tr></tbody></table></div>
+<p>The reasons are fixed phrases, with one timed exception: <strong>Network error</strong> (also a
+timeout), <strong>Unexpected answer</strong> (an unknown shape, an unreadable 200, a non-OpenCode
+401/403, a redirect or a body over 1 MiB), <strong>Sign-in needs renewal</strong>, <strong>Sign-in
+rejected</strong> and <strong>OpenCode Go plan required</strong> (OpenCode Go's JSON-error 401/403 on a card
+that already has numbers), <strong>Quota endpoint returned 404</strong> (other non-2xx statuses) and
+the 429 line <code>Rate limited · next try 14:32</code> as the reason of a card with no values
+(see <a href="#when-an-endpoint-answers-429">When an endpoint answers 429</a>). They never contain
+a URL, a header value, a token, a response body or a server message. Proof: <code>FetchError</code>
+and <code>StatusReason</code> (<code>internal/usage/endpoints.go</code>), <code>TestEndpointErrorsAreFixedPhrases</code>,
+<code>TestUsageEndpointFailureIsUnavailableWithAFixedReason</code>,
+<code>TestOpenCodeGoEndpointAbsentStatuses</code> (<code>internal/usage/endpoints_test.go</code>),
+<code>TestOpenCodeGoRejectedAfterAnswerKeepsWindowsUnavailable</code> and
+<code>TestUsageRateLimitRetryAfterBacksOffAndNotes</code> (<code>internal/app/usage_get_test.go</code>); the
+card wording <code>TestUsageCardStates</code> and <code>TestUsageNoteBelowWindowsAt80And40</code>
+(<code>internal/tui2/app/panels/usage_test.go</code>) and
+<code>loading, unavailable, not signed in and &quot;Not reported&quot; say so in the contract&#x27;s words</code>
+(<code>web/tests/usage.test.ts</code>). <code>managed</code> is <code>pinnedAPIKey</code>
+(<code>internal/app/provider_credentials.go</code>) read by <code>Service.usageCredentials</code>;
+<code>OPENAI_API_KEY</code> is copied into the configured key only for the <code>openai</code> family
+(<code>internal/config/config.go</code>); <code>TestUsageHeadersSurviveARuntimeReload</code> checks a
+config.json key reads <code>managed</code>.</p>
+<p><strong>The endpoints are undocumented.</strong> <code>wham/usage</code>, <code>/api/oauth/usage</code>,
+<code>fetchAvailableModels</code> and OpenCode Go's <code>/zen/go/v1/usage</code> are what the providers' own
+clients use, not public APIs, and the <code>anthropic-ratelimit-unified-*</code> headers are
+undocumented too. They can change or
+disappear without notice. When one does, its card says <strong>Unavailable</strong> with a reason,
+the header values (if any) stay, and nothing else breaks: there is no error dialog.
+The sources each parser follows are named at the top of <code>internal/usage/headers.go</code> and
+<code>internal/usage/endpoints.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="refresh-rules">Refresh rules<a class="prose-anchor" href="#refresh-rules" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><strong>Headers:</strong> read on every reply, at no extra request. A client with the page or the
+chip showing gets the new values without reopening anything.</li><li><strong>Endpoints:</strong> asked only by a read that comes from an open Usage page (<code>usage.get</code>
+with <code>view: true</code>). An answer is reused for <strong>60 seconds</strong>. The refresh key (<code>r</code>, or the
+web <strong>Refresh</strong> button) ignores that, but one account is still asked at most once
+every <strong>10 seconds</strong>. Each request has a <strong>20 second</strong> deadline, and only <strong>one fetch
+per account</strong> runs at a time. <code>usage.get</code> never waits for a provider: it answers at
+once and the card shows <em>Loading</em> until the fetch lands. OpenCode Go follows the same
+rules: it is asked with the stored <code>opencode-go</code> key, only while a view is open, with
+one request in flight, 60 s reuse, a 10 s refresh gap and a 20 s deadline
+(<code>TestOpenCodeGoUsageEndpointThroughTheDaemon</code>, <code>internal/app/usage_get_test.go</code>;
+<code>TestOpenCodeGoEndpointBodyLimitAndContext</code>, <code>internal/usage/endpoints_test.go</code>). A
+429 from any endpoint overrides the 60 s and 10 s rules: that account is not asked
+again until its next-try time (see <a href="#when-an-endpoint-answers-429">When an endpoint answers 429</a>).</li><li><strong>While the page is open</strong> both clients read again every 60 seconds and on every
+hint; the timer stops when the page closes.</li><li><strong>The hint:</strong> after a reply changed a record, a fetch finished or a usage row was
+written, the daemon broadcasts <code>usage_changed</code> (no payload), at most once every <strong>2
+seconds</strong>; a burst becomes one hint now and one trailing hint.</li><li><strong>The chip</strong> reads <code>usage.get</code> without <code>view</code>, naming the selected model, on
+connect, on every hint and whenever the selected model changes: header records and
+cached endpoint answers only, no request to a provider and no database query. With
+no model selected (no session yet) it reads nothing and shows nothing.</li><li><strong>No background polling.</strong> With no Usage page open, no endpoint is ever asked.</li></ul>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>usage.EndpointTTL</code> and <code>usage.HintInterval</code> (<code>internal/usage/report.go</code>);
+<code>usageRefreshGap</code>, <code>usageFetchTimeout</code>, <code>usageTracker.startFetch</code> and
+<code>usageTracker.changed</code> (<code>internal/app/usage_state.go</code>); <code>Service.usageReport</code>
+(<code>internal/app/usage_get.go</code>). Tests: <code>TestUsageEndpointIsFetchedOnlyFromAnOpenView</code>
+(no request without a view, one in flight, 60 s reuse, the 10 s refresh gap),
+<code>TestUsageEndpointFetchHasADeadline</code>, <code>TestUsageChangedIsCoalesced</code>
+(<code>internal/app/usage_get_test.go</code>); the clients' minute timer and hint:
+<code>TestUsagePageRereadsEveryMinuteOnlyWhileOpen</code>, <code>TestUsageChangedRereadsAnOpenPage</code>,
+<code>TestUsageChangedEventReadsTheChip</code> (<code>internal/tui2/app/usage_page_test.go</code>) and
+<code>every 60 s while open; the timer stops and nothing is sent once the page is left</code>,
+<code>usage_changed with the page closed reads the chip with no view, with no conversation open</code>
+(<code>web/tests/usage_store.test.ts</code>); the web bridge relays the hint:
+<code>TestAPIBridgeRelaysUsageChanged</code> (<code>internal/remoteui/api_usage_test.go</code>).</p></details>
+<h3 id="when-an-endpoint-answers-429">When an endpoint answers 429<a class="prose-anchor" href="#when-an-endpoint-answers-429" aria-label="Link to this section">#</a></h3>
+<p>Anthropic's <code>/api/oauth/usage</code> rate-limits per account, so Claude Code sessions on the
+same account share the cap, and asking too often would keep the Claude card down for
+those sessions too (<a href="https://github.com/anthropics/claude-code/issues/31021" rel="noopener">anthropics/claude-code#31021</a>,
+<a href="https://github.com/anthropics/claude-code/issues/77477" rel="noopener">#77477</a>). yazi therefore
+backs off instead of retrying.</p>
+<ul class="prose-list--rows"><li><strong>After a 429 from any usage endpoint</strong> — ChatGPT, Claude, Antigravity or OpenCode
+Go — that account is not asked again before its next-try time. A readable positive
+<code>Retry-After</code> (seconds or an HTTP date) is clamped to <strong>30 seconds–15 minutes</strong>;
+when it is missing, zero or unreadable the wait per account goes <strong>2, 4, 8, 15 and
+15 minutes</strong> for consecutive 429s. A good answer resets the wait to the first step.
+Once the next-try time has passed the account may be asked again.</li><li><strong>Every way of asking is blocked during the back-off:</strong> the open page's view read,
+a manual refresh (<code>r</code> in the terminal, the web <strong>Refresh</strong> button) and the re-read
+a <code>usage_changed</code> hint triggers all go through <code>usageTracker.startFetch</code>, which
+makes no request before the next-try time. (The chip's read without <code>view</code> never
+asks a provider anyway.)</li><li><strong>Reply headers keep updating the windows meanwhile:</strong> a reply's headers still
+update that account's windows during the back-off, at no endpoint request.</li><li><strong>The card.</strong> With values — windows from an answer or headers, credits or a last
+refusal — it stays <strong>Fresh</strong> and shows one dim note below the windows,
+<code>Rate limited · next try 14:32</code> (the daemon's local time, formatted like a reset
+time), with no <strong>Unavailable</strong> reason. With no values it reads <strong>Unavailable</strong> with
+that same line as its reason and no note, so the two never repeat each other.</li><li><strong>Not kept across a restart.</strong> The back-off and its step count live in the running
+daemon's memory only; a daemon restart forgets them, so the next open view may ask
+again at once.</li></ul>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>FetchError.RateLimited</code> and <code>FetchError.RetryAfter</code>, <code>rateLimitError</code> and
+<code>sendStatus</code> (<code>internal/usage/endpoints.go</code>); <code>usageRateLimitWait</code>, <code>usageRateLimitDelay</code>,
+<code>usageTracker.startFetch</code> and <code>usageTracker.finishFetch</code> (<code>internal/app/usage_state.go</code>);
+<code>usageRateLimitedNote</code>, <code>usageAccountHasValues</code> and <code>Service.usageReport</code>
+(<code>internal/app/usage_get.go</code>). Tests: <code>TestEndpoint429CarriesRetryAfter</code>
+(<code>internal/usage/endpoints_test.go</code>); <code>TestUsageRateLimitRetryAfterBacksOffAndNotes</code>,
+<code>TestUsageRateLimitKeepsValuesFreshAndNotes</code>, <code>TestUsageRateLimitKeepsHeaderValuesFresh</code>,
+<code>TestUsageRateLimitBacksOffExponentiallyAndResetsOnSuccess</code> and
+<code>TestUsageRateLimitClampsRetryAfter</code> (<code>internal/app/usage_get_test.go</code>); the terminal
+note <code>TestUsageNoteBelowWindowsAt80And40</code>, <code>TestUsageNoteAbsentIsHarmless</code> and
+<code>TestUsageNoteCleansControlCharacters</code> (<code>internal/tui2/app/panels/usage_test.go</code>); the
+web <code>loading, unavailable, not signed in and &quot;Not reported&quot; say so in the contract&#x27;s words</code>, <code>a 429 note sits after the windows (or Not reported) and before Credits and Last refusal, in the daemon&#x27;s exact words</code> and <code>a rate-limited unavailable card puts the words in Reason and has no note to repeat them</code> (<code>web/tests/usage.test.ts</code>), and
+<code>the page draws Limits, Totals and Statistics from the answer, in the contract&#x27;s words</code> and <code>a note line sits after the windows and before Credits/Last refusal, and on an unavailable card with no values</code> (<code>web/tests/ui_usage.test.ts</code>). The back-off lives
+on <code>usageRecord</code> in <code>usageTracker.records</code> (<code>internal/app/usage_state.go</code>), not in a
+state file.</p></details>
+<h3 id="reading-it-yourself">Reading it yourself<a class="prose-anchor" href="#reading-it-yourself" aria-label="Link to this section">#</a></h3>
+<p><code>usage.get</code> is a daemon method for you (the user) only: plugins cannot call it, and
+the web page reaches it through one bridge entry that passes only the six named
+fields (<code>view</code>, <code>refresh</code>, <code>period</code>, <code>workspace</code>, <code>provider</code>, <code>model</code>, <code>reasoning</code>). From a shell, through <code>yazi rpc</code>
+(it reads one JSON-RPC request per line; when its input ends it stops reading but waits
+for every call it already sent to answer before it exits, and Ctrl-C still cancels them -
+<code>TestRPCAnswersCallsStillRunningAtEndOfInput</code> and
+<code>TestRPCCancelStillCancelsCallsAfterEndOfInput</code> in <code>cmd/yazi-runtime/automation_eof_test.go</code>):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># The chip&#x27;s read for the selected model: limits only, no provider request, no totals.
+# &quot;chip&quot; is set only while a plan window that stops this model is at its limit.
+echo &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;usage.get&quot;,&quot;params&quot;:{&quot;provider&quot;:&quot;google-antigravity&quot;,&quot;model&quot;:&quot;gemini-3-flash&quot;}}&#x27; | yazi rpc
+
+# A model with one quota per thinking level also names the level it runs.
+echo &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;usage.get&quot;,&quot;params&quot;:{&quot;provider&quot;:&quot;google-antigravity&quot;,&quot;model&quot;:&quot;gemini-4-hydrogen&quot;,&quot;reasoning&quot;:&quot;high&quot;}}&#x27; | yazi rpc
+
+# Without provider and model, &quot;chip&quot; is the old any-account chip (80% or more).
+echo &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;usage.get&quot;,&quot;params&quot;:{}}&#x27; | yazi rpc
+
+# What the open page reads: totals and statistics for this week, all workspaces.
+# Note: view:true may start an endpoint fetch for each signed-in plan.
+echo &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;usage.get&quot;,&quot;params&quot;:{&quot;view&quot;:true,&quot;period&quot;:&quot;week&quot;}}&#x27; | yazi rpc</code></pre></div>
+<p>The answer is <code>{accounts, chip, totals, statistics, generated_at}</code>; <code>accounts</code> is <code>[]</code>
+when no account has anything to show, and <code>totals</code> and <code>statistics</code> are <code>null</code> without
+<code>view</code>. The shape is <code>Report</code> in <code>internal/usage/report.go</code>, frozen by
+<code>TestReportJSONShapeIsFrozen</code>; <code>TestUsageAccountHidingRuleEveryState</code> checks the empty
+answer. Proof of the
+access rules: <code>TestUsageGetIsUserOnly</code> (<code>internal/app/usage_get_test.go</code>, the generated
+<code>docs/plugin-api.json</code> lists it <code>user-only</code>), <code>TestUsageGetIsOneDispatchEntry</code>,
+<code>TestUsageGetForwardsTheNamedFieldsAndNoSession</code> and <code>TestUsageGetRefusesUnknownKeys</code>
+(<code>internal/remoteui/api_usage_test.go</code>), <code>TestUsageGetRefusesUnknownFieldsAndBadValues</code>.</p>
+</section>
+<section class="prose-section"><h2 id="privacy-and-security">Privacy and security<a class="prose-anchor" href="#privacy-and-security" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><strong>A sign-in token goes only to its own host.</strong> Before a token is sent, the endpoint
+URL must be <code>https://chatgpt.com</code>, <code>https://api.anthropic.com</code>, an <code>https</code> host under
+<code>googleapis.com</code>, or <code>https://opencode.ai</code>, or a loopback address (for tests and local
+proxies). A URL with credentials, a query or a fragment is refused. The OpenCode Go
+key therefore goes only to <code>https://opencode.ai</code>: its base is not configurable in
+production (<code>openCodeGoUsageBase</code>, <code>internal/app/usage_get.go</code>), and a foreign,
+plain-<code>http</code> or credential-bearing base is refused before the key is even read
+(<code>allowedBase</code>, <code>OpenCodeGoEndpoint.Fetch</code>, <code>internal/usage/endpoints.go</code>;
+<code>TestEndpointRefusesForeignHosts</code>, <code>TestEndpointDefaultURLs</code>,
+<code>TestOpenCodeGoEndpointRefusesForeignHosts</code>, <code>TestOpenCodeGoEndpointDefaultURL</code>).</li><li><strong>No redirects.</strong> net/http would replay the <code>Authorization</code> header on a redirect, so
+every endpoint request refuses all of them and reads as <em>Unexpected answer</em>
+(<code>sendStatus</code>; <code>TestEndpointRefusesRedirects</code>, <code>TestOpenCodeGoEndpointRefusesRedirects</code>).</li><li><strong>Bounded.</strong> One request, no retries, a 1 MiB body limit (<code>maxEndpointBody</code>;
+<code>TestEndpointBodyLimit</code>, <code>TestOpenCodeGoEndpointBodyLimitAndContext</code>), a 20 s deadline,
+and a cancelled context stops it (<code>TestEndpointRespectsContext</code>).</li><li><strong>Nothing sensitive is logged or returned.</strong> A failed fetch logs one line with the
+account id and the fixed phrase (<code>usageTracker.finishFetch</code>,
+<code>internal/app/usage_state.go</code>); the answer carries only the fixed phrase
+(<code>TestUsageEndpointFailureIsUnavailableWithAFixedReason</code> checks the URL, the body, a
+response header and the token are absent). An OpenCode Go JSON-error <code>401</code> or <code>403</code>
+with no prior answer is an <code>AbsentError</code> that logs no line; once a card has numbers it
+keeps them and its fixed reason (<code>Sign-in rejected</code> or <code>OpenCode Go plan required</code>) is
+what reaches the client — never the URL, token, body or server message
+(<code>TestOpenCodeGoEndpointAbsentStatuses</code> and
+<code>TestOpenCodeGoRejectedAfterAnswerKeepsWindowsUnavailable</code> check those are absent).
+A broken credential file is logged once, without its contents (<code>usageCredentials</code>).</li><li><strong>Provider text is cleaned.</strong> Antigravity's model names are the only server text that
+reaches the page: terminal escape sequences, control and invisible characters are
+removed, names are cut to 64 characters, ids to 128 bytes, and at most 32 models are
+kept (<code>cleanLabel</code>, <code>parseAntigravityModels</code>; <code>TestAntigravityModelsAreSanitised</code>). The
+terminal cleans every string again before painting (<code>TestUsagePageCleansControlCharacters</code>,
+<code>TestUsageChipCleansControlCharacters</code>).</li><li><strong>The security review</strong> (spec task V6) also pinned: a token is read under the runtime
+gate so a concurrent reload cannot race it (<code>TestUsageFetchTokenWaitsForTheRuntimeGate</code>,
+<code>TestUsageDelayedFetchVersusReload</code>); a reset time beyond the year 9999 is dropped
+instead of breaking every answer (<code>TestUsageResetBeyondYear9999IsDropped</code>,
+<code>TestParseReplyDropsUnmarshalableResets</code>, <code>TestEndpointsDropUnmarshalableResets</code>); the
+number formats survive extreme values (<code>TestFormatExtremes</code>); a daemon that fails to
+start stops its usage worker (<code>TestFailedNewStopsTheUsageTracker</code>); migration 035 stays
+fast with many forks (<code>TestMigration035BackfillPlanIsIndexed</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="the-footer-chip">The footer chip<a class="prose-anchor" href="#the-footer-chip" aria-label="Link to this section">#</a></h2>
+<p>The chip tells you that <strong>the model you have selected cannot answer right now</strong>
+because one of its plan limits is used up. It shows only then: a full limit of a
+model you are not using (an Antigravity Gemini quota while you run Claude) shows
+nothing. It appears in the terminal's footer, after the subagent counters, and in
+the web composer's meta row. Clicking it opens the Usage page.</p>
+<p>In the terminal footer:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>● 0 · ◐ 0 · ○ 300 · Antigravity Gemini 3 Flash 100% until Sat 18:02
+● 0 · ◐ 0 · ○ 300</code></pre></div>
+<p>The first line is a session on Antigravity's Gemini 3 Flash with that quota used up;
+the second is any other moment.</p>
+<ul class="prose-list--rows"><li><strong>Which limits count for a model.</strong> Every plan window of the selected model's
+provider that covers the whole account (the 5-hour, weekly, 7-day and month
+windows, and OpenCode Go's <code>5h</code>, <code>Week</code> and <code>Month</code>) stops every model of it. A
+per-model quota stops only its own model: Antigravity's quotas match by model id,
+ChatGPT's per-model limits by their name (<code>GPT-5.3-Codex-Spark 5h</code> stops
+<code>gpt-5.3-codex-spark</code>). <strong>Per-minute API limits never raise the chip</strong>; they are
+on the page only.</li><li><strong>Thinking levels with their own quota.</strong> Antigravity runs some models as one
+quota per level: <code>gemini-4-hydrogen</code> is <code>Gemini 4 Hydrogen (High)</code>,
+<code>(Medium)</code>, <code>(Low)</code> and <code>(XHigh)</code> on the Usage page. Only the quota of the level
+the session runs counts, the one in the footer (<code>:high</code>); with no level, the
+model's medium quota counts, like the provider does. Changing the level reads
+the chip again.</li><li><strong>Only at the limit.</strong> The chip shows at <strong>100%</strong>, in the error colour, and names
+the reset time: <code>Claude 5h 100% until 14:20</code>, <code>OpenCode Go Month 100% until Dec 31</code>.
+The page still shows every window's share, and the "Usage limits" notification
+still warns at 80%.</li><li><code>+N</code> says how many other windows that stop the same model are full too:
+<code>ChatGPT 5h 100% until 15:00 +1</code>.</li><li>A window whose reset time has passed no longer counts. A plan you are not signed in
+to never shows.</li><li>The selected model and its thinking level are the open session's; on the web
+landing page they are the composer's pick. Changing the model reads the chip again at once, wherever it was
+changed: a terminal attached to the same session follows a switch made in the web
+chat, and the other way round.</li><li>Both clients show the daemon's own text, so they say the same thing. The one
+difference: on a terminal footer too narrow for it, <code> until 14:20</code> is dropped first.</li></ul>
+<p>Limits of the matching:</p>
+<ul class="prose-list--rows"><li>ChatGPT reports a per-model limit under a billing name (<code>codex_bengalfox</code>), so it
+can only match by its display name. When that name is not the model id written
+with spaces (<code>Codex Spark</code> for <code>gpt-5.3-codex-spark</code>), a full per-model limit
+shows no chip; the plan's own <code>5h</code> and <code>Week</code> windows still do.</li><li>Antigravity lists some models more than once under one name (routing copies such
+as <code>gemini-3-flash-tiered</code>). Every quota with the selected model's name counts for
+it, so a full copy shows the chip even if the copy has a quota of its own.</li></ul>
+<p>The clients send the selected model as <code>provider</code>, <code>model</code> and <code>reasoning</code> in
+<code>usage.get</code>; the
+daemon then words the chip with <code>ChipForModel</code>. A request without them gets the older
+any-account chip (<code>ChipFor</code>: any plan window at 80% or more), which the clients no
+longer use.</p>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>ChipForModel</code> and <code>windowStopsModel</code> (<code>internal/usage/report.go</code>) with
+<code>TestChipForModelOnlyForTheSelectedModelsProvider</code>, <code>TestChipForModelWaitsForTheLimit</code>,
+<code>TestWindowStopsModel</code>, <code>TestChipForModelCountsTheQuotaOfTheLevelItRuns</code> and
+<code>TestRequestValidatesTheSelectedModel</code>
+(<code>internal/usage/chip_model_test.go</code>); <code>ChipFor</code> with <code>TestChipThresholds</code>,
+<code>TestChipIgnoresPerMinuteLimits</code>, <code>TestChipPicksHighestAndCountsOthers</code> and
+<code>TestOpenCodeGoChipThresholds</code> (<code>internal/usage/report_test.go</code>); the terminal:
+<code>Status.limitChipText</code> (<code>internal/tui2/app/root_status.go</code>) and the tests in
+<code>internal/tui2/app/usage_page_test.go</code>; the web: <code>web/src/ui/composer/UsageChip.svelte</code>,
+the seat in <code>web/src/lib/usage.svelte.ts</code> and <code>web/tests/usage_store.test.ts</code>,
+<code>web/tests/ui_usage.test.ts</code>, <code>web/tests/usage.test.ts</code>.</p></details>
+</section>
+<section class="prose-section"><h2 id="totals-and-statistics">Totals and statistics<a class="prose-anchor" href="#totals-and-statistics" aria-label="Link to this section">#</a></h2>
+<h3 id="kinds-of-token">Kinds of token<a class="prose-anchor" href="#kinds-of-token" aria-label="Link to this section">#</a></h3>
+<p>The five kinds never overlap, so they add up to the total:</p>
+<ul><li><strong>Input</strong> excludes cache reads and cache writes.</li><li><strong>Output</strong> excludes reasoning; <strong>Reasoning</strong> is shown on its own.</li><li><strong>Cache read</strong> and <strong>Cache write</strong> are the cached input.</li><li><strong>Cache hit</strong> is cache read ÷ all input (input + cache read + cache write); <code>—</code> when
+there was no input.</li></ul>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>TokenKinds</code> and <code>Kinds.CacheHit</code> (<code>internal/usage/report.go</code>),
+<code>TestCacheHitIsCacheReadOverAllInput</code>; the SQL kinds <code>usageKindOutput</code> and friends in
+<code>internal/store/usage_report.go</code>; <code>TestUsageReportTotalsPerKindProviderAndPeriod</code>
+(<code>internal/store/usage_report_test.go</code>).</p></details>
+<h3 id="cost-and-plan">Cost and "plan"<a class="prose-anchor" href="#cost-and-plan" aria-label="Link to this section">#</a></h3>
+<p>Cost is what yazi priced per token. A call made on a subscription (the ChatGPT sign-in,
+the Antigravity sign-in, or Anthropic with a Claude sign-in token) costs nothing extra,
+so its cost reads <strong>plan</strong> and it adds $0 to the total. A provider or model row reads
+<strong>plan</strong> when every one of its calls was on a plan.</p>
+<p><strong>OpenCode Go calls are billed in dollars, everywhere.</strong> Its Limits card is still a plan
+card — its <code>5h</code>, <code>Week</code> and <code>Month</code> windows raise the chip and notify like any other
+plan window (<code>AccountInfo.Plan</code> in <code>internal/usage/report.go</code>) — but its calls are never
+marked <strong>plan</strong>: they bill at catalog prices in <em>By provider</em>, per-model rows, sessions,
+the footer, <code>/context</code> and the context panel. yazi cannot tell which OpenCode Go calls
+fell inside the plan, so it does not mark any of them free (<code>AccountInfo.CostsPlan</code> is
+false for <code>opencode-go</code>; <code>usagePlanCall</code> in <code>internal/app/usage_get.go</code> excludes it).
+Proof: <code>TestOpenCodeGoCallIsBilledInDollarsAndCardStillRaisesChip</code> and
+<code>TestUsagePlanIsRecordedAtWriteTime</code> (<code>internal/app/usage_get_test.go</code>);
+<code>TestAccountOrderMatchesTheMockup</code> (<code>internal/usage/report_test.go</code>) checks <code>Plan</code> true
+and <code>CostsPlan</code> false for <code>opencode-go</code>.</p>
+<p>Whether a call was on a plan is recorded with the call (<code>Service.usagePlanCall</code>,
+<code>internal/app/usage_get.go</code>; <code>TestUsagePlanIsRecordedAtWriteTime</code>). Rows from before
+this feature are decided by provider when the store is upgraded (migration 035):
+<code>openai-codex</code> and <code>google-antigravity</code> rows are plan; an old <code>anthropic</code> row cannot tell
+a sign-in from a key and stays billed (<code>internal/store/migrations/035_usage_report.sql</code>;
+<code>TestMigration035BackfillsPlanAndCopies</code>). The Claude plan and the Anthropic API key are
+separate rows in <em>By provider</em> (<code>TestUsageReportAnthropicPlanAndBilledAreTwoAccounts</code>).
+OpenCode Go rows are billed in dollars, and custom providers get a row each, under their
+display name.</p>
+<p>The same rule holds wherever yazi shows one session's cost, not only on this page. Each
+usage row still stores what the call would cost at API prices (the catalog price, since
+every answer is priced when it is recorded); for a plan call that number is shown apart,
+never added to the money:</p>
+<div class="prose-table"><table><thead><tr><th>Calls in the session</th><th>Cost shown</th><th>API price of the plan calls</th></tr></thead><tbody><tr><td>none on a plan</td><td><code>$0.42</code> (as before)</td><td>-</td></tr><tr><td>some on a plan</td><td><code>$0.42 + plan</code> (the $0.42 is the billed calls only)</td><td><code>At API prices: $3.40</code></td></tr><tr><td>all on a plan</td><td><code>plan</code></td><td><code>At API prices: $3.40</code></td></tr></tbody></table></div>
+<p>Where: the terminal footer and the session picker's cost column show the first column;
+the picker's header shows both for the highlighted session (the footer has no room for
+details). The web's context-ring panel under the composer shows <em>Cost this session</em> with the API price as
+its hover title and as a dim line under it. <code>/context</code> prints <code>Total: plan</code> or
+<code>Total: $1.5000 + plan</code> (by default; see <a href="#session-cost">Session cost</a>) and an
+<code>At API prices:</code> line. The roster totals count billed
+money only. See <a href="footer-statistics.html#sessions-on-a-plan">footer-statistics.md</a>.
+Proof: <code>UsageSummary.Plan</code> and <code>SessionCost</code> (<code>internal/store/usage.go</code>;
+<code>TestPlanRowsAreNotBilledInEverySummary</code> in <code>internal/store/usage_plan_cost_test.go</code>),
+<code>plan</code> and <code>plan_cost_micros</code> on <code>ConnectionStats</code> (<code>internal/app/connection_live.go</code>),
+<code>TestPlanCallsAreNotBilledOnAnySessionSurface</code> (<code>internal/app/usage_plan_cost_test.go</code>:
+connection stats, roster, roster totals, <code>/context</code>); the shared wording rule
+<code>usage.SessionCost</code> (<code>internal/usage/format.go</code>) and the terminal's <code>apiPrices</code>
+(<code>internal/tui2/app/root_status.go</code>), <code>TestFooterCostSaysPlan</code>,
+<code>TestSessionPickerCostSaysPlan</code>, <code>TestSessionMetaCarriesThePlan</code>
+(<code>internal/tui2/app/plan_cost_test.go</code>) and <code>TestProjectExtrasCarriesThePlan</code>
+(<code>internal/tui2/host/plan_cost_test.go</code>); the web's <code>costText</code> and <code>apiPriceText</code>
+(<code>web/src/lib/usagereading.ts</code>) with <code>web/tests/usagereading_plan.test.ts</code>.</p>
+<h3 id="session-cost">Session cost<a class="prose-anchor" href="#session-cost" aria-label="Link to this section">#</a></h3>
+<p>The <strong>Session cost</strong> setting decides how yazi words one session's cost, in the
+terminal footer, its session list and header, the web composer's usage card and
+the <code>/context</code> command (the same words on both clients). It has three choices:</p>
+<div class="prose-table"><table><thead><tr><th>Choice</th><th>Stored value</th><th>A session with $0.42 billed and $3.40 of plan calls at API prices</th><th>A session only on a plan</th></tr></thead><tbody><tr><td>Cost</td><td><code>cost</code></td><td><code>$3.82</code></td><td><code>$3.40</code></td></tr><tr><td>Cost + plan</td><td><code>cost_plan</code></td><td><code>$3.82 (plan)</code></td><td><code>$3.40 (plan)</code></td></tr><tr><td>Plan (default)</td><td><code>plan</code></td><td><code>$0.42 + plan</code></td><td><code>plan</code></td></tr></tbody></table></div>
+<p><code>cost</code> and <code>cost_plan</code> show the money alone: the billed calls plus the plan
+calls at API prices. <code>plan</code>, the default and today's wording, names the money
+only when some calls were billed (<code>$0.42 + plan</code>) and says <code>plan</code> when every
+call ran on a subscription. A session with no plan calls shows the billed
+money in every mode.</p>
+<p><strong>Limits:</strong> a plan call the model catalog has no price for contributes nothing
+to the total, so a session of such calls reads <code>$0.00</code> (<code>$0.0000</code> in
+<code>/context</code>) in <code>cost</code> and <code>cost_plan</code> even though it ran on a plan. The <strong>Top sessions</strong> list on the
+Usage page does not follow the setting: its rows carry only whether every call
+was on a plan, not the plan calls' API price, so they keep <code>plan</code> / <code>$X</code>.</p>
+<p>Change it in the terminal with <code>/settings</code> (the <strong>Session cost</strong> row, under
+<strong>Theme</strong>) and in the browser in Settings › Appearance; each client writes the same daemon
+preference, so both follow. A home-manager installation pins it with
+<code>settings.preferences.cost_display</code> (<code>&quot;plan&quot;</code>, <code>&quot;cost&quot;</code> or <code>&quot;cost_plan&quot;</code>,
+<a href="home-manager.html#managed-settings">Managed settings</a>), which locks the
+row in both clients while it is set.</p>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p><code>usage.SessionCost</code> (<code>internal/usage/format.go</code>), whose vectors are the
+<code>session_cost</code> rows of <code>internal/usage/testdata/format_vectors.json</code>
+(<code>TestFormatVectors</code> in <code>internal/usage/format_test.go</code>; the web checks the
+same file); the preference is <code>cost_display</code> in <code>internal/uiprefs/schema.go</code>
+(<code>TestCostDisplayPreferenceValidates</code>). The daemon stores it like any UI
+preference and the web writes it through <code>settings.set</code>
+(<code>TestAPIBridgeSettingsGet</code> and
+<code>TestAPIBridgeSettingsSetCarriesTheNewRows</code>, <code>internal/remoteui/api_web_test.go</code>).
+<code>/context</code> words its <code>Total:</code> line with the same rule
+(<code>TestContextCostLineFollowsCostDisplay</code>, <code>internal/app/usage_plan_cost_test.go</code>); the
+terminal's surfaces are pinned by <code>TestCostDisplayWordsEverySurface</code> and the live
+updates by <code>TestCostDisplayLaunchReadAndAnotherClientsChangeApplyLive</code>
+(<code>internal/tui2/app/cost_display_test.go</code>), the web's by <code>web/tests/cost_display.test.ts</code>
+and <code>web/tests/usagereading_plan.test.ts</code>.</p></details>
+<h3 id="every-call-counted-once">Every call counted once<a class="prose-anchor" href="#every-call-counted-once" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><strong>Subagents.</strong> A subagent's calls belong to the subagent's own session and are never
+copied into its parent, so the totals count them once. In <strong>Top sessions</strong> a
+subagent is never listed alone: its tokens are folded into its root session. A fork
+is a root of its own. (<code>usageTopSessionsSQL</code>, <code>internal/store/usage_report.go</code>;
+<code>TestUsageReportCountsSubagentsOnceAndFoldsThemIntoTheRoot</code>,
+<code>TestUsageReportTopSessionsLimitAndForkIsARoot</code>.)</li><li><strong>Forked copies.</strong> Compacting into a fork copies the source's usage rows, so the
+fork's own meter keeps reading the same numbers. The report uses the stricter rule:
+a copied row counts <strong>only when its original row is gone</strong> (its session was deleted),
+and then only once, as the copy with the smallest id, so a call copied into several
+forks still counts once. While the original exists, every copy is ignored. (The
+predicate <code>usageCountedRow</code>, <code>internal/store/usage_report.go</code>;
+<code>TestUsageReportCountsCompactForkCopiesOnce</code>. Older copies are found by migration 035.)</li></ul>
+<h3 id="periods-days-and-scope">Periods, days and scope<a class="prose-anchor" href="#periods-days-and-scope" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><strong>Today, Week, Month</strong> start at local midnight on the daemon's machine; a week starts
+on <strong>Monday</strong>. <strong>All time</strong> has no start. (<code>Period.Since</code>, <code>internal/usage/report.go</code>;
+<code>TestPeriodSinceFollowsLocalTime</code>, <code>TestUsageReportLocalDayAndWeekBoundaries</code>.)</li><li>The <strong>chart</strong> is always the last <strong>30 local days</strong>, ending today, whatever period is
+picked; a day with a clock change keeps its real length. It follows the scope.
+(<code>usageDayStarts</code>, <code>usageDays</code>; <code>TestUsageReportDaysModelsAndSessions</code>.)</li><li><strong>Scope</strong>: <em>All workspaces</em>, or <em>This workspace</em>, which is the working folder of the
+session on screen (exact match on the session's folder). The scope applies to
+Totals and Statistics, never to Limits. With no folder to scope to, <em>This workspace</em>
+is off (web) or says so (terminal). (<code>Request.Workspace</code>, <code>internal/usage/report.go</code>;
+<code>This workspace is off with no folder to scope to</code>, <code>web/tests/ui_usage.test.ts</code>.)</li><li><strong>By model</strong> shows at most 50 models by tokens; the medians are taken over the calls
+that measured them, <code>—</code> when none did (<code>TestUsageReportMedians</code>,
+<code>TestUsageReportModelsAreCappedAtMaxModels</code>). <strong>Top sessions</strong> shows five.</li></ul>
+<h3 id="number-formats">Number formats<a class="prose-anchor" href="#number-formats" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Value</th><th>Format</th><th>Examples</th></tr></thead><tbody><tr><td>Tokens</td><td>as is under 1,000, then <code>k</code>, <code>M</code>, <code>B</code></td><td><code>999</code>, <code>410k</code>, <code>1.48M</code></td></tr><tr><td>Cost</td><td><code>plan</code>, <code>&lt;$0.01</code>, else dollars</td><td><code>$8.28</code></td></tr><tr><td>Left / limit, credits</td><td>thousands separators under a million, then compact</td><td><code>4,812</code>, <code>1.62M</code>, <code>2M</code></td></tr><tr><td>Percent</td><td>rounded down</td><td><code>79%</code></td></tr><tr><td>Cache hit</td><td>rounded</td><td><code>79%</code>, <code>—</code></td></tr><tr><td>Time to first token</td><td>seconds, one decimal</td><td><code>1.9s</code></td></tr><tr><td>Age</td><td></td><td><code>now</code>, <code>2 min ago</code>, <code>2 h ago</code>, <code>1 d ago</code></td></tr><tr><td>Reset</td><td>local time</td><td><code>15:40</code>, <code>Mon 09:00</code>, <code>Dec 21 09:00</code></td></tr></tbody></table></div>
+<p>The rules are in <code>internal/usage/format.go</code> and <code>ResetLabel</code> (<code>internal/usage/report.go</code>).
+Both clients test against the same file, <code>internal/usage/testdata/format_vectors.json</code>:
+Go in <code>TestFormatVectors</code> (<code>internal/usage/format_test.go</code>), the web in
+<code>every vector of format_vectors.json formats the way Go does</code> (<code>web/tests/usage.test.ts</code>).</p>
+</section>
+<section class="prose-section"><h2 id="the-usage-limits-notification">The Usage limits notification<a class="prose-anchor" href="#the-usage-limits-notification" aria-label="Link to this section">#</a></h2>
+<p><strong>Usage limits</strong> is a notification category, <strong>off by default</strong> in every output. Turned
+on, it tells you once when a plan window reaches <strong>90%</strong> and once when it reaches
+<strong>100%</strong>, and not again for that window until it resets:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Claude 5h at 90%          Resets 14:20
+Claude 5h limit reached   Resets 14:20</code></pre></div>
+<ul class="prose-list--rows"><li>Only plan windows of an hour or longer notify; per-minute limits (including a
+per-model window shorter than an hour) never do. OpenCode Go's <code>5h</code>, <code>Week</code> and <code>Month</code>
+windows qualify: a 5h crossing sends <code>OpenCode Go 5h at 90%</code> and then
+<code>OpenCode Go 5h limit reached</code>, each with its reset time.</li><li>Everything that crossed in one reply or one usage fetch is <strong>one</strong> notification: with
+several windows it names the highest crossing and adds "(+N more)", for example
+<code>ChatGPT GPT-5.3-Codex-Spark 5h limit reached (+3 more)</code>.</li><li>At most <strong>6 usage-limits notifications an hour</strong> are sent. A crossing over that cap is
+still remembered (it will not fire later either), logged in the daemon log, and shown
+on the Usage page.</li><li>The memory of what already fired is saved in <code>usage-limits.json</code> in the state
+directory, so a daemon restart does not repeat a notification. A reset time that moves
+by up to 15 minutes is the same window; after the reset the next crossing notifies
+again.</li><li>The memory is bounded: a window not seen for 8 days is forgotten, and each account
+keeps at most 64 windows (a new one replaces the least recently seen). A provider that
+names a new per-model window on every reply therefore cannot grow the file without
+limit; the cost of forgetting is at most one repeated notification.</li><li>It goes through the same router as every other category, so the usual rules apply.
+It is not a sandbox prompt: <strong>quiet hours hold it back</strong>, and with <strong>Only when I'm
+away</strong> on, it is not sent anywhere while you are active in any yazi client.</li><li>On ntfy it carries the <code>warning</code> tag at the default priority.</li></ul>
+<p>Turn it on:</p>
+<ul class="prose-list--rows"><li><p><strong>Terminal:</strong> <code>/settings notifications</code>, move to the <strong>Usage limits</strong> row (its hint
+reads <code>90%, 100%</code>) and press Space on each output column you want.</p></li><li><p><strong>Web:</strong> Settings › Notifications, the <strong>Usage limits</strong> row, tick the outputs.</p></li><li><p><strong>home-manager:</strong></p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent.settings.preferences.notifications = {
+  matrix.usage_limits = { browser = true; terminal = true; ntfy = true; };
+};</code></pre></div>
+<p>(This manages the whole notifications object; see
+<a href="home-manager.html#managed-settings">home-manager.md</a>.)</p></li></ul>
+<details class="prose-proof"><summary><span class="mono">Where this is proven</span><span class="prose-proof__hint">in the source</span></summary><p>the category <code>CategoryUsageLimits</code> with its hint (<code>internal/notify/settings.go</code>;
+<code>TestUsageLimitsCategoryIsInTheCatalogWithItsHint</code>, <code>TestUsageLimitsCategoryIsOffByDefault</code>,
+<code>TestValidateSettingsJSONAcceptsTheUsageLimitsRow</code>); the firing memory
+<code>UsageLimitTracker</code> and the text <code>UsageLimitMessage</code> (<code>internal/notify/usage_limits.go</code>;
+<code>TestUsageLimitTrackerFiresOncePerCrossingPerWindow</code>,
+<code>TestUsageLimitTrackerFiresAgainAfterTheWindowResets</code>,
+<code>TestUsageLimitTrackerPersistsAcrossARestart</code>, <code>TestUsageLimitMessage</code>); the daemon call
+<code>usageTracker.checkLimits</code> and <code>Service.notifyUsageLimit</code>
+(<code>internal/app/usage_state.go</code>, <code>internal/app/usage_get.go</code>;
+<code>TestUsageLimitNotificationsFireOncePerCrossing</code>, <code>TestOpenCodeGoNotificationThresholds</code>);
+the bounds (one notification per reply,
+the hourly cap, the per-account memory cap, hour-long windows only)
+<code>TestUsageLimitNotificationsAreBounded</code>, <code>TestUsageLimitNotificationsSkipSubHourWindows</code>
+(<code>internal/app/usage_get_test.go</code>) and <code>UsageEntryIdle</code>, <code>UsageMaxEntriesPerAccount</code>
+(<code>internal/notify/usage_limits.go</code>); quiet hours and away are the router's
+general rules for every category but <code>sandbox</code> (<code>decideNotification</code>,
+<code>internal/app/notify_router.go</code>); the ntfy tag <code>TestNtfyUsageLimitsIsAWarningAtTheDefaultPriority</code>
+(<code>internal/notify/push/push_test.go</code>); the rows in both clients
+<code>TestNotificationsShowTheCategoryHint</code> (<code>internal/tui2/app/panels/notifications_test.go</code>) and
+<code>the usage_limits row renders its catalog hint next to the label</code> (<code>web/tests/notifysettings.test.ts</code>);
+home-manager's category list <code>notifyCategories</code> (<code>nix/home-manager.nix</code>) and the parity row
+<code>Rows[&quot;usage_limits&quot;]</code> (<code>internal/surfaces/objects.go</code>).</p></details>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><strong>Not read yet:</strong> the per-model <code>additional_rate_limits</code> of ChatGPT's <code>wham/usage</code>,
+the <code>x-codex-credits-*</code> headers (credits come from the endpoint) and the other
+<code>x-codex-&lt;name&gt;-*</code> header families. Only the primary and secondary windows are shown
+(<code>codexHeaderWindows</code>, <code>parseChatGPTUsage</code>). OpenCode Go's <code>usage.opencode.allowance</code>
+in chat replies is not read: it is a dollar amount toward the monthly limit with no
+window id, used percent or reset time (<code>parseOpenCodeGoUsage</code> and the note at the top
+of <code>internal/usage/endpoints.go</code>).</li><li><strong>Copied client versions.</strong> The ChatGPT and Claude endpoints expect the official
+clients' identity, so <code>internal/usage/endpoints.go</code> sends copied version strings
+(<code>codexClientVersion</code>, <code>claudeCodeRelease</code>). They must be kept in step with the
+provider packages; if a provider starts refusing an old version, the card turns
+<em>Unavailable</em>.</li><li><strong>Antigravity has no fallback.</strong> The provider tries another endpoint when one fails;
+the usage fetch asks only one (the endpoint saved with the sign-in, else the daily
+endpoint) and does not retry (<code>AntigravityEndpoint.Fetch</code>, <code>Service.googleAntigravityToken</code>
+in <code>internal/app/antigravity_signin.go</code>).</li><li><strong>Headers only after a reply.</strong> After a daemon start a sign-in has nothing to show
+until that account's first reply or (for the plans) its endpoint answer, so its card
+is left out; a listed account with credits or a refusal but no window yet still reads
+<em>Not reported</em>. Custom providers report no limits.</li><li><strong>Upgrade cost.</strong> The first start after the upgrade runs migration 035 once: it adds
+two columns and two indexes and marks old forked copies. On a store with 100,000 usage
+rows and 999 forks it took about 1.8 seconds (spec V6 evidence; it took over three
+minutes before <code>TestMigration035BackfillPlanIsIndexed</code> pinned the indexed plan).</li><li><strong>Report cost.</strong> Measured on a store with 100,000 usage rows: <em>Today</em> about 58 ms,
+<em>All time</em> about 1 s, the 30-day chart about 46 ms. Today, Week, Month and the chart
+read a time range of <code>usage_events_completed_idx</code> instead of scanning the table
+(<code>TestUsageReportQueriesUseTheTimeIndex</code>); <em>All time</em> reads every row by nature, and
+only while the page is open.</li><li><strong>Local time is the daemon's.</strong> Day and week boundaries and reset labels follow the
+time zone of the machine the daemon runs on, not the browser's.</li></ul></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="footer-statistics.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Footer statistics</span></a></li><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="footer-statistics.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Footer statistics</span></a></li><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li><li><a class="rel__item" href="notifications.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Notifications</span></a></li><li><a class="rel__item" href="tui-notifications.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Notifications in the terminal</span></a></li><li><a class="rel__item" href="web-commands.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Web chat commands</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="codex-reasoning-replay.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Reasoning replay with ChatGPT/Codex models</span></a><a class="pager__link pager__link--next" href="acp.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">ACP agents</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#opening-it" data-toc-link><span class="toc__n mono">01</span><span>Opening it</span></a></li><li class="toc__item toc__item--3"><a href="#keys-in-the-terminal" data-toc-link><span>Keys in the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-page-shows" data-toc-link><span class="toc__n mono">02</span><span>What the page shows</span></a></li><li class="toc__item toc__item--2"><a href="#where-the-numbers-come-from" data-toc-link><span class="toc__n mono">03</span><span>Where the numbers come from</span></a></li><li class="toc__item toc__item--3"><a href="#per-account" data-toc-link><span>Per account</span></a></li><li class="toc__item toc__item--3"><a href="#card-states" data-toc-link><span>Card states</span></a></li><li class="toc__item toc__item--2"><a href="#refresh-rules" data-toc-link><span class="toc__n mono">04</span><span>Refresh rules</span></a></li><li class="toc__item toc__item--3"><a href="#when-an-endpoint-answers-429" data-toc-link><span>When an endpoint answers 429</span></a></li><li class="toc__item toc__item--3"><a href="#reading-it-yourself" data-toc-link><span>Reading it yourself</span></a></li><li class="toc__item toc__item--2"><a href="#privacy-and-security" data-toc-link><span class="toc__n mono">05</span><span>Privacy and security</span></a></li><li class="toc__item toc__item--2"><a href="#the-footer-chip" data-toc-link><span class="toc__n mono">06</span><span>The footer chip</span></a></li><li class="toc__item toc__item--2"><a href="#totals-and-statistics" data-toc-link><span class="toc__n mono">07</span><span>Totals and statistics</span></a></li><li class="toc__item toc__item--3"><a href="#kinds-of-token" data-toc-link><span>Kinds of token</span></a></li><li class="toc__item toc__item--3"><a href="#cost-and-plan" data-toc-link><span>Cost and &quot;plan&quot;</span></a></li><li class="toc__item toc__item--3"><a href="#session-cost" data-toc-link><span>Session cost</span></a></li><li class="toc__item toc__item--3"><a href="#every-call-counted-once" data-toc-link><span>Every call counted once</span></a></li><li class="toc__item toc__item--3"><a href="#periods-days-and-scope" data-toc-link><span>Periods, days and scope</span></a></li><li class="toc__item toc__item--3"><a href="#number-formats" data-toc-link><span>Number formats</span></a></li><li class="toc__item toc__item--2"><a href="#the-usage-limits-notification" data-toc-link><span class="toc__n mono">08</span><span>The Usage limits notification</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">09</span><span>Limits</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Platforms and release builds — Yazi docs</title>
+<meta name="description" content="This page describes the release targets that this repository can build." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group open><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html" aria-current="page">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#start">Get started</a>
+      </nav>
+      <h1 class="docs__title">Platforms and release builds</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#start">Get started</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>18 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>5</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/platforms.md" rel="noopener">docs/platforms.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#supported-binary-targets"><span class="toc__n mono">01</span><span>Supported binary targets</span></a></li><li class="toc__item toc__item--3"><a href="#glibc-and-musl"><span>glibc and musl</span></a></li><li class="toc__item toc__item--3"><a href="#older-cpus"><span>Older CPUs</span></a></li><li class="toc__item toc__item--2"><a href="#installation-and-paths"><span class="toc__n mono">02</span><span>Installation and paths</span></a></li><li class="toc__item toc__item--2"><a href="#network-offline-use-and-release-origin"><span class="toc__n mono">03</span><span>Network, offline use, and release origin</span></a></li><li class="toc__item toc__item--2"><a href="#terminal-notes"><span class="toc__n mono">04</span><span>Terminal notes</span></a></li><li class="toc__item toc__item--3"><a href="#the-header-brand-mark"><span>The header brand mark</span></a></li><li class="toc__item toc__item--2"><a href="#termux"><span class="toc__n mono">05</span><span>Termux</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>This page describes the release targets that this repository can build. It is
+not a promise that every target has been exercised on real hardware. Run the
+release smoke tests on each operating system before publishing artifacts.</p>
+</div>
+<section class="prose-section"><h2 id="supported-binary-targets">Supported binary targets<a class="prose-anchor" href="#supported-binary-targets" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Operating system</th><th>Architectures</th><th>Release notes</th></tr></thead><tbody><tr><td>Linux</td><td><code>amd64</code>, <code>arm64</code></td><td>The normal release is built with <code>CGO_ENABLED=0</code>. It has no glibc dependency and can run on glibc- or musl-based distributions, subject to the kernel and Go runtime requirements. Test both families before claiming them as verified.</td></tr><tr><td>macOS</td><td><code>amd64</code>, <code>arm64</code></td><td>Build each architecture separately. Signing, notarization, quarantine behavior, and the minimum macOS version are packaging/runtime checks, not proved by cross-compilation. The effective minimum version is constrained by the Go toolchain used for the release.</td></tr></tbody></table></div>
+<p><code>./scripts/release/verify-targets.sh</code> compiles these four pure-Go targets. This
+only verifies compilation. It does not execute them, validate OS compatibility,
+or sign packages.</p>
+<h3 id="glibc-and-musl">glibc and musl<a class="prose-anchor" href="#glibc-and-musl" aria-label="Link to this section">#</a></h3>
+<p>The <code>CGO_ENABLED=0</code> Linux artifact is the shared release artifact for glibc and
+musl systems. There is no meaningful libc-specific link step for that artifact.
+If a future feature enables cgo, glibc and musl become separate build products:
+build the musl product with an appropriate target-specific musl C compiler
+(for example, set <code>CC</code> for the target and use <code>CGO_ENABLED=1</code>) and test it on a
+musl system. The verification script deliberately does <strong>not</strong> label a cgo or
+host-linked binary as musl-compatible.</p>
+<h3 id="older-cpus">Older CPUs<a class="prose-anchor" href="#older-cpus" aria-label="Link to this section">#</a></h3>
+<p>Release builds use conservative Go architecture levels: <code>GOAMD64=v1</code> and
+<code>GOARM64=v8.0</code>. Do not add host-specific <code>GOAMD64</code>, <code>GOARM64</code>, <code>-march=native</code>,
+or equivalent compiler flags. These settings widen CPU compatibility; they do
+not guarantee support for every old CPU, kernel, hypervisor, or operating
+system. Run artifacts on the oldest supported machines before publishing a
+minimum-CPU claim.</p>
+</section>
+<section class="prose-section"><h2 id="installation-and-paths">Installation and paths<a class="prose-anchor" href="#installation-and-paths" aria-label="Link to this section">#</a></h2>
+<p>A release archive is relocatable. Put <code>yazi</code> in a
+user-selected directory on <code>PATH</code>; the application does not require a fixed
+installation prefix.</p>
+<p>Configuration defaults to
+<code>$XDG_CONFIG_HOME/yazi/config.json</code>, or
+<code>~/.config/yazi/config.json</code>. State defaults to
+<code>$XDG_STATE_HOME/yazi</code>, or <code>~/.local/state/yazi</code>. Override these
+with:</p>
+<ul><li><code>YAZI_CONFIG</code> (configuration file)</li><li><code>YAZI_STATE_DIR</code> (state root)</li><li><code>YAZI_DB_PATH</code> (database)</li><li><code>YAZI_SOCKET_PATH</code> (Unix socket path)</li><li><code>YAZI_PYTHON</code> and <code>YAZI_UV</code> (runtime executables)</li><li><code>YAZI_PYTHON_VERIFY=1</code> (verify the configured Python runtime without
+provisioning it)</li></ul>
+<p>Environment values override JSON values. If an explicit <code>YAZI_CONFIG</code> does
+not exist, Yazi creates its parent directory with mode <code>0700</code> and an empty JSON
+object with mode <code>0600</code>. Existing files must contain valid JSON. Keep state on
+a local, owner-controlled filesystem.</p>
+</section>
+<section class="prose-section"><h2 id="network-offline-use-and-release-origin">Network, offline use, and release origin<a class="prose-anchor" href="#network-offline-use-and-release-origin" aria-label="Link to this section">#</a></h2>
+<p>There is currently no global offline switch, automatic version check, release
+channel selector, or configurable binary download origin in the CLI. Do not
+state that setting <code>YAZI_PYTHON_VERIFY=1</code> makes the entire agent offline;
+it only changes Python runtime provisioning. Provider calls, MCP services, and
+other configured integrations can still use the network.</p>
+<p>Install release archives from the project's documented release origin. Verify
+published checksums before activation. The repository contains secure download
+and update primitives, but the executable update/download flow is not yet
+wired; no environment variable currently redirects a release download origin.
+For an offline installation, transfer a verified archive and pre-provision all
+required runtimes, credentials, models, and integrations. Normal model use is
+not offline unless its selected provider is local.</p>
+</section>
+<section class="prose-section"><h2 id="terminal-notes">Terminal notes<a class="prose-anchor" href="#terminal-notes" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><code>tmux</code> can filter terminal capabilities and escape sequences. Image protocols,
+extended keyboard reporting, clipboard integration, and true color depend on
+both tmux and the outer terminal. Test without tmux when diagnosing display or
+key problems, then update tmux/terminal settings rather than assuming support.</li><li>Inline images are terminal-specific (for example Kitty graphics, iTerm2
+images, or Sixel). Cross-compiling the binary does not validate any protocol.
+Unsupported terminals should be treated as text-only.</li><li>Keyboard behavior varies by terminal, layout, IME, shell, multiplexer, and
+remote connection. Some modified keys are indistinguishable in legacy input
+modes. Do not rely on a specific enhanced keyboard protocol being available.</li><li>Text from agents, tool output and file names cannot execute terminal escape
+sequences. Control characters (ESC, BEL, C1 and friends) that reach the
+screen inside a name, a file path or tool output are shown as the visible
+replacement character (U+FFFD) instead of being interpreted by the terminal,
+so a file named <code>evil\x1b[2J</code> cannot clear the screen or rewrite the
+clipboard. Ordinary text, emoji, wide glyphs and accents render exactly as
+before. Proved by <code>TestDrawReplacesControlCharacters</code>,
+<code>TestEncoderReplacesEscapeTextInCells</code> and
+<code>TestHeaderLineReplacesControlCharacters</code> (internal/tui2).</li><li>A terminal that stops reading output - paused with Ctrl-S (XOFF), a stalled
+ssh connection, a suspended terminal emulator - no longer freezes yazi. A
+frame the terminal does not accept within a short bound is not counted as
+shown: yazi keeps running and repaints the whole screen once the terminal
+drains again, so nothing is left half-drawn after you resume with Ctrl-Q.</li><li>A picture is one long escape sequence, not a series of small writes: an iTerm2
+inline image is a single sequence that carries the whole PNG as text, about
+72 KB of it. If the terminal stops reading in the middle of one, yazi does not
+leave half a picture on the screen. The next frame writes the whole picture
+again instead of assuming the half-written one arrived, and the box the mark
+sits in is never left blank while that happens. For example, on iTerm2 press
+Ctrl-S while an answer is streaming in, wait a second, then press Ctrl-Q: the
+mark comes back along with the rest of the screen. Proved by
+<code>TestAStalledFrameResendsThePicture</code> and
+<code>TestAStalledPictureFrameDoesNotLeaveABlankBox</code>
+(internal/tui2/app/logo_stall_test.go).</li><li>A terminal that reads slowly costs yazi a wait, not a busy loop. When the
+terminal's buffer is full, yazi waits for it to make room instead of retrying
+the write; on macOS that wait uses <code>select(2)</code>, because <code>poll(2)</code> does not
+support the terminal device and answers immediately without waiting. Nothing
+to configure: a slow terminal (a busy emulator, a slow ssh link, a large
+answer streaming in) uses less CPU and the same bytes reach the screen.
+Proved by <code>TestWriteThroughTheControllingTerminalDoesNotSpin</code> and
+<code>TestWriteToAStalledTerminalDoesNotSpin</code> (internal/tui2/term).</li><li><code>SIGTERM</code> and <code>SIGHUP</code> (closing the terminal window, logging out, <code>timeout</code>,
+a system shutdown) end the TUI within about a second even when the terminal
+has stopped reading: yazi restores the terminal (leaves the alternate screen,
+shows the cursor) with a bounded write and exits. The daemon keeps running;
+<code>yazi --resume &lt;id&gt;</code> returns to the session. Proved by
+<code>TestRunReturnsWhenTheScreenStopsDraining</code> and <code>TestSignalWatchdogEndsAStuckLoop</code>
+(internal/tui2/app/loop_stall_test.go) and
+<code>TestWriteReportsAStallInsteadOfBlocking</code> (internal/tui2/term). A picture is
+the one write that gets a longer bound than a frame (see the bullet above), and
+a signal still wins: the watchdog does not wait for that write, and a write
+waiting it out gives up the moment the terminal is closed
+(<code>TestCloseCutsThePayloadBudgetShort</code>, internal/tui2/term).</li></ul>
+<h3 id="the-header-brand-mark">The header brand mark<a class="prose-anchor" href="#the-header-brand-mark" aria-label="Link to this section">#</a></h3>
+<p>The TUI header draws the Yazi logo. Which form it takes is decided at startup by
+one capability probe (<code>internal/tui2/app/probe.go</code>, <code>internal/tui2/term/image.go</code>):</p>
+<div class="prose-table"><table><thead><tr><th>Terminal</th><th>Mark</th></tr></thead><tbody><tr><td>Kitty graphics, iTerm2 inline images, or Sixel</td><td>the PNG artwork, written once per placement that reaches the terminal, over a 20x7 cell box</td></tr><tr><td>Colour but no pixel protocol</td><td>the artwork as truecolor half blocks (<code>▀</code>, two pixels per cell)</td></tr><tr><td>No 24-bit colour (<code>COLORTERM</code>), or <code>NO_COLOR</code> set</td><td>the ASCII butterfly</td></tr></tbody></table></div>
+<ul class="prose-list--rows"><li><p>The probe writes <code>term.QueryFor</code> (a kitty graphics query, XTVERSION, DA1, the
+cell-size reports, and OSC 1337 <code>ReportCellSize</code> on iTerm2) and reads the answers for at most 150 ms. A terminal
+that answers nothing costs that timeout once, before the first frame; input
+and painting never wait for it. Capability answers are swallowed by the input
+decoder (<code>term.Decoder</code>), so they can never arrive as keystrokes.</p></li><li><p><code>YAZI_IMAGE_PROTOCOL</code> forces a protocol — <code>kitty</code>, <code>sixel</code>, <code>iterm2</code> or
+<code>none</code>/<code>off</code>/<code>text</code> — and skips the capability probe. Two things are still
+asked: a forced <code>sixel</code> asks for the cell size (<code>CSI 16 t</code>/<code>CSI 14 t</code>, the
+picture is drawn in pixels; skipped when <code>YAZI_SIXEL_CELL</code> states it), and a
+forced <code>sixel</code> inside tmux runs the whole
+probe, because whether it is wrapped depends on what tmux says about itself
+(below). The older <code>TUI2_IMAGE_PROTOCOL</code> name is still read; the <code>YAZI_</code> one
+wins.</p></li><li><p>Inside <code>tmux</code> the rule depends on which protocol, because they are not equally
+reachable. <code>Detect</code> (<code>internal/tui2/term/image.go</code>) decides, and the three cases
+are proven by <code>TestDetectTmuxNativeSixel</code>, <code>TestDetectTmuxKittyNeedsPassthrough</code>
+and the retained <code>TestDetectTmux</code>:</p>
+<ul class="prose-list--rows"><li><strong>sixel, native</strong>: tmux 3.4 and later built with sixel support draw sixel
+themselves. A plain (unwrapped) answer to the probe that lists DA1 attribute
+4, or an XTVERSION naming tmux 3.4 or later, is tmux's own capability report,
+so the sixel stream goes to tmux <strong>unwrapped</strong>. This is the case that used to
+fall back to half blocks — the blurry mark a foot terminal behind tmux showed.</li><li><strong>kitty and iTerm2 inline images</strong>: neither is native to tmux, so they need a
+forwarded answer (a <code>DCS tmux;</code> wrapper) or <code>YAZI_TMUX_PASSTHROUGH=1</code>. Every
+sequence is then wrapped for passthrough. This does not read
+<code>allow-passthrough</code> from tmux: the setting has to be on for the wrapper to be
+honoured, and the failure mode is a mark that does not appear, never a
+corrupted screen. tmux forwards a passthrough at the outer terminal's
+cursor, not the pane's, so a placement carries its own cursor move inside
+the wrapper, in outer terminal coordinates: the pane's offset, which the
+TUI asks tmux for (<code>tmux display-message -p &#x27;#{pane_top} #{pane_left} …&#x27;</code>,
+at startup and after every settled resize, adding a status line drawn at
+the top), plus the cell in the frame (<code>placeAt</code> in
+<code>internal/tui2/app/logo_place.go</code>, <code>internal/tui2/app/tmux_pane.go</code>).
+Until tmux has answered, when it cannot be asked, and in the inline
+(non-fullscreen) mode, whose rows on the outer terminal are unknown, the
+mark and reply pictures are half blocks
+(<code>TestTmuxPassthroughPlacementMovesInsideTheWrapper</code>,
+<code>TestTmuxPassthroughWithoutAPaneOffsetPlacesNoPixels</code>,
+<code>TestTmuxPaneOffsetIsAskedAtStartAndAfterAResize</code>). A pane that moves
+without changing size (<code>swap-pane</code>) is noticed at the next resize.
+tmux silently drops a passthrough while a redraw of the pane is deferred
+(it is still flushing output to a slow client) and never replays it, so
+a kitty mark is sent whole with every placement: transmit and placement
+in one passthrough, and the mark's half-block cells stay painted under
+it, so a dropped one leaves the half blocks until the next placement.</li><li><strong>anything else</strong>: half blocks, because an image sequence tmux does not
+understand is swallowed.</li><li><strong>forced sixel inside tmux</strong> follows the same rule as detection
+(<code>TestForcedSixelInsideTmux</code>, <code>TestForcedSixelInTmuxIsUnwrappedWhenTmuxDrawsSixel</code>,
+<code>TestForcedSixelInTmuxIsWrappedOnlyWhenPassthroughIsSet</code>): unwrapped when
+tmux's own DA1/XTVERSION says it draws sixel, wrapped only when a forwarded
+reply proved passthrough or <code>YAZI_TMUX_PASSTHROUGH</code> is set. It used to assume
+the wrapper, which tmux 3.4 with <code>allow-passthrough off</code> drops. A forced
+<code>kitty</code> or <code>iterm2</code> still assumes the wrapper: it is their only way through.</li></ul></li><li><p><strong>The sixel raster is never larger than the 20x7 box, and a sixel of unknown
+size is never drawn.</strong> The size is <code>Caps.Measure(gridCols, gridRows)</code>
+(<code>internal/tui2/term/image.go</code>), against the TERMINAL grid, in this order:</p>
+<ol class="prose-list--rows"><li><code>YAZI_SIXEL_CELL=WxH</code> (for example <code>16x32</code>), when set. It wins over every answer
+and is never replaced by one.</li><li><strong>iTerm2</strong> (<code>TERM_PROGRAM=iTerm.app</code>, <code>LC_TERMINAL=iTerm2</code>, <code>ITERM_SESSION_ID</code>
+or an XTVERSION naming it): OSC 1337 <code>ReportCellSize</code> — cell height and width
+in points and the backing scale — times the scale. iTerm2 answers <code>CSI 14 t</code>
+and <code>CSI 16 t</code> in <em>points</em> (and the window report includes the margins), so
+on Retina they are half the pixels; they are not used. Without a
+<code>ReportCellSize</code> answer the size is unknown. This assumes the default
+"Show inline images at Retina resolution" (one sixel pixel is one device
+pixel); with it off, state the points with <code>YAZI_SIXEL_CELL</code>.</li><li><strong>tmux</strong> (<code>TMUX</code> set): <code>CSI 16 t</code> only, never the window size — the text area
+divided by a pane grid smaller than the outer window over-estimates the cell
+by the pane ratio. A wrapped (<code>DCS tmux;</code>) answer is the real terminal's and
+beats tmux's own. When the stream is sent through the passthrough, tmux's own
+<code>16x32</code> (its <code>DEFAULT_XPIXEL/YPIXEL</code> when its client reported no pixel size)
+is rejected: that is tmux's idea, not the outer terminal's. For tmux's native
+sixel (the stream is unwrapped) tmux's own answer is the right one, because
+tmux rescales the image by that same cell.</li><li><code>CSI 16 t</code>.</li><li><code>CSI 14 t</code> over the grid, only when the division is exact. A remainder is
+padding or borders in the report, and the quotient is then too large. (The
+first version divided the window by the <em>box</em> — 20x7 — which made the cell
+several times too large: the oversized, cropped logo.)</li></ol>
+<p>The result must be inside the sanity bounds (4..64 px wide, 8..128 px tall, at
+least as tall as wide); outside them it is a unit mismatch and counts as unknown.
+<strong>Unknown means half blocks</strong>: <code>Root.refreshLogoMode</code> (<code>internal/tui2/app/logo.go</code>)
+switches the mark to the half-block rendering until a trusted size arrives, and
+<code>sixelGraphics</code> returns nothing for an untrusted size as a second defence — there
+is no 10x20 default any more. Pixel units per terminal: foot (<code>csi.c</code> answers
+<code>term-&gt;cell_width/height</code>, sixel pixels are device pixels, no scale factor
+applies), WezTerm, xterm, contour and kitty report device pixels and draw sixel in
+device pixels; iTerm2 is the exception above. The palette ceiling is 256
+registers, capped by the count XTSMGRAPHICS reports (<code>ParseSixelColors</code>).</p></li><li><p><strong>The raster is the box, in whole bands.</strong> The width is <code>20 x cellW</code>; the height
+is <code>7 x cellH</code> rounded <em>down</em> to a multiple of six (<code>SixelBox</code>), because a
+terminal draws whole six-row bands and rounds an image up to whole cells (foot
+does both): a partial last band, or a <code>-</code> after the last band, costs a cell row,
+scrolls the screen or paints over the line under the header. The raster
+attributes <code>&quot;1;1;W;H</code> declare exactly the pixels encoded, and the last band has no
+trailing <code>-</code>. The header never touches the last row (below), so the picture
+cannot scroll the screen, and <code>placeAt</code> places the cursor on the box's top-left
+cell before the stream. Proven by <code>TestSixelSizeMatrix</code> and <code>TestSixelHardClamp</code>
+(<code>internal/tui2/term/sixelsize_test.go</code>: foot at scale 1 and 2, foot in tmux with
+tmux's own and with wrapped outer answers, WezTerm, xterm vt340, a <code>CSI 14 t</code> with
+padding, iTerm2 Retina, a missing size, out-of-bounds sizes, the user's override)
+and, through the Loop into the <code>vt_test.go</code> model with the terminal's real cell
+size, <code>TestSixelOccupiesExactlyTheBox</code> and <code>TestUnknownCellSizeDrawsHalfBlocks</code>
+(<code>internal/tui2/app/logo_size_test.go</code>), <code>TestITerm2RetinaSixelUsesTheReportedScale</code>.</p></li><li><p><strong>Diagnosing a wrong-sized picture: <code>YAZI_IMAGE_DEBUG=&lt;file&gt;</code>.</strong> It appends (never
+truncates) the raw probe query and replies (<code>%q</code>-quoted), the parsed capabilities
+(protocol, <code>CellW/H</code>, <code>WinW/H</code>, passthrough, tmux, terminal, <code>SixelColors</code>, iTerm2
+points and scale), the terminal grid, the cell size with its source (or why it was
+not trusted), the box in pixels and the raster in pixels, and the raster
+attributes and band count of each sixel written. It records the terminal's own
+answers and the names <code>TERM</code>, <code>TERM_PROGRAM</code>, <code>COLORTERM</code>, <code>LC_TERMINAL</code>, whether
+<code>TMUX</code> is set, and <code>YAZI_SIXEL_CELL</code>; no screen content, session data or
+credential. Example (send the file when the logo is the wrong size):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>YAZI_IMAGE_DEBUG=/tmp/yazi-image.log YAZI_IMAGE_PROTOCOL=sixel yazi   # then quit
+cat /tmp/yazi-image.log</code></pre></div>
+<p>Proven by <code>TestImageDebugFile</code> and <code>TestITerm2RetinaSixelUsesTheReportedScale</code>.</p></li><li><p>Light or dark artwork follows the active theme's <code>pageBg</code>, then the terminal's
+own background from the OSC 11 reply, then a dark assumption. The same colour
+is the one sixel composites over (see below), so the artwork choice and the
+page it is drawn on cannot disagree.</p></li><li><p><strong>Sixel and iTerm2 are written once per placement that reaches the terminal,
+not once per frame.</strong> A frame the terminal did not accept is not a placement:
+it left the picture cut in half or missing, so the next frame writes the whole
+picture again (<code>TestAStalledFrameResendsThePicture</code>). A terminal that takes its
+frames still gets one write per placement
+(<code>TestSixelIsWrittenOncePerPlacement</code>, <code>TestThePictureIsSentOnceWhenNothingStalls</code>).
+<code>Loop.logoPlan</code> (<code>internal/tui2/app/logo_place.go</code>) decides per frame whether
+the picture has to be written (it appeared, its box moved, the artwork, page
+colour, protocol or screen changed, or the terminal lost it) and, for the two
+cell-grid protocols, which cells the frame must leave alone. The frame skips
+those cells (<code>term.Options.Hole</code>, <code>frameTextHole</code> in <code>internal/tui2/term/encode.go</code>)
+because <strong>any write to a cell under a sixel or iTerm2 picture, a blank space
+included, erases it</strong>: the cursor steps over the hole with <code>CSI n C</code> and writes
+nothing there, and a row that ends inside the hole ends with that move instead
+of <code>CSI K</code>. (Writing page-coloured spaces into the hole was the bug behind "the
+logo goes away when I move the cursor": every keystroke, caret move or mouse
+motion paints a frame.) Kitty is placed by id and is likewise not re-placed on
+an idle frame; it needs no hole, because its image lives on its own layer.
+Proven at the Loop level against a terminal emulator that tracks which cells
+hold a picture (<code>vt_test.go</code>): <code>TestCursorAndMouseMovesKeepTheCellPicture</code>,
+<code>TestWheelScrollMovesTheCellPictureOnce</code>, plus <code>TestSixelIsWrittenOncePerPlacement</code>,
+<code>TestKittyIsNotReplacedOnIdleFrames</code>, <code>TestThemePageColourChangeRewritesThePicture</code>
+and <code>TestFrameHoleLeavesThePictureCellsAlone</code>.</p></li><li><p><strong>Inside tmux (native sixel) the picture must be exactly the box in tmux's own
+cells, or the first repaint frees it.</strong> tmux 3.4 keeps its own copy of every sixel
+image, sized <code>ceil(width/xpixel) x ceil(height/ypixel)</code> cells from its own cell size
+(<code>image_store</code>, <code>sixel_size_in_cells</code>), and <code>image_check_area</code> frees the whole image
+when a plain character write lands on any of those cells
+(<code>screen_write_collect_end</code>, <code>image.c</code>). A raster built for another cell size than
+tmux's — the old 10x20 default under a real 8x16 — is 25x9 tmux cells, so the header
+text written beside the 20x7 box (columns 21-24) hit it on the first keystroke, caret
+move or mouse move, and tmux redrew the pane without it: "the logo disappears when I
+move the cursor". The cell size therefore comes from tmux's own <code>CSI 16 t</code> answer
+(rule 3 above), which is the same number tmux sizes the image by. Observed against a
+real tmux 3.4 (client window 100x30; the byte streams the Loop writes replayed into
+a pane, and <code>refresh-client</code> used as the oracle — a live image is re-emitted to the
+outer terminal, a freed one is not): a raster for 10x20 on 10x20 cells survives
+repaints, one for 8x16 on 8x16 survives, one for 10x20 on tmux's 8x16 is gone after
+the first repaint. Cursor moves, <code>CSI n C</code>, DECSC/DECRC and cursor visibility touch
+nothing. Line erases are checked by line, not area (<code>image_check_line</code> in
+<code>screen_write_clearendofline</code>/<code>_clearline</code>/<code>_clearendofscreen</code>, ...), but
+<code>CSI K</code> returns early when the cursor is already past the cells written on the row,
+which is why a full-width row ending in <code>CSI K</code> is harmless. A row that is shorter
+than the cells tmux already holds is not, so <code>frameTextHole</code>
+(<code>internal/tui2/term/encode.go</code>) fills a row under the picture with blanks to the
+frame width instead of ending it with <code>CSI K</code>. Erases that remain are deliberate:
+the wipe after a settled resize (<code>CSI 2 J</code> / <code>CSI J</code>), after which the picture is
+written again once. Proven by <code>TestFrameHoleRowsNeverUseALineErase</code>,
+<code>TestTmuxKeepsTheSixelAcrossCursorAndMouseMoves</code> and
+<code>TestTmuxFreesAPictureLargerThanItsBox</code> (a <code>vt_test.go</code> terminal that follows
+tmux's image rules, <code>vtTerm.tmux</code>).</p></li><li><p><strong>A resize paints nothing until it settles, then repaints and re-places once.</strong>
+While a burst is in flight the terminal is at a size the loop has not committed,
+so a frame painted then is laid out for the wrong grid: its rows wrap, its line
+feeds scroll the screen, and a kitty placement or an iTerm2 image (both move with
+the text) is carried somewhere the settled frame does not know about — "the logo
+goes to random places or disappears". <code>Loop.render</code> returns without painting
+while <code>bursting()</code>; <code>settleResize</code> commits the size, and the settled frame
+(1) wipes the screen (<code>term.Options.Wipe</code>: <code>CSI 2 J</code> on the alternate screen,
+<code>CSI J</code> from the frame top inline), (2) paints every cell, and (3) writes the
+picture again at the new box: kitty deletes the placement (<code>a=d,d=i</code>),
+retransmits and places it with a placement id and <code>C=1</code> (so a missed delete
+cannot stack two and the cursor does not move); sixel and iTerm2 are drawn
+into the wiped cells. A burst that ends at the size it started at still repaints,
+because a cropped alternate screen comes back blank. Sixel also asks for the cell
+size again after every settled resize (a font change is a window resize and
+changes the pixel size of the box). Proven by <code>TestResizeLeavesExactlyOneLogoAtTheBox</code>
+(shrink, grow, width-only, height-only, rapid burst, burst back to the start,
+header leaving and re-entering, for sixel, iTerm2 and kitty),
+<code>TestSixelFollowsTheCellSizeAcrossAResize</code> and <code>TestWipeClearsTheScreenBeforeTheFrame</code>.
+Inline (non-fullscreen) mode cannot be made exact for a width <em>shrink</em>: the
+terminal rewraps the old frame's rows above the new one, and a sixel or iTerm2
+picture in those rows stays with them. Fullscreen (the default) is exact.</p></li><li><p><strong>Every picture write is wrapped in cursor hide / save / restore</strong> and sits
+inside the frame's synchronized update. A sixel stream leaves the cursor
+wherever the terminal decides (the end of the last band, or below the image),
+so without the wrapper the frame's cursor jumped into the picture on every
+repaint. <code>placeAt</code> restores the visibility the frame asked for, not
+unconditionally <code>?25h</code>.</p></li><li><p><strong>The sixel DCS introducer is <code>ESC P 0;1;0q</code></strong>: P2=1 means a pixel the stream
+does not describe keeps the background the terminal already has. With P2=0 the
+terminal paints those pixels with its background colour, which most terminals
+render as black — the logo's transparent margin arrived as a black rectangle.
+On top of that the raster is composited over the theme's page colour and that
+colour is reserved as palette entry 0 (<code>sixelQuantize</code>), so a terminal that
+ignores P2=1 still shows the page colour rather than black. With no page colour
+known the margin stays unpainted on purpose, so the terminal's own background
+shows through.</p></li><li><p><strong>A sixel or iTerm2 picture is never placed on the last row.</strong> With sixel
+scrolling left at its default (DECSDM off, what every terminal ships) a sixel
+whose bottom band reaches the last row scrolls the screen up by a band and
+leaves the cursor below the image. Turning DECSDM on is not portable —
+terminals disagree about whether it also moves the image to the origin — so
+<code>placeLogo</code> (<code>internal/tui2/app/header.go</code>) reports no box on a frame where the
+mark would touch the bottom row and the frame repaints it as cells. Proven by
+<code>TestCellPictureNeverTouchesTheLastRow</code>.</p></li><li><p>The artwork is rendered from <code>web/public/logo{,-dark}.svg</code> by
+<code>scripts/render-tui-logo.sh</code> into <code>internal/tui2/app/brand/*.png</code> (800x560,
+four times the box at a 10x20 px cell, so a box sixel draws up to 320x224 on a
+HiDPI terminal as a downscale; the raster target is always the box in pixels, never
+the master's size). Re-run it
+after changing the SVGs; the PNGs are committed because the binary embeds
+them. <code>term.Rasterize</code> downscales with a ratio-scaled Catmull-Rom kernel
+(<code>resample</code> in <code>internal/tui2/term/raster.go</code>), which keeps the drone trails
+and facet edges that a plain box filter smeared.</p></li><li><p>WSL is not a separate release target: use the Linux build. Windows Terminal,
+console hosts, SSH, and WSL remain distinct terminal environments, and
+cross-compiling the binary does not certify behaviour in any of them.</p></li></ul>
+</section>
+<section class="prose-section"><h2 id="termux">Termux<a class="prose-anchor" href="#termux" aria-label="Link to this section">#</a></h2>
+<p>Termux on Android is not a supported release target. A Linux <code>arm64</code> artifact is
+not thereby an Android/Termux artifact: Android uses a different libc and
+process/filesystem environment. Building with the Android NDK or compiling
+inside Termux may work, but is not covered by the release verification script.
+Background-process limits, app sandbox paths, terminal protocols, keyboards,
+Python/<code>uv</code> availability, and Android lifecycle behavior can also differ. Do
+not advertise daemon persistence or normal Linux compatibility on Termux
+without dedicated build and device tests.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="tui-markdown-rendering.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Transcript rendering in the TUI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="install.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Install and update</span></a><a class="pager__link pager__link--next" href="home-manager.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Home Manager module</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#supported-binary-targets" data-toc-link><span class="toc__n mono">01</span><span>Supported binary targets</span></a></li><li class="toc__item toc__item--3"><a href="#glibc-and-musl" data-toc-link><span>glibc and musl</span></a></li><li class="toc__item toc__item--3"><a href="#older-cpus" data-toc-link><span>Older CPUs</span></a></li><li class="toc__item toc__item--2"><a href="#installation-and-paths" data-toc-link><span class="toc__n mono">02</span><span>Installation and paths</span></a></li><li class="toc__item toc__item--2"><a href="#network-offline-use-and-release-origin" data-toc-link><span class="toc__n mono">03</span><span>Network, offline use, and release origin</span></a></li><li class="toc__item toc__item--2"><a href="#terminal-notes" data-toc-link><span class="toc__n mono">04</span><span>Terminal notes</span></a></li><li class="toc__item toc__item--3"><a href="#the-header-brand-mark" data-toc-link><span>The header brand mark</span></a></li><li class="toc__item toc__item--2"><a href="#termux" data-toc-link><span class="toc__n mono">05</span><span>Termux</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

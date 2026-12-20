@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Notifications — Yazi docs</title>
+<meta name="description" content="&lt;!-- BEGIN push-outputs (owner: internal/notify/push) --&gt; ## Push outputs: ntfy and Gotify" />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html" aria-current="page">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#clients">Web, desktop and remote</a>
+      </nav>
+      <h1 class="docs__title">Notifications</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#clients">Web, desktop and remote</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>17 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>4</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/notifications.md" rel="noopener">docs/notifications.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#push-outputs-ntfy-and-gotify"><span class="toc__n mono">01</span><span>Push outputs: ntfy and Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#ntfy"><span>ntfy</span></a></li><li class="toc__item toc__item--3"><a href="#gotify"><span>Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#titles-only"><span>Titles only</span></a></li><li class="toc__item toc__item--3"><a href="#the-topic-is-required-when-ntfy-is-on"><span>The topic is required when ntfy is on</span></a></li><li class="toc__item toc__item--3"><a href="#safety"><span>Safety</span></a></li><li class="toc__item toc__item--2"><a href="#the-web-ui"><span class="toc__n mono">02</span><span>The web UI</span></a></li><li class="toc__item toc__item--3"><a href="#the-settings-page"><span>The settings page</span></a></li><li class="toc__item toc__item--3"><a href="#this-browser"><span>This browser</span></a></li><li class="toc__item toc__item--3"><a href="#links-from-ntfy-and-gotify"><span>Links from ntfy and Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#how-the-page-tells-the-daemon-you-are-here"><span>How the page tells the daemon you are here</span></a></li><li class="toc__item toc__item--3"><a href="#the-bridge"><span>The bridge</span></a></li><li class="toc__item toc__item--3"><a href="#where-the-code-and-tests-are"><span>Where the code and tests are</span></a></li><li class="toc__item toc__item--2"><a href="#the-router-what-is-sent-where-and-when"><span class="toc__n mono">03</span><span>The router: what is sent, where, and when</span></a></li><li class="toc__item toc__item--3"><a href="#events"><span>Events</span></a></li><li class="toc__item toc__item--3"><a href="#defaults"><span>Defaults</span></a></li><li class="toc__item toc__item--3"><a href="#who-is-told-only-when-im-away"><span>Who is told: &quot;only when I&#x27;m away&quot;</span></a></li><li class="toc__item toc__item--3"><a href="#quiet-hours"><span>Quiet hours</span></a></li><li class="toc__item toc__item--3"><a href="#the-agents-notify"><span>The agent&#x27;s notify()</span></a></li><li class="toc__item toc__item--3"><a href="#limits-that-keep-a-runaway-agent-quiet"><span>Limits that keep a runaway agent quiet</span></a></li><li class="toc__item toc__item--3"><a href="#agent-rate-limit"><span>Agent rate limit</span></a></li><li class="toc__item toc__item--3"><a href="#settings-and-tokens"><span>Settings and tokens</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-log-shows"><span>What the log shows</span></a></li><li class="toc__item toc__item--3"><a href="#push-click-link"><span>Push click link</span></a></li><li class="toc__item toc__item--2"><a href="#the-terminal-ui"><span class="toc__n mono">04</span><span>The terminal UI</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>&lt;!-- BEGIN push-outputs (owner: internal/notify/push) --&gt;</p>
+</div>
+<section class="prose-section"><h2 id="push-outputs-ntfy-and-gotify">Push outputs: ntfy and Gotify<a class="prose-anchor" href="#push-outputs-ntfy-and-gotify" aria-label="Link to this section">#</a></h2>
+<p>Package <code>internal/notify/push</code>. Both outputs implement <code>notify.PushOutput</code> and run in the
+daemon, once per event; the router has already applied category, matrix, away, quiet hours and
+rate limit, resolved the token from the credential file, and emptied the body for "Titles only".</p>
+<h3 id="ntfy">ntfy<a class="prose-anchor" href="#ntfy" aria-label="Link to this section">#</a></h3>
+<p><code>POST &lt;server&gt;/&lt;topic&gt;</code> (a base path in the server URL is kept). The body is the message text;
+metadata travels in the headers documented at <a href="https://docs.ntfy.sh/publish/" rel="noopener">https://docs.ntfy.sh/publish/</a>:</p>
+<div class="prose-table"><table><thead><tr><th>Header</th><th>Value</th></tr></thead><tbody><tr><td><code>Title</code></td><td>the notification title (non-ASCII is RFC 2047 encoded, as ntfy documents)</td></tr><tr><td><code>Priority</code></td><td><code>high</code> for sandbox / blocked / needs input / failed, <code>default</code> otherwise and for tests</td></tr><tr><td><code>Tags</code></td><td>one emoji tag per category (<code>lock</code>, <code>raised_hand</code>, <code>speech_balloon</code>, <code>white_check_mark</code>, <code>x</code>, <code>warning</code> for usage limits; <code>bell</code> for a test)</td></tr><tr><td><code>Click</code></td><td>the web UI link, only when it is an absolute http(s) URL</td></tr><tr><td><code>Authorization</code></td><td><code>Bearer &lt;token&gt;</code> only when an access token is configured</td></tr></tbody></table></div>
+<h3 id="gotify">Gotify<a class="prose-anchor" href="#gotify" aria-label="Link to this section">#</a></h3>
+<p><code>POST &lt;server&gt;/message</code>, JSON <code>{title, message, priority, extras}</code>
+(<a href="https://gotify.net/docs/pushmsg" rel="noopener">https://gotify.net/docs/pushmsg</a>). The application token goes in the <code>X-Gotify-Key</code> header,
+never the <code>?token=</code> query parameter (query strings end up in server and proxy logs). <code>priority</code> is
+8 for the urgent categories and 5 otherwise; a link becomes
+<code>extras[&quot;client::notification&quot;].click.url</code> (<a href="https://gotify.net/docs/msgextras" rel="noopener">https://gotify.net/docs/msgextras</a>).</p>
+<h3 id="titles-only">Titles only<a class="prose-anchor" href="#titles-only" aria-label="Link to this section">#</a></h3>
+<p>The router sends an empty body. Gotify refuses an empty <code>message</code> and ntfy shows "triggered"
+for one, so the output writes a <strong>fixed sentence</strong> for the kind of event instead, plus the
+<strong>session name</strong> on its own line when the title does not already contain it. For example, a
+sandbox request in the session "billing" arrives as:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>billing: needs access
+A sandbox permission request is waiting. Open the session to allow or deny it.</code></pre></div>
+<div class="prose-table"><table><thead><tr><th>Event</th><th>Message</th></tr></thead><tbody><tr><td>Sandbox prompt</td><td>A sandbox permission request is waiting. Open the session to allow or deny it.</td></tr><tr><td>Agent is blocked</td><td>An agent is blocked and waiting for you. Open the session to unblock it.</td></tr><tr><td>Agent needs input</td><td>An agent is asking for your input. Open the session to answer.</td></tr><tr><td>Agent finished a task</td><td>An agent finished its task.</td></tr><tr><td>Turn finished</td><td>The agent finished its turn.</td></tr><tr><td>Turn failed</td><td>The turn stopped with an error. Open the session for details.</td></tr><tr><td>Spec waiting for review</td><td>A spec is waiting for your review. Open the session to review it.</td></tr><tr><td>Usage limit (90% or 100% of a plan window)</td><td>A plan is near or at its usage limit. Open yazi to see your usage.</td></tr><tr><td>The test button</td><td>If you can read this, Gotify (or ntfy) notifications from yazi work.</td></tr></tbody></table></div>
+<p>These sentences are fixed text (<code>pushSummaries</code> in <code>internal/notify/push/client.go</code>, held to the
+category list by <code>TestEveryCategoryHasAPushSummary</code>). Nothing from the conversation, the
+requested permission or the error is ever added.</p>
+<p>Two things still travel with a "Titles only" push, so know them before you turn it on:</p>
+<ul class="prose-list--rows"><li><strong>The click link.</strong> When the web UI is running, the push carries a link to it. That link holds
+the web UI's address (often a LAN address) and the session and request id, and the ntfy or
+Gotify server sees it. It never holds the pairing code. Turn the web UI off, or use a server you
+run yourself, if that matters to you.</li><li><strong>A public ntfy.sh topic is a shared name, not a login.</strong> Anyone who guesses the topic can read
+your notifications. Use a long random topic, for example the output of <code>openssl rand -hex 12</code>
+prefixed with <code>yazi-</code>, and never a short or guessable word. A self-hosted ntfy with an access
+token does not have this problem.</li></ul>
+<h3 id="the-topic-is-required-when-ntfy-is-on">The topic is required when ntfy is on<a class="prose-anchor" href="#the-topic-is-required-when-ntfy-is-on" aria-label="Link to this section">#</a></h3>
+<p>An ntfy output sends to <code>POST &lt;server&gt;/&lt;topic&gt;</code>, so an output that is enabled
+without a topic has no destination and never delivers. Both ways of turning
+ntfy on refuse it: the settings page refuses to save an enabled ntfy without
+a topic (<code>ntfy needs a topic before it can be turned on</code>), and a
+configuration seed (home-manager's <code>settings.preferences.notifications</code>) that
+enables ntfy without a topic fails the daemon's load with
+<code>outputs.ntfy.topic is required when the ntfy output is enabled</code>
+(<code>notify.ValidateSettingsJSON</code>, <code>internal/notify/settings.go</code>) — which
+matters because a managed settings page is locked, so a seed that loaded
+would leave you nowhere to fix it. Disabled ntfy needs no topic, and a
+managed settings object is never silently repaired: a malformed value still
+fails the load instead of being rewritten (the seed rule and the interactive
+patch each keep their own check). Pinned by
+<code>TestValidateSettingsJSONRefusesAnEnabledNtfyWithoutATopic</code>
+(<code>internal/notify/settings_test.go</code>).</p>
+<h3 id="safety">Safety<a class="prose-anchor" href="#safety" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><p><strong>Token only to its own host.</strong> Redirects are never followed (<code>CheckRedirect</code> returns
+<code>http.ErrUseLastResponse</code>), because net/http replays <code>Authorization</code> on a redirect. A 3xx
+is reported as <code>ntfy: server redirected (307); set the server to its final address</code>.</p></li><li><p><strong>Safe errors.</strong> An error is a fixed phrase: <code>ntfy: server returned 401</code>,
+<code>gotify: request timed out</code>, <code>ntfy: could not reach the server</code>,
+<code>gotify: the server&#x27;s TLS certificate was not accepted</code>, <code>ntfy: no topic configured</code>. It never
+holds the URL, a header, the token or any of the response body (the response is read through a
+16 KiB limit and thrown away).</p></li><li><p><strong>Bounded.</strong> Each send has a 10 s timeout (or the caller's earlier deadline); a timeout or
+cancellation unwraps to the context error.</p></li><li><p><strong>Plain http.</strong> <code>http://</code> servers are accepted (a LAN Gotify is common) but the token then
+crosses the network unencrypted; use https for anything off your machine.</p></li><li><p>A message over ntfy's 4096-byte limit would become an attachment, so the body is cut at
+3500 bytes on a rune boundary.</p></li><li><p><strong>The server address is the owner's choice, so private and loopback addresses are allowed.</strong>
+Pointing Gotify at a server on your own network or <code>127.0.0.1</code> is the point of self-hosting, so
+the daemon does not try to block them. That is safe because only you can set it: the settings
+methods are user-only (an agent cannot call them, and neither can a plugin unless it holds the
+<code>unsafe</code> grant, which gives it everything; the web bridge lists them explicitly), the address must be http(s) with no embedded credentials, the token is sent only
+to that host, and redirects are never followed. An agent's <code>notify()</code> can only change the
+<em>text</em> of a message, never where it goes. Tests: <code>TestSettingsPutValidation</code>,
+<code>TestNotifySendIsNotAuditedAndIsPluginSafeHostWrite</code>.</p></li></ul>
+<p>Registration (internal/app/notify_output.go, <code>defaultPushOutputs</code>):
+<code>push.NewNtfy()</code> and <code>push.NewGotify()</code> replace the two <code>notify.Unavailable</code> entries.
+&lt;!-- END push-outputs --&gt;</p>
+<p>&lt;!-- BEGIN web-ui (owner: web/, internal/remoteui) --&gt;</p>
+</section>
+<section class="prose-section"><h2 id="the-web-ui">The web UI<a class="prose-anchor" href="#the-web-ui" aria-label="Link to this section">#</a></h2>
+<p>The web chat has two parts: the <strong>Notifications</strong> page in Settings, and the
+browser itself as an output.</p>
+<h3 id="the-settings-page">The settings page<a class="prose-anchor" href="#the-settings-page" aria-label="Link to this section">#</a></h3>
+<p>Settings → Notifications has the same three sections as the terminal's
+<code>/settings</code> page, with the same names and the same rules:</p>
+<ul class="prose-list--rows"><li><strong>Where.</strong> <em>This browser</em>, <em>Terminal</em>, <em>ntfy</em> and <em>Gotify</em>. ntfy and Gotify have a
+server, a token and <strong>Send test</strong>. The token is write-only: type it and press
+<strong>Save</strong> (or Enter); the field then shows "Stored · never shown" and a <strong>Remove</strong>
+button. Nothing ever sends it back to the page. If the server address starts with
+<code>http://</code> and a token is set or being typed, a line under it says "Plain HTTP: the
+token is sent unencrypted". <strong>Titles only</strong> (on by default) keeps message text off
+your phone.</li><li><strong>What.</strong> A table of events by output. The rows and columns are whatever the daemon
+lists, so an event added later shows up in every client without a page update. An
+output that is off gets a dashed column: its choices are kept but cannot be changed
+until you turn the output on again. Out of the box only <em>Sandbox prompt</em> is on, for
+Browser and Terminal. A row can carry a short hint from the daemon next to its
+label: <em>Usage limits</em> says <code>90%, 100%</code>, when it fires (<code>Category.Hint</code>,
+<code>internal/notify/settings.go</code>).</li><li><strong>When.</strong> <em>Only when I'm away</em>, <em>Quiet hours</em> (sandbox prompts still notify) and
+<em>Agent notifications</em> (at most N an hour, per session). When the quiet-hours time
+zone is set, it is shown after the two times as plain text, as the terminal shows
+it. It cannot be edited on the page: it is set through home-manager
+(<code>settings.preferences.notifications.quietHours.tz</code>), and otherwise the daemon's own
+zone applies (<code>notifyTZReason</code>, <code>internal/surfaces/objects.go</code>; pinned by
+<code>the quiet-hours row shows the zone as plain text when one is set, and nothing when empty</code>
+in <code>web/tests/notifysettings.test.ts</code>).</li></ul>
+<p>Changes are saved the moment you make them; if the daemon refuses one, the row goes
+back and shows the daemon's reason. A change made in another browser or in the terminal
+appears on its own.</p>
+<p>While home-manager pins the notification settings
+(<code>preferences.notifications</code> in <code>config.json</code>), the whole page is <strong>managed</strong>:
+<code>notifications.settings.get</code> answers with a <code>managed</code> flag
+(<code>internal/app/notify_hub.go</code>), the page shows a <em>Managed by home-manager</em>
+banner with the way out — change them in home-manager, then run <code>/reload</code> or
+restart the daemon — and every control locks. A write is refused with the
+daemon's sentence (<code>notification settings are managed by config.json (home-manager); change them there and reload</code>) before it leaves the browser
+(<code>web/src/lib/notifysettings.svelte.ts</code>). <strong>Send test</strong> stays allowed while
+the settings are managed, so the configured outputs can still be checked. The
+push tokens are set through <code>settings.notifications.tokenFiles.&lt;output&gt;</code> while
+the object is managed, because the page cannot write them either. Removing
+<code>preferences.notifications</code> from the configuration and running <code>/reload</code>
+hands the settings straight back: the hub drops the snapshot it cached from
+the managed object (<code>notifyHub.current</code>, <code>internal/app/notify_hub.go</code>), <code>get</code>
+stops reporting <code>managed: true</code> in the same reload, and your own saved
+settings apply again. Pinned by <code>web/tests/managedlock.test.ts</code> and
+<code>TestNotificationsManagedRemovedByReloadRestoresDefaults</code>
+(<code>internal/app/managed_notifications_test.go</code>); the home-manager side is
+<a href="home-manager.html">home-manager.md</a>.</p>
+<p>On a phone (the Settings dialog's own phone layout, 600 px and narrower) the table
+becomes one card per event with a chip for each output that is on. Tap ntfy or Gotify
+to open its own screen with the fields; the back arrow returns. All targets are at
+least 40 px tall.</p>
+<h3 id="this-browser">This browser<a class="prose-anchor" href="#this-browser" aria-label="Link to this section">#</a></h3>
+<p>The browser shows an event only while its tab is hidden or unfocused, and never while
+you are looking at it.</p>
+<div class="prose-table"><table><thead><tr><th>State</th><th>What you see</th><th>What happens</th></tr></thead><tbody><tr><td>Permission not asked yet (HTTPS or <code>localhost</code>)</td><td><strong>Allow notifications</strong> button</td><td>The browser's own prompt appears only when you press that button. Nothing else asks.</td></tr><tr><td>Allowed</td><td>"Allowed" and <strong>Send test</strong></td><td>A system notification while the tab is in the background. Clicking it focuses the tab and opens the session (a sandbox request shows its prompt there).</td></tr><tr><td>Blocked</td><td>"Blocked"</td><td>Change it in the browser's site settings. Alerts stay in the tab.</td></tr><tr><td>Plain HTTP (a LAN address, not <code>localhost</code>)</td><td>"In-tab only"</td><td>Browsers refuse system notifications without HTTPS. You get a toast, a count in the tab title (<code>(2) yazi</code>) and a short sound. For your phone, use ntfy.</td></tr></tbody></table></div>
+<p>If the tab is focused, an event gets only a toast with an <strong>Open</strong> button. Each tab
+has its own id (kept for the life of the tab), so two open tabs never both notify for
+one event: the daemon picks one.</p>
+<h3 id="links-from-ntfy-and-gotify">Links from ntfy and Gotify<a class="prose-anchor" href="#links-from-ntfy-and-gotify" aria-label="Link to this section">#</a></h3>
+<p>A push notification's click opens <code>&lt;web address&gt;/#session=&lt;session id&gt;</code>, with
+<code>&amp;request=&lt;sandbox request id&gt;</code> when it is about a sandbox request. The page reads that
+fragment when it loads and whenever it changes, takes it off the address bar, opens the
+session as soon as the connection is up and, for a sandbox request, scrolls its prompt
+into view. A pairing link (<code>#pair=</code>) is never touched by this: it is read first, and a
+fragment that contains <code>pair=</code> is ignored here. Proof: <code>web/tests/notify_runtime.test.ts</code>
+(<code>#session=</code>, <code>#pair=</code> and malformed-fragment tests) and <code>web/tests/notify.test.ts</code>
+(<code>parseOpenLink</code>).</p>
+<h3 id="how-the-page-tells-the-daemon-you-are-here">How the page tells the daemon you are here<a class="prose-anchor" href="#how-the-page-tells-the-daemon-you-are-here" aria-label="Link to this section">#</a></h3>
+<p>The page reports to the daemon, with <code>notifications.presence</code>, whether the tab is
+visible <em>and</em> focused, which session it shows, and that it is still open: on every
+change, when you switch session, after the connection is re-made, every 20 seconds,
+and, as the tab is closed, "not active". The daemon forgets a tab after 75 seconds of
+silence, so a closed or crashed tab stops counting by itself. This is what
+"Only when I'm away" is judged on.</p>
+<h3 id="the-bridge">The bridge<a class="prose-anchor" href="#the-bridge" aria-label="Link to this section">#</a></h3>
+<p>The page reaches the daemon only through four narrow entries in the web bridge
+(<code>internal/remoteui/api_notifications.go</code>): <code>notifications.settings.get</code>,
+<code>notifications.settings.put</code>, <code>notifications.test</code>, <code>notifications.presence</code>. Each
+rebuilds the request from named fields and refuses anything else. The <code>kind</code> of a
+presence report is set by the bridge (always <code>web</code>), so a page cannot pose as a
+terminal. A <code>notification</code> event is delivered only to the socket whose last presence
+named the event's target tab; the settings broadcast reaches every tab.</p>
+<h3 id="where-the-code-and-tests-are">Where the code and tests are<a class="prose-anchor" href="#where-the-code-and-tests-are" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Claim</th><th>Proof</th></tr></thead><tbody><tr><td>Rules for which tab shows an event, and how</td><td><code>web/src/lib/notify.ts</code>, <code>web/tests/notify.test.ts</code></td></tr><tr><td>Presence reports, click, toast, badge, "permission only from Allow"</td><td><code>web/src/lib/notify.svelte.ts</code>, <code>web/tests/notify_runtime.test.ts</code>, <code>web/tests/ui_notifications.test.ts</code></td></tr><tr><td>Settings model, patches, state words</td><td><code>web/src/lib/notifysettings.ts</code>, <code>web/tests/notifysettings.test.ts</code></td></tr><tr><td>Live update from the broadcast, tokens never kept</td><td><code>web/src/lib/notifysettings.svelte.ts</code>, <code>web/tests/notify_runtime.test.ts</code></td></tr><tr><td>The page and its phone layout</td><td><code>web/src/ui/settings/NotificationsSection.svelte</code>, <code>web/tests/ui_notifications.test.ts</code></td></tr><tr><td>The bridge</td><td><code>internal/remoteui/api_notifications_test.go</code></td></tr></tbody></table></div>
+<p>&lt;!-- END web-ui --&gt;</p>
+<p>&lt;!-- BEGIN router (owner: internal/app/notify_*.go) --&gt;</p>
+</section>
+<section class="prose-section"><h2 id="the-router-what-is-sent-where-and-when">The router: what is sent, where, and when<a class="prose-anchor" href="#the-router-what-is-sent-where-and-when" aria-label="Link to this section">#</a></h2>
+<p>The daemon decides once per event; clients only show what it targets at them. Code:
+<code>internal/app/notify_settings.go</code> (settings model, validation), <code>notify_router.go</code> (the pure
+routing policy, presence, rate limit, quiet hours), <code>notify_hub.go</code> (delivery, methods, hooks).
+Tests: <code>internal/app/notify_test.go</code>.</p>
+<h3 id="events">Events<a class="prose-anchor" href="#events" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Category id</th><th>Shown as</th><th>Raised by</th></tr></thead><tbody><tr><td><code>sandbox</code></td><td>Sandbox prompt</td><td>a sandbox access request (once per pending request; a subagent's request is reported under its root session's name)</td></tr><tr><td><code>agent_blocked</code>, <code>agent_input</code>, <code>agent_done</code></td><td>Agent is blocked / needs input / finished a task</td><td>the agent's <code>notify()</code> (kinds <code>blocker</code>, <code>input</code>, <code>done</code>; <code>info</code> shares the <em>finished a task</em> row; see below)</td></tr><tr><td><code>spec_review</code></td><td>Spec waiting for your review</td><td>the agent moves a spec into review, or edits a requirement of a spec already in review (off in every output until you turn it on; once per revision, bursts coalesced for two minutes, 12 an hour per session tree; see <code>docs/spec-driven-development.md</code>)</td></tr><tr><td><code>turn_finished</code>, <code>turn_failed</code></td><td>Turn finished / Turn failed</td><td>the end of a top-level session's turn (not a subagent's, not a cancelled or silent turn)</td></tr><tr><td><code>usage_limits</code></td><td>Usage limits (hint <code>90%, 100%</code>)</td><td>a plan window (ChatGPT, Claude or Antigravity) reaching 90% and then 100%, once each per window until it resets, remembered across daemon restarts; per-minute API limits never raise it. Off in every output until you turn it on. Not tied to a session, so a push click opens the web UI without one (<code>notifyHub.clickURL</code>). See <a href="usage.html#the-usage-limits-notification">usage.md</a> (<code>internal/notify/usage_limits.go</code>, <code>TestUsageLimitTrackerFiresOncePerCrossingPerWindow</code>, <code>TestUsageLimitsCategoryIsOffByDefault</code>)</td></tr></tbody></table></div>
+<p>The daemon sends the list to clients (<code>notifications.settings.get</code> -&gt; <code>catalog</code>), so a category
+added later appears in every client.</p>
+<h3 id="defaults">Defaults<a class="prose-anchor" href="#defaults" aria-label="Link to this section">#</a></h3>
+<p>Fresh install: <em>Browser</em> and <em>Terminal</em> are on, ntfy and Gotify off, and only the <strong>Sandbox
+prompt</strong> row is ticked (for Browser and Terminal). "Only when I'm away" is on, quiet hours are
+off, agents may send 6 notifications an hour per session. A cell counts only when its output is
+on (a dashed cell in the table). Proved by <code>TestNotifyDefaultsAreSandboxOnBrowserAndTerminal</code>.</p>
+<h3 id="who-is-told-only-when-im-away">Who is told: "only when I'm away"<a class="prose-anchor" href="#who-is-told-only-when-im-away" aria-label="Link to this section">#</a></h3>
+<p>Each yazi client (browser tab, terminal) reports <code>notifications.presence</code> whenever its
+activity changes and every 20 seconds; the daemon forgets a client after 75 seconds of silence.
+While any client is active:</p>
+<ul class="prose-list--rows"><li>ntfy and Gotify stay silent.</li><li>Browser and Terminal stay silent too, except for a <strong>sandbox prompt on a session nobody active
+is looking at</strong>: the active client then shows it (an in-app toast, or a system notification if
+its window is not focused). A prompt on the session you are watching is never sent.</li></ul>
+<p>When you are away, exactly one browser tab and one terminal receive each event: the most
+recently seen one (ties by client id). Proved by <code>TestElectionPicksExactlyOneClientPerOutput</code>,
+<code>TestAwayOnlySuppressesEverythingWhileTheUserIsActive</code>, <code>TestSandboxAwayRuleDependsOnTheSessionBeingWatched</code>.</p>
+<h3 id="quiet-hours">Quiet hours<a class="prose-anchor" href="#quiet-hours" aria-label="Link to this section">#</a></h3>
+<p>Off by default. Between <em>start</em> and <em>end</em> (24 hour <code>HH:MM</code>, wrapping midnight when start is
+later than end, read in the chosen time zone or the daemon's own) everything except sandbox
+prompts is held back, not queued. Proved by <code>TestQuietHoursAcrossMidnightAndInTheUsersZone</code>.
+<em>Usage limits</em> is not a sandbox prompt, so quiet hours hold it back too, and with "only when
+I'm away" on it is not sent while you are active in any client (<code>decideNotification</code>,
+<code>internal/app/notify_router.go</code>).</p>
+<h3 id="the-agents-notify">The agent's <code>notify()</code><a class="prose-anchor" href="#the-agents-notify" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>result = await notify(&quot;Need the staging password&quot;, &quot;Deploy is waiting on it.&quot;, kind=&quot;input&quot;)
+# {&quot;delivered&quot;: [], &quot;skipped&quot;: {&quot;browser&quot;: &quot;category_off&quot;, ...}, &quot;event_id&quot;: &quot;ntf_...&quot;}</code></pre></div>
+<p><code>kind</code> is <code>blocker</code> (default), <code>input</code>, <code>done</code> or <code>info</code>; <code>info</code> counts as <em>Agent finished a
+task</em>. The title is at most 120 characters and the message at most 600; longer text raises
+instead of being cut. By default the three agent rows are off, so <code>delivered</code> is usually empty:
+that is normal. It is for the moments you must be told, never for routine progress. The agent's
+prompt says so in one line (<code>notifyPromptSection</code>, <code>TestSystemPromptTellsTheAgentAboutNotify</code>).</p>
+<p>The call is the host method <code>notify.send</code>, which takes no session id from the caller: a kernel
+speaks for its own session (a different id is refused), and a plugin may only notify for a
+session it is bound to - one the daemon dispatched session-scoped work to it for - and needs
+<code>sessions:write</code> (<code>TestKernelNotifyCannotSpeakForAnotherSession</code>,
+<code>TestPluginNotifyNeedsABoundSession</code>, <code>TestPluginNotifyThroughTheHostDispatcher</code>). Titles and
+messages are never written to the plugin audit log (<code>TestNotifySendIsNotAuditedAndIsPluginSafeHostWrite</code>).</p>
+<h3 id="limits-that-keep-a-runaway-agent-quiet">Limits that keep a runaway agent quiet<a class="prose-anchor" href="#limits-that-keep-a-runaway-agent-quiet" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Limit</th><th>Value</th><th>Where it is checked</th></tr></thead><tbody><tr><td><code>notify()</code> per session</td><td><code>agent_rate_per_hour</code> (default 6)</td><td><code>notifySend</code>, <code>TestNotifySendRefusesPastTheRateLimitWithAClearError</code></td></tr><tr><td><code>notify()</code> per root session and all its subagents</td><td>3 x the per-session rate</td><td><code>TestAgentRateLimitCoversTheWholeSessionTree</code></td></tr><tr><td><code>notify()</code> per plugin, across all its sessions</td><td>the per-session rate</td><td><code>TestPluginNotifyRateLimitCannotBeSidestepped</code></td></tr><tr><td>Sandbox prompts per root session</td><td>30 an hour, including a request asked again after it was denied</td><td><code>TestSandboxNotificationsAreLimitedPerRootSession</code></td></tr><tr><td><em>Send test</em></td><td>10 an hour per output</td><td><code>TestNotificationsTestIsThrottledPerOutput</code></td></tr><tr><td>Clients reporting presence</td><td>32 per kind; a new id past the cap is refused (not evicting a real one)</td><td><code>TestPresenceIsKeyedByKindAndCapped</code></td></tr></tbody></table></div>
+<p>Every refusal is logged with the session id. Text from a plugin gets the title prefix
+<code>[&lt;plugin id&gt;] </code> added by the daemon (<code>TestPluginNotificationTitlesAreAttributed</code>), so a plugin
+cannot pass its message off as the session's own agent.</p>
+<p>Changing the ntfy or Gotify server address while a token is stored needs the token typed again
+(or removed): a stored token is never sent to a different server on its own
+(<code>TestChangingTheServerNeedsTheTokenAgain</code>).</p>
+<h3 id="agent-rate-limit">Agent rate limit<a class="prose-anchor" href="#agent-rate-limit" aria-label="Link to this section">#</a></h3>
+<p><code>notify.send</code> accepts at most <code>agent_rate_per_hour</code> calls per session in any sliding
+hour; a plugin is also limited in total, so naming many sessions does not multiply its budget
+(<code>TestPluginNotifyRateLimitCannotBeSidestepped</code>). Past it the call fails with <code>rate_limited</code> and says how long to wait; the attempt is
+logged with the session id. Proved by <code>TestNotifySendRefusesPastTheRateLimitWithAClearError</code>.</p>
+<h3 id="settings-and-tokens">Settings and tokens<a class="prose-anchor" href="#settings-and-tokens" aria-label="Link to this section">#</a></h3>
+<p>One object stored by the daemon (<code>notifications.settings.get</code>/<code>put</code>). <code>put</code> is a patch: send only
+what changed. A token is <strong>write-only</strong>: <code>outputs.ntfy.token</code> stores it and <code>clear_token</code> removes
+it; reads show only <code>token_set</code>. Tokens live in <code>notifications-credentials.json</code> (mode 0600) in
+the state directory, never in the settings, logs, events or errors. Proved by
+<code>TestTokensAreWriteOnly</code>. A configuration file may not carry a top-level
+<code>token_set</code> row at all: the field is derived from the credential file, and
+<code>notify.ValidateSettingsJSON</code> (<code>internal/notify/settings.go</code>) refuses it in
+every value, so a secret-shaped row cannot hide in a managed settings object.</p>
+<p>When home-manager manages the settings object
+(<code>settings.preferences.notifications</code> in the <a href="home-manager.html#managed-settings">Home Manager module</a>),
+<code>get</code> reports <code>managed: true</code> and <code>put</code> is refused as a whole: the panel shows
+the configuration's values and no stored row can change them. Push tokens are
+not part of the managed object either; set them from Nix with
+<code>settings.notifications.tokenFiles.ntfy</code> / <code>.gotify</code>, which are read at
+activation and merged into the credential file under its own lock. Proved by
+<code>TestNotificationsManagedByConfig</code> and <code>TestNixTokenFileMergeShapeIsReadable</code>.</p>
+<h3 id="what-the-log-shows">What the log shows<a class="prose-anchor" href="#what-the-log-shows" aria-label="Link to this section">#</a></h3>
+<p>Every outcome is one line with the session id, for example
+<code>notify: session=&lt;id&gt; category=sandbox event=ntf_... output=ntfy result=skipped reason=user_active</code>.
+Reasons: <code>output_off</code>, <code>category_off</code>, <code>user_active</code>, <code>quiet_hours</code>, <code>no_client</code>,
+<code>not_configured</code>, <code>rate_limited</code>, and <code>result=failed</code> with a safe error.</p>
+<h3 id="push-click-link">Push click link<a class="prose-anchor" href="#push-click-link" aria-label="Link to this section">#</a></h3>
+<p>When the web UI is running, a push notification links to <code>&lt;web UI address&gt;/#session=&lt;id&gt;</code> (and
+<code>&amp;request=&lt;id&gt;</code> for a sandbox prompt). The pairing code is never part of the link.
+&lt;!-- END router --&gt;</p>
+<p>&lt;!-- BEGIN tui (owner: internal/tui2) --&gt;</p>
+</section>
+<section class="prose-section"><h2 id="the-terminal-ui">The terminal UI<a class="prose-anchor" href="#the-terminal-ui" aria-label="Link to this section">#</a></h2>
+<p>The TUI is a client like the web page: it reports whether you are looking at it, shows the
+notifications the router addresses to it, and edits the same settings from <code>/settings</code> →
+<strong>Notifications</strong> (or <code>/settings notifications</code>). Full guide: <a href="tui-notifications.html">tui-notifications.md</a>.</p>
+<ul class="prose-list--rows"><li><strong>Terminal output.</strong> The terminal's own notification escape, chosen from its environment: OSC 99
+for kitty, OSC 9 for iTerm2, WezTerm and Ghostty, OSC 777 for rxvt-unicode, foot and mintty;
+wrapped for tmux (<code>set -g allow-passthrough on</code>). When the terminal has none and you are on your
+own machine (not over SSH): <code>osascript</code> on macOS, <code>notify-send</code> on Linux, started with arguments
+and never through a shell. It stays quiet while the terminal has focus (focus reports, DECSET
+1004; without them, a key press in the last 60 seconds counts as looking) and puts a line in the
+status row instead. Send test ignores focus.</li><li><strong>Presence.</strong> <code>notifications.presence</code> with a stable client id, every change and every 20
+seconds, <code>active: false</code> on quit.</li><li><strong>Settings page.</strong> Where / What / When as in the web page; the matrix rows come from the
+daemon's catalog; tokens are typed masked and never shown again; a plain <code>http://</code> server with a
+token shows the same warning as the web page; a change made elsewhere repaints the open page.</li></ul>
+<details class="prose-proof"><summary><span class="mono">Code</span><span class="prose-proof__hint">in the source</span></summary><p><code>internal/tui2/app/termnotify</code>, <code>internal/tui2/app/notify_root.go</code>, <code>notify_presence.go</code>,
+<code>commands_notifications.go</code>, <code>internal/tui2/app/panels/notifications.go</code>. Tests are listed in
+<a href="tui-notifications.html#where-the-code-and-the-tests-are">tui-notifications.md</a>.
+&lt;!-- END tui --&gt;</p></details></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li><li><a class="rel__item" href="usage.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Usage: plan limits and token totals</span></a></li><li><a class="rel__item" href="tui-notifications.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Notifications in the terminal</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="tui-notifications.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Notifications in the terminal</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="remote.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Yazi remote</span></a><a class="pager__link pager__link--next" href="openui.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Generative UI: OpenUI blocks</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#push-outputs-ntfy-and-gotify" data-toc-link><span class="toc__n mono">01</span><span>Push outputs: ntfy and Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#ntfy" data-toc-link><span>ntfy</span></a></li><li class="toc__item toc__item--3"><a href="#gotify" data-toc-link><span>Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#titles-only" data-toc-link><span>Titles only</span></a></li><li class="toc__item toc__item--3"><a href="#the-topic-is-required-when-ntfy-is-on" data-toc-link><span>The topic is required when ntfy is on</span></a></li><li class="toc__item toc__item--3"><a href="#safety" data-toc-link><span>Safety</span></a></li><li class="toc__item toc__item--2"><a href="#the-web-ui" data-toc-link><span class="toc__n mono">02</span><span>The web UI</span></a></li><li class="toc__item toc__item--3"><a href="#the-settings-page" data-toc-link><span>The settings page</span></a></li><li class="toc__item toc__item--3"><a href="#this-browser" data-toc-link><span>This browser</span></a></li><li class="toc__item toc__item--3"><a href="#links-from-ntfy-and-gotify" data-toc-link><span>Links from ntfy and Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#how-the-page-tells-the-daemon-you-are-here" data-toc-link><span>How the page tells the daemon you are here</span></a></li><li class="toc__item toc__item--3"><a href="#the-bridge" data-toc-link><span>The bridge</span></a></li><li class="toc__item toc__item--3"><a href="#where-the-code-and-tests-are" data-toc-link><span>Where the code and tests are</span></a></li><li class="toc__item toc__item--2"><a href="#the-router-what-is-sent-where-and-when" data-toc-link><span class="toc__n mono">03</span><span>The router: what is sent, where, and when</span></a></li><li class="toc__item toc__item--3"><a href="#events" data-toc-link><span>Events</span></a></li><li class="toc__item toc__item--3"><a href="#defaults" data-toc-link><span>Defaults</span></a></li><li class="toc__item toc__item--3"><a href="#who-is-told-only-when-im-away" data-toc-link><span>Who is told: &quot;only when I&#x27;m away&quot;</span></a></li><li class="toc__item toc__item--3"><a href="#quiet-hours" data-toc-link><span>Quiet hours</span></a></li><li class="toc__item toc__item--3"><a href="#the-agents-notify" data-toc-link><span>The agent&#x27;s notify()</span></a></li><li class="toc__item toc__item--3"><a href="#limits-that-keep-a-runaway-agent-quiet" data-toc-link><span>Limits that keep a runaway agent quiet</span></a></li><li class="toc__item toc__item--3"><a href="#agent-rate-limit" data-toc-link><span>Agent rate limit</span></a></li><li class="toc__item toc__item--3"><a href="#settings-and-tokens" data-toc-link><span>Settings and tokens</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-log-shows" data-toc-link><span>What the log shows</span></a></li><li class="toc__item toc__item--3"><a href="#push-click-link" data-toc-link><span>Push click link</span></a></li><li class="toc__item toc__item--2"><a href="#the-terminal-ui" data-toc-link><span class="toc__n mono">04</span><span>The terminal UI</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

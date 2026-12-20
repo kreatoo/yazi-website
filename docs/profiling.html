@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Profiling — Yazi docs</title>
+<meta name="description" content="Measure a cold start or a slow daemon instead of guessing. Every tool here is opt-in or free when unused, and none listens on TCP." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html" aria-current="page">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#internals">Internals</a>
+      </nav>
+      <h1 class="docs__title">Profiling</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#internals">Internals</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>67 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>22</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/profiling.md" rel="noopener">docs/profiling.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#the-startup-table-is-always-recorded"><span class="toc__n mono">01</span><span>The startup table is always recorded</span></a></li><li class="toc__item toc__item--2"><a href="#a-profile-of-the-running-daemon"><span class="toc__n mono">02</span><span>A profile of the running daemon</span></a></li><li class="toc__item toc__item--2"><a href="#a-profile-from-the-very-first-instruction"><span class="toc__n mono">03</span><span>A profile from the very first instruction</span></a></li><li class="toc__item toc__item--2"><a href="#init-costs-godebuginittrace1"><span class="toc__n mono">04</span><span>Init costs: GODEBUG=inittrace=1</span></a></li><li class="toc__item toc__item--2"><a href="#what-starts-after-listening"><span class="toc__n mono">05</span><span>What starts after listening</span></a></li><li class="toc__item toc__item--3"><a href="#a-failed-discovery-is-remembered"><span>A failed discovery is remembered</span></a></li><li class="toc__item toc__item--3"><a href="#a-login-that-expired-is-asked-about-once"><span>A login that expired is asked about once</span></a></li><li class="toc__item toc__item--3"><a href="#shutdown-order"><span>Shutdown order</span></a></li><li class="toc__item toc__item--2"><a href="#when-the-python-kernel-starts"><span class="toc__n mono">06</span><span>When the Python kernel starts</span></a></li><li class="toc__item toc__item--2"><a href="#one-encode-per-session-event"><span class="toc__n mono">07</span><span>One encode per session event</span></a></li><li class="toc__item toc__item--3"><a href="#the-payload-is-not-encoded-a-fourth-time"><span>The payload is not encoded a fourth time</span></a></li><li class="toc__item toc__item--3"><a href="#a-frame-is-decoded-once-and-its-payload-is-not-copied"><span>A frame is decoded once, and its payload is not copied</span></a></li><li class="toc__item toc__item--3"><a href="#a-compaction-progress-frame-is-decoded-once-not-three"><span>A compaction progress frame is decoded once, not three</span></a></li><li class="toc__item toc__item--3"><a href="#measure-keeps-a-running-total"><span>Measure keeps a running total</span></a></li><li class="toc__item toc__item--3"><a href="#one-encode-per-event"><span>One encode per event</span></a></li><li class="toc__item toc__item--2"><a href="#what-a-replay-flush-costs"><span class="toc__n mono">08</span><span>What a replay flush costs</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#one-round-trip-per-turn-end"><span class="toc__n mono">09</span><span>One round trip per turn end</span></a></li><li class="toc__item toc__item--2"><a href="#batched-writes-to-a-client"><span class="toc__n mono">10</span><span>Batched writes to a client</span></a></li><li class="toc__item toc__item--2"><a href="#a-client-can-decline-the-events-it-never-reads"><span class="toc__n mono">11</span><span>A client can decline the events it never reads</span></a></li><li class="toc__item toc__item--3"><a href="#a-reader-that-cannot-lose-an-event"><span>A reader that cannot lose an event</span></a></li><li class="toc__item toc__item--3"><a href="#the-daemon-stops-sending-what-the-client-will-not-read"><span>The daemon stops sending what the client will not read</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-1"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#how-the-tui-paints-a-streaming-answer"><span class="toc__n mono">12</span><span>How the TUI paints a streaming answer</span></a></li><li class="toc__item toc__item--3"><a href="#long-tool-output-and-repaint-cost"><span>Long tool output and repaint cost</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-tui-writes-to-the-terminal-and-how-to-turn-the-row-diff-off"><span class="toc__n mono">13</span><span>What the TUI writes to the terminal, and how to turn the row diff off</span></a></li><li class="toc__item toc__item--3"><a href="#the-screen-still-repairs-itself"><span>The screen still repairs itself</span></a></li><li class="toc__item toc__item--3"><a href="#turning-it-off"><span>Turning it off</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-the-picture-is-unchanged"><span>What proves the picture is unchanged</span></a></li><li class="toc__item toc__item--3"><a href="#where-the-rest-of-the-tuis-cpu-went"><span>Where the rest of the TUI&#x27;s CPU went</span></a></li><li class="toc__item toc__item--2"><a href="#tracing-where-did-the-time-go-in-one-request"><span class="toc__n mono">14</span><span>Tracing: where did the time go in one request?</span></a></li><li class="toc__item toc__item--3"><a href="#turn-it-on"><span>Turn it on</span></a></li><li class="toc__item toc__item--3"><a href="#view-it-in-jaeger"><span>View it in Jaeger</span></a></li><li class="toc__item toc__item--3"><a href="#what-is-traced"><span>What is traced</span></a></li><li class="toc__item toc__item--3"><a href="#span-reference"><span>Span reference</span></a></li><li class="toc__item toc__item--3"><a href="#what-is-never-recorded"><span>What is never recorded</span></a></li><li class="toc__item toc__item--3"><a href="#sharing-a-trace"><span>Sharing a trace</span></a></li><li class="toc__item toc__item--3"><a href="#uploading-a-trace-to-someone-elses-collector"><span>Uploading a trace to someone else&#x27;s collector</span></a></li><li class="toc__item toc__item--3"><a href="#cost-and-limits"><span>Cost and limits</span></a></li><li class="toc__item toc__item--2"><a href="#one-dispatch-one-branch-read"><span class="toc__n mono">15</span><span>One dispatch, one branch read</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-2"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#the-next-prompt-decodes-only-what-is-new"><span class="toc__n mono">16</span><span>The next prompt decodes only what is new</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-3"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#a-long-sessions-request-body-is-built-in-one-buffer"><span class="toc__n mono">17</span><span>A long session&#x27;s request body is built in one buffer</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-4"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#the-branch-read-itself-two-phases-not-a-temp-b-tree"><span class="toc__n mono">18</span><span>The branch read itself: two phases, not a temp B-tree</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-5"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#the-compaction-trigger-measures-the-branch-it-will-cut"><span class="toc__n mono">19</span><span>The compaction trigger measures the branch it will cut</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-6"><span>What proves it</span></a></li><li class="toc__item toc__item--3"><a href="#one-checkpoint-per-turn-and-only-when-one-would-compact"><span>One checkpoint per turn, and only when one would compact</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-the-gate"><span>What proves the gate</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-it-7"><span class="toc__n mono">20</span><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#a-cold-start-who-starts-the-daemon-and-when"><span class="toc__n mono">21</span><span>A cold start: who starts the daemon, and when</span></a></li><li class="toc__item toc__item--2"><a href="#a-fork-copies-through-the-same-two-phase-read"><span class="toc__n mono">22</span><span>A fork copies through the same two-phase read</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-8"><span>What proves it</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Measure a cold start or a slow daemon instead of guessing. Every tool here is opt-in
+or free when unused, and none listens on TCP.</p>
+<p>A start that takes four seconds has one cause and several suspects. Three knobs
+answer which, and none of them listens on a network port: the daemon has <strong>no
+<code>/debug/pprof</code> HTTP endpoint</strong>, because that endpoint serves <code>cmdline</code> and <code>env</code>
+— the daemon's arguments and its whole environment — to anything that can reach
+the port. Every profile here travels back over the unix socket the client
+already authenticated on.</p>
+</div>
+<section class="prose-section"><h2 id="the-startup-table-is-always-recorded">The startup table is always recorded<a class="prose-anchor" href="#the-startup-table-is-always-recorded" aria-label="Link to this section">#</a></h2>
+<p><code>internal/profiling</code> records named spans for the phases a start actually has, and
+the daemon prints them at <code>listening</code> only when one phase exceeded 250 ms or when
+<code>YAZI_STARTUP_TIMINGS=1</code> is set. A fast start logs nothing; the table is still in
+memory, and <code>yazi daemon timings</code> reads it back.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi daemon timings          # the table, with each phase&#x27;s offset from process start
+yazi daemon timings --json   # the same, machine-readable</code></pre></div>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Yazi daemon pid 10567, up 29ms
+  PHASE                          START      DURATION
+  runtime assets                 5.244ms    1.625283s
+  store open (incl. migrations)  5.402ms    37.745ms
+  service config                 5.418ms    6.016ms
+  skills                         7.059ms    5.618ms
+  service                        1.630584s  182.538ms
+  listen                         1.813135s  262µs
+  process recovery               1.813897s  354µs
+  ready                          1.813795s</code></pre></div>
+<p>Offsets are from <code>profiling.Origin()</code>, a package-level <code>time.Now()</code> in
+<code>internal/profiling/profiling.go</code>: package initialisation runs before <code>main</code>, so
+the first span already includes the runtime's own startup and every package
+<code>init</code>. A variable set in <code>main</code> would be later than that and would hide exactly
+the part a cold start is usually about.</p>
+<p>The spans in <code>serve</code> (<code>cmd/yazi-runtime/main.go</code>) are <code>runtime assets</code>, <code>store open (incl. migrations)</code>, <code>skills</code>, <code>service config</code>, <code>service</code>, <code>listen</code> and
+<code>process recovery</code>; <code>ready</code> is the instant the socket was listening. A span that
+failed carries its error, so "store open failed after 3ms" is a timing too. The
+recorder is stopped once the start is over, so a daemon that has been up for a
+week holds a handful of spans, not one per request.</p>
+<p>The TUI records the same shape — <code>exec (launcher + init)</code> from the launcher,
+<code>launcher + init</code>, <code>connect daemon</code> (the dial or the autostart, which is where a
+TUI start spends most of its time when it has to start a daemon), <code>snapshot</code>,
+<code>first frame</code>, <code>composer ready</code> — and prints it <strong>on exit</strong>, never onto the
+screen: the terminal is in raw mode and the alternate buffer, so a line written
+mid-run would land inside the frame.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>  phase                             start   duration
+  exec (launcher + init)               0s     4.77ms
+  launcher + init                      0s  1.761452s
+  connect daemon                  6.465ms  1.751891s
+  snapshot                      1.764319s    1.718ms
+  first frame                   1.782034s         0s
+  composer ready                1.782037s         0s
+  ready                         1.782037s</code></pre></div>
+<p>Between <code>snapshot</code> (the attach) and <code>first frame</code> the table lists the steps a start walks
+through, in order, so a slow start names its step: <code>theme</code>, <code>root build</code>, <code>keybindings</code>,
+<code>preferences</code>, <code>terminal setup</code>, <code>boot snapshot</code> (the daemon's snapshot read, the only step that
+waits on the daemon before the first paint), <code>image probe</code> (it never waits for the terminal's
+answer) and <code>first render</code>. The loop reports the last four through
+<code>Loop.SetStartupRecorder</code>; <code>TestTUITimingsAttachRecordsTheLoopStages</code>
+(<code>cmd/yazi-runtime/tui_timings_stages_test.go</code>) and <code>TestStartupStagesAreRecordedInOrder</code>
+(<code>internal/tui2/app/boot_usage_test.go</code>) pin them.</p>
+<p>The first frame does not wait for usage. The daemon's snapshot returns without the usage
+statistics; the context meter in the footer shows <code>◔ …</code> until they arrive a moment later, and then
+fills in with the real numbers (cost and token counts included). If the read fails the placeholder
+simply goes away. <code>TestFirstFramePaintsBeforeUsageStatsArrive</code> proves a one-second stats call
+does not delay the first frame, and <code>TestFooterShowsTheUsagePlaceholderUntilTheStatsArrive</code>
+(<code>internal/tui2/app/footer_branch_test.go</code>) proves the placeholder is what the first frame paints.
+What each reading means, and why the numbers follow the branch you are on, is
+<a href="footer-statistics.html">footer statistics</a>.</p>
+<p>The two <code>exec</code>-shaped rows are the launcher and the runtime it exec'd into: they
+are separate processes with separate origins, and the gap between them is the
+point.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>YAZI_STARTUP_TIMINGS=1 yazi</code></pre></div>
+</section>
+<section class="prose-section"><h2 id="a-profile-of-the-running-daemon">A profile of the running daemon<a class="prose-anchor" href="#a-profile-of-the-running-daemon" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi daemon profile cpu            # 30s by default
+yazi daemon profile heap --seconds 5 --output /tmp/heap.pprof
+yazi daemon profile goroutine      # instant: the goroutine dump as a profile
+yazi daemon profile block --seconds 10
+yazi daemon profile mutex --seconds 10
+yazi daemon profile trace --seconds 5</code></pre></div>
+<p><code>cpu</code>, <code>heap</code>, <code>goroutine</code>, <code>block</code>, <code>mutex</code> and <code>trace</code> are collected with
+<code>runtime/pprof</code> and <code>runtime/trace</code> inside the daemon (<code>internal/profiling/ collector.go</code>), and the bytes come back to the CLI, which writes them 0600:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>go tool pprof -top yazi-cpu-20261107-190359.pprof
+go tool pprof -top -alloc_space yazi-heap-*.pprof
+go tool trace yazi-trace-20261107-190359.pprof</code></pre></div>
+<p>The default output is <code>./yazi-&lt;kind&gt;-&lt;timestamp&gt;.pprof</code> in the working
+directory. <code>--seconds</code> is bounded at 300, a profile is refused above 32 MiB
+(JSON carries a byte slice as base64, so that is a 43 MiB frame under the
+protocol's 64 MiB limit), and <strong>one profile runs at a time</strong>: a second request
+gets <code>a profile is already being collected; wait for it to finish or let it time out (running: cpu for 4s)</code>, rather than queueing behind a five-minute window.
+<code>block</code> and <code>mutex</code> set their sampling rate for the duration of the collection
+and restore it afterwards — a rate left on would make every later blocking event
+or contended mutex pay for a profile nobody asked for. A client that goes away
+cancels the collection instead of leaving the daemon profiling for the rest of
+the window.</p>
+<p>Both methods are <code>user-only</code> in the plugin surface: a plugin holding
+<code>sessions:write</code> cannot read the daemon's stack or stop it to take a profile, and
+the web bridge has no entry for either. <code>TestProfilingMethodsAreUserOnly</code>
+(<code>internal/pluginapi</code>) pins the exposure;
+<code>TestPluginCannotReadDaemonTimings</code> and
+<code>TestCommandExecuteRefusesProfilingMethods</code> (<code>internal/app</code>) drive both plugin
+doors.</p>
+</section>
+<section class="prose-section"><h2 id="a-profile-from-the-very-first-instruction">A profile from the very first instruction<a class="prose-anchor" href="#a-profile-from-the-very-first-instruction" aria-label="Link to this section">#</a></h2>
+<p><code>YAZI_PROFILE_STARTUP=&lt;dir&gt;</code> makes the process start a CPU profile and an
+execution trace before anything else it does, and stop them a few seconds after
+it is ready — so the profile covers package init, the runtime's own startup and
+the first requests, which is the part no in-process instrumentation can reach.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># daemon: process start -&gt; listening, plus 10s of steady state (the default)
+YAZI_PROFILE_STARTUP=/tmp/yazi-startup yazi daemon serve --socket /tmp/s.sock --db /tmp/s.db
+# the same window, shorter
+YAZI_PROFILE_STARTUP=/tmp/yazi-startup YAZI_PROFILE_STARTUP_SECONDS=3 yazi
+
+# TUI: process start -&gt; first frame
+YAZI_PROFILE_STARTUP=/tmp/yazi-startup yazi</code></pre></div>
+<p>The directory is created 0700 (an inherited wider mode is tightened) and the two
+files are 0600, named for the process id so a restart does not overwrite the
+previous run's evidence:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>/tmp/yazi-startup/startup-cpu.pprof.&lt;pid&gt;    go tool pprof -top &lt;file&gt;
+/tmp/yazi-startup/startup-trace.out.&lt;pid&gt;    go tool trace &lt;file&gt;</code></pre></div>
+<p>The variable is exported in a shell, so a command that is neither the daemon nor
+the TUI inherits it. A process that never became ready removes its own empty
+files on exit (<code>StartupProfile.Close</code>), and the files appear at process start but
+stay empty until the profile stops, so wait for content rather than for the name.
+<code>yazi daemon timings</code> reports the paths in <code>startup_profile</code> while a run is
+active.</p>
+</section>
+<section class="prose-section"><h2 id="init-costs-godebuginittrace1">Init costs: <code>GODEBUG=inittrace=1</code><a class="prose-anchor" href="#init-costs-godebuginittrace1" aria-label="Link to this section">#</a></h2>
+<p>No profiler sees package <code>init</code> functions cheaply; the runtime can print them.
+<code>inittrace</code> writes one line per package that has an <code>init</code>, with the time it took
+and the bytes it allocated, to <strong>stderr</strong> — which for a daemon is
+<code>&lt;state&gt;/daemon.log</code>:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># a daemon started in the foreground, so its stderr is the terminal
+GODEBUG=inittrace=1 yazi daemon serve --socket /tmp/s.sock --db /tmp/s.db 2&gt;/tmp/init.log
+sort -k5 -n -r /tmp/init.log | head -20     # the slowest packages
+
+# or the daemon the CLI starts for you, whose stderr is &lt;state&gt;/daemon.log
+# (${XDG_STATE_HOME:-$HOME/.local/state}/yazi unless YAZI_STATE_DIR says otherwise)
+GODEBUG=inittrace=1 yazi list
+grep &#x27;init &#x27; &quot;${YAZI_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/yazi}/daemon.log&quot; | sort -k5 -nr | head -20</code></pre></div>
+<p>Each line is <code>init &lt;package&gt; @&lt;startup offset&gt; ms, &lt;duration&gt; ms, &lt;allocated&gt; bytes, &lt;allocations&gt; allocs</code>. A package near the top of that list is a package
+whose top-level work should be lazy.</p>
+</section>
+<section class="prose-section"><h2 id="what-starts-after-listening">What starts after <code>listening</code><a class="prose-anchor" href="#what-starts-after-listening" aria-label="Link to this section">#</a></h2>
+<p><code>app.New</code> (the <code>service</code> phase) never waits on the network or on a plugin process. The
+daemon sets <code>Config.DeferStartup</code>, and <code>Service.StartDeferred</code> (<code>internal/app/provider_adoption.go</code>,
+<code>internal/app/deferred_start.go</code>) starts the slow work once the socket listens. It belongs to
+the service's lifetime, so shutdown cancels it and <code>Close</code> waits for it.</p>
+<div class="prose-table"><table><thead><tr><th>Work</th><th>When</th><th>If you need it sooner</th></tr></thead><tbody><tr><td>Plugin processes</td><td>in the background after <code>listening</code></td><td>A plugin tool, command, hook, provider or method waits for the start (a few tens of milliseconds for a small plugin). Clients are told with <code>plugins.changed</code> when the plugins are ready and re-read the lists.</td></tr><tr><td>Model lists for stored logins and API keys</td><td>in the background after <code>listening</code></td><td>The bundled or cached list answers until the real one lands; clients are told with <code>models_changed</code>.</td></tr><tr><td>The one provider an invocation pinned (<code>yazi -p ... --provider X --model Y</code>)</td><td>before the run starts</td><td>That is the only wait on the network, and only for that one provider.</td></tr></tbody></table></div>
+<p>Each provider is asked <strong>once</strong> per start. The daemon's plan (<code>planProviderDiscovery</code>,
+<code>cmd/yazi-runtime/provider_discovery.go</code>) asks <code>openai</code>, <code>opencode-go</code>, <code>commandcode</code>,
+<code>nanogpt</code> and the configured compatible gateways; the service asks every other stored login
+(ChatGPT, Anthropic, Mistral, Google, ...). The service skips whatever the plan owns.</p>
+<p><code>yazi daemon timings</code> splits the <code>service</code> phase so a slow start names its part:
+<code>service: providers</code>, <code>service: knowledge and mcp</code>, <code>service: plugins</code> (about zero when
+plugins are deferred) and <code>service: store</code>.</p>
+<p>Measured on an isolated state dir with two stored logins that cannot reach the network
+(requests through a proxy that holds each connection for one second), a clone of the
+<code>mentions</code> plugin and one custom gateway:</p>
+<div class="prose-table"><table><thead><tr><th></th><th>before</th><th>after</th></tr></thead><tbody><tr><td><code>service</code> phase</td><td>46-55 ms</td><td>1.6-3.2 ms</td></tr><tr><td>socket listening</td><td>85-158 ms</td><td>34-43 ms</td></tr><tr><td>requests to <code>api.openai.com</code></td><td>2</td><td>1</td></tr></tbody></table></div>
+<h3 id="a-failed-discovery-is-remembered">A failed discovery is remembered<a class="prose-anchor" href="#a-failed-discovery-is-remembered" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li>A failed discovery (401, timeout) is remembered for 10 minutes per provider and
+credential in <code>&lt;state&gt;/catalog-cache/failures/&lt;provider&gt;.json</code>
+(<code>catalogFailureTTL</code>, <code>internal/app/catalog_cache.go</code>). The daemon's plan and the
+service's pass both read and write it. A different key or token retries at once; a
+success clears the marker.</li><li>Stored credentials are discovered in parallel, each with <code>storedDiscoveryTimeout</code>
+(5 s), not serially with 30 s each.</li><li>An OAuth refresh holds a per-provider slot, never a service-wide mutex
+(<code>refreshCredentialIfExpired</code>, <code>internal/app/provider_credentials.go</code>), so a hanging
+issuer cannot stall another provider's first prompt; a waiter honours its context.</li></ul>
+<h3 id="a-login-that-expired-is-asked-about-once">A login that expired is asked about once<a class="prose-anchor" href="#a-login-that-expired-is-asked-about-once" aria-label="Link to this section">#</a></h3>
+<p>When the issuer refuses a refresh token for good (<code>invalid_refresh_token</code> from ChatGPT,
+<code>invalid_grant</code> from an OAuth provider), the stored credential is marked as needing a
+login, in <code>&lt;state&gt;/auth-login-expired/&lt;provider&gt;.json</code>, by a digest of the credential. No
+start and no request tries that token again, however long ago the last attempt was. You see
+one line in the daemon log per start and the auth status shows the provider as stale:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi: ChatGPT login expired: run /login openai-codex</code></pre></div>
+<p>A prompt sent to that provider fails with the same sentence. Signing in again stores a
+different credential, which lifts the block by itself; deleting the marker file does too.</p>
+<p>Proven by <code>internal/app/boot_after_listen_test.go</code> (no network call in <code>New</code>, each provider
+asked once, a dead login not refreshed on the next start and refreshed after a new sign-in,
+a plugin method that waits for the deferred start, <code>Close</code> without a start) and
+<code>cmd/yazi-runtime/boot_discovery_test.go</code> (the plan reads the failure cache).
+<code>internal/app/startup_discovery_test.go</code> still pins the failure window and the parallel
+budget.</p>
+<h3 id="shutdown-order">Shutdown order<a class="prose-anchor" href="#shutdown-order" aria-label="Link to this section">#</a></h3>
+<p>On a stop the daemon closes its listener and in-flight requests, stops its scheduler and
+restart recovery, closes the service (web bridges, sessions, plugins), and only then
+checkpoints and closes the database, so no reader of its own is left to block the final
+checkpoint (<code>TestDaemonShutdownCheckpointsTheStoreFully</code>,
+<code>cmd/yazi-runtime/daemon_shutdown_store_test.go</code>). A reader in <em>another</em> process, such as
+a <code>sqlite3</code> shell holding a transaction open, can still make the checkpoint report
+<code>checkpoint is busy</code>; the next start recovers the log.</p>
+</section>
+<section class="prose-section"><h2 id="when-the-python-kernel-starts">When the Python kernel starts<a class="prose-anchor" href="#when-the-python-kernel-starts" aria-label="Link to this section">#</a></h2>
+<p>A session's Python kernel is a separate interpreter process, and starting it costs about
+0.4 s. It starts when the model first streams a tool call that names the <code>ipython</code> tool,
+not when the first cell runs: the call's name arrives at the beginning of the streamed
+call, so the interpreter boots while the rest of the response is still arriving and the
+first cell finds it ready. A session that never calls the tool never starts a kernel.</p>
+<p>Nothing about the cell changes. The same kernel starts with the same configuration and the
+same restored state, and a cell that arrives while the start is still in flight waits for
+it and gets the same result or the same error it would have had. A start that fails is not
+remembered: the next cell tries again and reports the failure to the model, and the daemon
+logs one line for the failed early start:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi: ipython: prestarting the kernel failed: ...</code></pre></div>
+<p><code>internal/app/kernel_prestart.go</code> decides when to start it, and
+<code>Python.Prestart</code> (<code>internal/tool/ipython/ipython.go</code>) does the start. Proven by
+<code>TestPrestartKernelOnlyForThePythonTool</code> (<code>internal/app/hotpath_regression_test.go</code>: another
+tool's call, a text delta and a session with no kernel start nothing) and by
+<code>TestPrestartStartsOneKernelAndInvokeReusesIt</code>, <code>TestConcurrentPrestartStartsOnce</code>,
+<code>TestPrestartFailureSurfacesOnInvoke</code>, <code>TestPrestartThenCloseLeavesNoKernel</code> and
+<code>TestPrestartWithoutACallNeverStarts</code> (<code>internal/tool/ipython/prestart_test.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="one-encode-per-session-event">One encode per session event<a class="prose-anchor" href="#one-encode-per-session-event" aria-label="Link to this section">#</a></h2>
+<p>Every session event reaches clients through three transports: the replay ring, the
+attachment registry and the client broadcast. The event is encoded once, and the attachment
+registry carries the bytes the replay ring committed, so a streamed reply does not pay for
+the same payload twice. <code>publishSessionEvent</code>
+(<code>internal/app/session_projection_events.go</code>) is the one place that does it, and
+<code>TestStreamedDeltasReachEveryTransportWithOneEncoding</code>
+(<code>internal/app/hotpath_regression_test.go</code>) pins that the replayed payload decodes to the
+event and that the concatenated text is exact.</p>
+<p>There are fewer events to encode than there used to be. The actor coalesces streamed prose
+before it publishes anything (<code>internal/session/coalesce.go</code>): the first delta of a run is
+published at once, and the deltas that follow are buffered and published as one event 16 ms
+later or at 4 KiB, whichever comes first. A buffered run is always published before any
+other event of that session, so nothing is reordered, and the concatenation is the bytes the
+provider sent. The benchmark's mock streams ~120 prose chunks per turn, so a five-prompt
+session published ~600 model events; it now publishes a few dozen. The contract is pinned by
+<code>internal/session/coalesce_test.go</code>, and the user-facing statement of it is in
+<a href="plugin-python-sdk.html#streamed-text-arrives-in-coalesced-deltas"><code>plugin-python-sdk.md</code></a>.</p>
+<p>A plugin hook that nobody registered is not built. <code>session.before_prompt</code> carries the whole
+message history, so the daemon checks whether any plugin registered that hook before it
+marshals anything (<code>pluginPromptHook</code>, <code>internal/app/plugin_hooks.go</code>). A plugin that does
+register it still receives the full history and can still rewrite or block the turn.</p>
+<h3 id="the-payload-is-not-encoded-a-fourth-time">The payload is not encoded a fourth time<a class="prose-anchor" href="#the-payload-is-not-encoded-a-fourth-time" aria-label="Link to this section">#</a></h3>
+<p>The last encode on that path was the client broadcast. <code>Server.Broadcast</code> marshalled the
+event into an envelope, and <code>protocol.Codec.Write</code> then marshalled the envelope again — and
+because the payload is a <code>json.RawMessage</code>, <code>encoding/json</code> ran a full compact-and-escape
+pass over it, plus <code>json.Valid</code> over the same bytes twice. On one 16-character streamed
+delta that was 2.7 µs of the 4.6 µs the whole sink chain cost.</p>
+<p>The daemon now hands the broadcast the bytes the replay ring committed, through
+<code>Server.BroadcastRaw</code> and <code>protocol.EventEncoded</code>, and <code>Codec.Write</code> writes the envelope
+header by hand (<code>protocol.AppendEnvelope</code>) with the payload verbatim. What a client receives
+is byte-identical: the payload is <code>json.Marshal</code> output, so it is already compact and
+HTML-escaped, and the header is written in the same field order with the same escaping.
+<code>TestAppendEnvelopeMatchesMarshal</code> and <code>TestCodecWriteFrameIsByteIdenticalToMarshal</code> pin
+that over unicode, HTML-escaped strings, nested raw JSON and a 400 KB payload, and
+<code>TestBroadcastRawSendsTheSameBytesAsBroadcast</code> pins it through a real daemon peer. Measured
+per streamed delta, CPU time: 2,713 → 417 ns for the broadcast encode, and 4,629 → 1,601 ns
+for the whole three-sink chain.</p>
+<p>The speed comes from skipping two byte walks, so it is only safe for a payload that is
+already in that form. <code>EventEncoded</code> is therefore not a general constructor: its one caller
+passes what <code>replay.Publish</code> committed, and it is skipped when that commit failed. Anything
+that arrives from a client, a plugin or the network still goes through <code>protocol.Event</code>,
+which marshals and validates it exactly as before — <code>TestUntrustedPayloadIsStillValidated</code>
+pins the refusal of a truncated, non-JSON or trailing-garbage payload, and
+<code>TestDecodedEnvelopeIsNotTrusted</code> pins that reading a frame never marks its payload as
+trusted. The envelope's structural rules (which kind may carry an id, a method, an error)
+are checked on both paths (<code>TestShapeIsValidatedOnBothPaths</code>).</p>
+<h3 id="a-frame-is-decoded-once-and-its-payload-is-not-copied">A frame is decoded once, and its payload is not copied<a class="prose-anchor" href="#a-frame-is-decoded-once-and-its-payload-is-not-copied" aria-label="Link to this section">#</a></h3>
+<p><code>protocol.Codec.Read</code> used to decode each frame with <code>encoding/json</code>. That cost four
+walks of the payload bytes plus a copy of them: <code>json.Unmarshal</code>'s own <code>json.Valid</code>
+pre-scan over the whole frame, the decoder's walk of the payload region (a
+<code>json.RawMessage</code> is filled by skipping the value), the copy
+<code>RawMessage.UnmarshalJSON</code> makes, and then the typed decode the caller ran on those
+bytes — which validated them a third time. On an interactive client's stream the
+envelope alone was 27% of its session CPU.</p>
+<p><code>Codec.Read</code> now parses the frame itself (<code>internal/protocol/frame.go</code>): one pass
+that reads the envelope's own fields, validates the payload region exactly as
+strictly as <code>json.Valid</code> does, and returns the payload as a window on the frame
+buffer. The caller then decodes it once, into the type that wants it.</p>
+<p>The parser accepts a strict subset of what <code>encoding/json</code> accepts — no whitespace
+between tokens, no escape or non-ASCII byte in a field name, id, method or kind, no
+unknown key, no <code>null</code>, no number that is not a plain unsigned integer. Anything
+else falls back to <code>encoding/json</code>, which stays the definition of what a frame may
+be, so the fast path cannot make the protocol accept something it rejected before.
+<code>TestParseFrameAgreesWithEncodingJSON</code>, <code>TestReadAcceptsEveryFrameEncodingJSONAccepts</code>,
+<code>TestReadRejectsEveryFrameEncodingJSONRejects</code> and
+<code>FuzzParseFrameAgreesWithEncodingJSON</code> pin that both ways, and
+<code>TestParseFrameIsDeterministicOverRandomFrames</code> throws 20 000 mutated frames at it.
+A frame nested past <code>encoding/json</code>'s depth bound is refused by both, and at the
+same boundary: the parser refuses the 10 001st open container, which is where the
+scanner refuses it, so a payload nested 10 000 deep is accepted and 10 001 is not.
+<code>TestParseFrameDepthBoundaryMatchesEncodingJSON</code> compares the two deciders at 9 999, 10 000 and
+10 001 for arrays and objects rather than against a constant.</p>
+<p>What a client receives is unchanged: the payload bytes are the frame's own bytes,
+and <code>TestReadRejectsInvalidPayloadInFrame</code> still pins that a frame whose payload is
+not well-formed JSON is refused. Untrusted input is validated exactly once — by the
+parser, on the way in. The TUI's daemon is local, but the parser does not rely on
+that: the web bridge (<code>internal/remoteui</code>) never goes through <code>Codec.Read</code> at all
+(it decodes its own JSON frames), and a peer that is not this package produces
+frames the parser refuses, which take <code>encoding/json</code> and its full validation.</p>
+<p>Measured on one ~350-byte streamed delta (<code>BenchmarkReadStreamedDelta</code>): 1 628 →
+267 ns/op, 12 → 3 allocations, 952 → 432 B/op. On a 1 MiB snapshot reply
+(<code>BenchmarkReadLargeResponse</code>): 3.72 → 0.63 ms, 10 → 2 allocations, 2.11 MB → 1.06 MB
+per read — the payload copy is gone.</p>
+<h3 id="a-compaction-progress-frame-is-decoded-once-not-three">A compaction progress frame is decoded once, not three<a class="prose-anchor" href="#a-compaction-progress-frame-is-decoded-once-not-three" aria-label="Link to this section">#</a></h3>
+<p><code>internal/connection</code> had three decodes of the same progress payload: the reader's
+kind check, <code>deliverCompactionProgress</code>'s own check, and <code>publish</code>'s compaction
+fence. Each decoded the whole <code>app.SessionEvent</code> — message, entry, queue, tool
+metadata — for three fields. The reader now makes one narrow decode
+(<code>decodeCompactionFields</code>: kind, session id, compaction sequence) and passes it to
+both, so <code>publish</code> does not decode at all. <code>TestProgressFrameIsDecodedOnce</code> and
+<code>TestProgressFrameDecodeCountIsOneThroughTheReader</code> pin the count (3 → 1, and 4 → 1
+through the reader), and <code>TestReplayedEventIsDecodedOnce</code> pins that an ordinary
+streamed delta still costs zero decodes here because the substring pre-filter keeps
+it out of the decoder.</p>
+<h3 id="measure-keeps-a-running-total">Measure keeps a running total<a class="prose-anchor" href="#measure-keeps-a-running-total" aria-label="Link to this section">#</a></h3>
+<p><code>transcript.Model.Measure</code> is asked for the transcript height several times per
+painted frame, and it used to re-walk every entry each time. It now keeps the sum
+over the entries whose height cannot change without a counter moving (width, theme,
+entry count, content revision, run toggle, collapsed mode, output row cap) and adds
+only the live entries — a running tool, whose height reads the clock — on every
+call. <code>TestMeasureDoesNotRewalkOnASecondCall</code> pins that a second call touches no
+entries, and <code>TestMeasureEqualsTheRewalk</code> compares it against the old straight walk
+over every kind, folded and expanded runs, a live tool, ten widths, two themes, four
+output row caps, a prepend, a compaction update, a delta and a reset. On a 10 000
+entry transcript (<code>BenchmarkMeasureTenThousand</code>): 68 221 → 3.5 ns/op.</p>
+<h3 id="one-encode-per-event">One encode per event<a class="prose-anchor" href="#one-encode-per-event" aria-label="Link to this section">#</a></h3>
+<p>Every session event the app publishes is encoded once, by <code>replay.Publish</code>, and
+those bytes go to the attachments transport and the client broadcast. The one
+exception was a <em>transient</em> projection event (compaction progress, ACP status, models
+changed): it was encoded for the attachments transport and then handed as a value to
+<code>Server.Broadcast</code>, which marshalled it again. It now reuses its own bytes through
+<code>broadcastSessionEvent</code>, so a progress frame costs one encode. What a client
+receives is byte-identical — <code>TestBroadcastRawSendsTheCommittedBytes</code> pins it.</p>
+</section>
+<section class="prose-section"><h2 id="what-a-replay-flush-costs">What a replay flush costs<a class="prose-anchor" href="#what-a-replay-flush-costs" aria-label="Link to this section">#</a></h2>
+<p>A client that shows a streaming answer polls <code>session.connection.flush</code> to collect the
+events it was sent. Until ad019f14 it polled once per received event - a prompt in the
+benchmark's session scenario delivers 653 events, so a session of five prompts issued about
+3,265 flushes; it now flushes at once when idle and at most once per 4 ms window (16 ms cap)
+while a burst is arriving, so the same prompt takes a few dozen (<code>internal/connection</code>,
+<code>TestBurstCoalescesFlushesAndDeliversEveryEvent</code> and <code>TestIsolatedEventIsFlushedWithoutWaitingForTheBurstDebounce</code>). The reply to a flush is a <em>replay window</em> — the
+events after the caller's cursor — so the only live state the daemon needs from the running
+turn is the position that window is keyed by. Three things used to make that poll more
+expensive than its answer.</p>
+<p><strong>The live-state read copied the stream.</strong> Answering a flush asked the actor for a full
+<code>StateSnapshot</code>, which clones every partial tool call's arguments (<code>strings.Clone</code> in
+<code>toolCallAccumulator.argumentsText</code>). Partial text and reasoning are only string headers, but
+the arguments are a real copy, so a flush cost O(arguments so far): a 400 KB write tool call
+streaming in 100 pieces was re-copied on every one of the 653 flushes that carried it. The
+flush now uses <code>Actor.SnapshotCursor</code>, which returns the sequence, the turn generation and
+<em>busy</em> and nothing else; <code>Actor.SnapshotState</code> and <code>Actor.Snapshot</code> still return the whole
+live picture for the reads that show it (<code>session.connection.state</code>, the web page's
+live-thought seeding, and every internal "is a turn running" check).</p>
+<p>Measured per call on an actor holding a streaming tool call
+(<code>go test -run XXX -bench BenchmarkLiveStateReadMidToolCall ./internal/session/</code>):</p>
+<div class="prose-table"><table><thead><tr><th>arguments streamed</th><th>full read</th><th>cursor-only read</th></tr></thead><tbody><tr><td>32 B (the benchmark's session scenario)</td><td>684 ns, 584 B</td><td>598 ns, 464 B</td></tr><tr><td>400 KiB</td><td>30.4 µs, 410 KB</td><td>0.60 µs, 464 B</td></tr></tbody></table></div>
+<p>So the saving is nothing on a short tool call (which is what the benchmark's session scenario
+streams) and the difference between up to ~1.3 GB and ~1.5 MB of copying in a session whose
+tool call carries hundreds of kilobytes: 3,265 flushes times the arguments held at that
+moment, which is bounded by 410 KB each. If you are chasing the per-flush <em>count</em>
+instead, coalescing the polls is the fix that matters; this one bounds the latency tail of a
+single poll.</p>
+<p><strong>A state read no longer emits an event.</strong> The actor queued an <code>EventSnapshot</code> for every state
+command, and the daemon's forward loop dropped each one after using it to record the actor
+position. A flush therefore paid a queue slot, a channel hand-off and a forward-loop iteration
+for an event no client could ever see, 3,265 times a session. The sequence is in the reply, so
+the event is gone. One consequence worth knowing: the reply to <code>session.connection.snapshot</code>
+used to inherit its cursor from that event, so the cursor is now taken from the replay buffer
+directly, <em>before</em> the transcript read, which means an entry committed during a snapshot can
+be delivered twice (deduplicated by entry id) but never missed.</p>
+<p><strong>The footer's branch summary is cached per branch revision.</strong> <code>session.connection.stats</code> runs
+on every footer refresh — about 30 times a session — and used to sum the branch's usage with a
+recursive CTE each time. Entries are append-only and nothing rewrites a parent link, so a
+branch is exactly the parent chain ending at the session's <code>active_entry_id</code>, which every
+append advances in the same transaction that writes the entry. The summary is therefore cached
+against that leaf and re-read only when it moves (<code>connectionUsageSummary</code> in
+<code>internal/app/connection_usage_cache.go</code>). Usage is the one thing the leaf cannot see: a turn
+writes its message first and its usage event second, so the service records usage through one
+entry point that drops the cached summary, and a read that overlapped the write refuses to
+cache what it read.</p>
+<h3 id="what-proves-it">What proves it<a class="prose-anchor" href="#what-proves-it" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/session/snapshot_bound_test.go</code> — <code>TestLiveStateReadEmitsNoEvent</code> (a state read
+advances nothing and queues nothing; a turn's own events still advance the sequence and the
+read reports the newest one) and <code>BenchmarkLiveStateReadMidToolCall</code> (the table above).</li><li><code>internal/app/connection_flush_cursor_test.go</code> —
+<code>TestConnectionFlushDoesNotClonePartialToolArguments</code> runs a real turn through the daemon
+with 400 KiB of arguments streaming, parks the provider, and requires a flush to allocate
+under 128 KiB; without the cursor-only read it allocated 414,696 bytes. It also requires the
+burst's final events to arrive after the provider is released.</li><li><code>internal/app/connection_stats_cache_test.go</code> — a new entry is reflected on the next read,
+usage recorded <em>after</em> its entry was appended is reflected on the next read, three refreshes
+at one branch revision read the branch once (counted with <code>tracing.EnableForTest</code>), one
+session's summary is not another's, and no cached summary survives a session delete.</li><li><code>internal/app/connection_live_test.go</code> — <code>TestConnectionTypedSnapshotIdentityAndCapabilities</code>
+is the guard on "a snapshot's cursor covers everything the snapshot returned"; it is what
+caught the cursor regression when the event was removed.</li></ul>
+</section>
+<section class="prose-section"><h2 id="one-round-trip-per-turn-end">One round trip per turn end<a class="prose-anchor" href="#one-round-trip-per-turn-end" aria-label="Link to this section">#</a></h2>
+<p>Every turn end used to cost the TUI six daemon round trips: the snapshot, the pending sandbox
+queue (<code>sandbox.requests.list</code>), the pending extension requests (<code>extension.ui.pending</code>), the
+roster totals (<code>agents.view.totals</code>), the session record (<code>session.meta</code>) and the footer stats
+(<code>session.connection.stats</code>). A session with 25 turn ends paid 150 round trips for state the
+daemon already had in hand.</p>
+<p><code>session.connection.snapshot</code> now takes an optional <code>include_extras: true</code>. When it is set the
+reply also carries:</p>
+<ul><li><code>extras.sandbox_requests</code> and <code>extras.extension_requests</code> — the same rows the two list calls
+answer, in the same order;</li><li><code>extras.header</code> — the <code>agents.view.totals</code> aggregate;</li><li><code>extras.meta</code> — the <code>session.meta</code> record;</li><li><code>stats.context_usage</code> — the footer meter, which a bounded snapshot deliberately leaves out so
+the first frame never waits for the branch walk;</li><li><code>stats.branch_leaf</code> — the entry the reply's summary and meter were read from.</li></ul>
+<p>The TUI asks for it only at a turn end (<code>host.Daemon.SnapshotExtras</code>). Boot and resync keep the
+bounded snapshot, so the first frame still never waits for the roster or the branch.</p>
+<p>Both directions are additive, and each part is independently optional:</p>
+<ul class="prose-list--rows"><li>An older daemon ignores <code>include_extras</code> and sends no <code>extras</code> block. The TUI then makes exactly
+the six calls it always made, and the footer, header and status row are identical either way.</li><li>An older client sends no flag and gets exactly the reply it always got. <code>extras</code> and
+<code>branch_leaf</code> are the only new fields, and both are omitted when unused.</li><li>A part a new daemon could not answer (a failed roster read, say) is left nil, and the client
+asks for that one part only. An empty non-nil list is the real answer "nothing is pending", so
+the two cases are distinguishable.</li></ul>
+<p>The second saving is a skipped stats read. A turn end follows the turn's own usage event, which
+already read the same branch, so the meta read is skipped when the last applied read named the same
+<code>branch_leaf</code> <strong>and</strong> no usage event has landed since. The event count is required because usage is
+recorded for an entry already on the branch, so recording it does not move the leaf; a leaf alone
+would let a read that predates the write be trusted. A daemon that names no leaf gives no evidence,
+and every read is issued. A skipped read leaves the numbers on screen untouched — it never blanks
+the footer.</p>
+<p>Only a turn end skips. Boot, a resync, a session switch and <code>/refresh</code> all mean "the numbers on
+screen may be wrong" and always read.</p>
+<p>What proves it: <code>internal/tui2/app/turnend_rpc_test.go</code> counts the RPCs a turn end issues through
+a fake daemon — one with the extras, six without — and asserts the footer, header, status row and
+pending queues are identical on both paths; <code>internal/app/turnend_snapshot_test.go</code> pins the wire
+shape in both directions and checks the extras answer the same rows as the separate calls.</p>
+</section>
+<section class="prose-section"><h2 id="batched-writes-to-a-client">Batched writes to a client<a class="prose-anchor" href="#batched-writes-to-a-client" aria-label="Link to this section">#</a></h2>
+<p>The daemon used to write each event to a client with its own <code>write</code> call, so a streamed answer
+(one ~350-byte event per few characters) spent about a third of its CPU in write syscalls. The
+per-client writer now takes every frame already waiting in that client's queue and writes them
+together, up to 64 KiB per write. Nothing waits for more frames: a lone event is written
+immediately, and the queue is never held back to fill a batch.</p>
+<p>What a client sees is unchanged: the bytes on the wire are exactly the concatenation of the same
+frames in the same order, a slow client is still dropped-and-resynced by the same queue limits, and
+a write error still closes the connection. Frame ids, event names and the protocol did not change,
+and there is no setting to turn it on or off.</p>
+<p>Measured with <code>BenchmarkWritePeerBurst</code> (<code>internal/daemon/writebatch_test.go</code>, a 256-event burst
+into a recording connection): 256 writes became 1, and encoding a frame dropped from 240 to 63 ns
+per event and from 5 to under 1 allocation per event, because short ASCII fields (the kind, id and
+method) are now copied into the frame instead of going through <code>encoding/json</code> (the bytes are the
+same; <code>TestAppendJSONStringMatchesMarshal</code>). Proof of the byte-for-byte claim:
+<code>TestWritePeerBatchesQueuedFramesWithIdenticalBytes</code>, <code>TestAppendFrameMatchesWriteAndRefusalAppendsNothing</code>.</p>
+</section>
+<section class="prose-section"><h2 id="a-client-can-decline-the-events-it-never-reads">A client can decline the events it never reads<a class="prose-anchor" href="#a-client-can-decline-the-events-it-never-reads" aria-label="Link to this section">#</a></h2>
+<p>A session event is published to every client, and one kind dominates: a tool call whose
+arguments stream in small pieces produces one <code>model</code>/<code>tool_call_delta</code> event per piece. A
+400 KB file written through the Python tool is about 26,000 of them, 26 MB of payload, and
+they are 99.9% of the frames on the wire for that turn.</p>
+<p>Not every client reads them. The headless print client (<code>yazi -p</code>) prints the model's text,
+the tool lifecycle and the turn result; it never prints a tool call's arguments, because it
+has no place to put them. So it now says so when it subscribes:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">go</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>events := client.SubscribeEventsWith(buffer, daemon.SubscriptionOptions{
+    ExcludeSessionKinds: []string{&quot;model/tool_call_delta&quot;},
+})</code></pre></div>
+<p>A kind is matched against the event's <code>kind</code>, or, when it contains a slash, against
+<code>kind/model_kind</code>. The exclusion is applied in the daemon client that owns the socket
+(<code>internal/daemon/subscriptions.go</code>), so an excluded frame is never queued for that reader
+and never wakes it. The frame still arrives over the socket — one connection carries every
+reader of a client — and every other reader, and every other client, still gets it. The
+daemon-side declaration further down stops it crossing the socket at all.</p>
+<p>Nothing else changes. The event is still published, replayed and persisted, so a client that
+resyncs from the replay buffer still sees every delta, and the TUI and the web bridge, which
+pass no options, receive exactly the bytes they received before. A frame the client cannot
+classify — a different method, or a payload it cannot read — is always delivered: an
+exclusion may only drop an event whose kind the declaration actually names
+(<code>TestExclusionDoesNotDropUnreadableOrForeignFrames</code>). <code>TestExcludedKindIsNeverDeliveredToThatReader</code>
+pins both halves: the declaring reader gets the events it wants with their payloads
+untouched, and the reader that declared nothing gets all three events, byte for byte.</p>
+<p>Measured on the 400 KB write, client process CPU: 492 ms → 310 ms.</p>
+<h3 id="a-reader-that-cannot-lose-an-event">A reader that cannot lose an event<a class="prose-anchor" href="#a-reader-that-cannot-lose-an-event" aria-label="Link to this section">#</a></h3>
+<p>The print client used to read a fixed 1024-slot queue, and the daemon drops broadcasts for a
+reader whose queue is full. A tool call that streams 26,000 deltas therefore overflowed it,
+and <code>yazi -p</code> failed outright with <code>event stream overflowed; the transcript would be incomplete</code> — 8 of 10 runs once the daemon was fast enough to outrun the printer. Raising
+the buffer does not fix it: the loss also happens on the daemon's per-peer queue, and a
+262,144-slot client still failed.</p>
+<p>A resumable reader (<code>daemon.NewResumableSubscription</code>, <code>internal/daemon/resume.go</code>) does not
+drop. Its queue grows instead of discarding, so every event the daemon published reaches the
+consumer in order, exactly once, and there is no cursor arithmetic that could deliver one twice
+or skip one. The backlog is bounded so a consumer that stops reading entirely cannot grow the
+process without limit; passing that bound is the only way this reader loses an event, and then
+it ends with <code>ErrEventsUnrecoverable</code> and the client says the transcript would be incomplete
+rather than printing a transcript with a hole in it.</p>
+<p>The live queue is still the delivery path, so the common case costs one channel receive per
+event, exactly as before.
+<code>TestResumableSubscriptionSurvivesAnOverflow</code> floods a 1024-slot reader with the real
+workload's 26,000 events and requires every one of them, in order, exactly once;
+<code>TestResumableSubscriptionReportsUnrecoverableLoss</code> pins the one honest failure.</p>
+<p>One loss happens before the client ever sees the event: when the daemon's own queue for a
+connection is full, it drops broadcasts and sends a <code>transport.lost</code> marker instead. A growing
+client queue cannot fill that gap, so the resumable reader ends on the marker
+(<code>ErrEventsLost</code>) and <code>yazi -p</code> reports the incomplete transcript instead of waiting for a
+turn result that was itself dropped (<code>TestResumableSubscriptionEndsOnADaemonDroppedBroadcast</code>,
+<code>TestPromptRequestReportsEventLossInsteadOfHanging</code>). On the 400 KB write that happened in
+about 1 of 10 runs while the exclusion was only local, because every delta still crossed the
+socket before the client discarded it. The daemon-side declaration below removes it.</p>
+<p>The marker marks a position in the stream, not just a loss. A peer whose broadcast was dropped
+is suspended until the writer has written the marker, so no event published after the gap can
+be queued ahead of it; the marker itself waits until every event published before the gap has
+been written. A client therefore reads the true prefix, then <code>transport.lost</code>, then newer
+events — never a newer event followed by a marker for the ones before it, which would make the
+gap look like ordinary traffic. The suspension lasts one batch and ends when the marker is
+written (<code>TestDroppedBroadcastSuspendsThePeerUntilTheMarker</code>,
+<code>TestLostMarkerFollowsEveryEventPublishedBeforeTheGap</code>).</p>
+<h3 id="the-daemon-stops-sending-what-the-client-will-not-read">The daemon stops sending what the client will not read<a class="prose-anchor" href="#the-daemon-stops-sending-what-the-client-will-not-read" aria-label="Link to this section">#</a></h3>
+<p>A local filter saves the client work, but the frames still cross the socket, so the daemon's
+per-peer queue still fills on a 26,000-delta tool call and still drops. The client can now
+tell the daemon what it never reads, once per connection:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">go</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>client.Call(ctx, app.MethodConnectionEventFilter, app.EventFilterRequest{
+    ExcludeSessionKinds: []string{&quot;model/tool_call_delta&quot;},
+}, nil)</code></pre></div>
+<p>The daemon then skips those kinds when it queues events for <em>that connection</em>
+(<code>Server.SetPeerEventExclusion</code>, <code>peerWantsSessionEvent</code> in <code>internal/daemon/daemon.go</code>), so
+they are never encoded for it and its queue does not fill. Every other connection is
+unchanged, byte for byte — the filter is per peer, and the peer is the connection the request
+arrived on, never anything in the payload, so one client cannot silence another's stream.
+Publishing, replay and persistence are untouched: the event is still committed and still
+replayable, and the client's own filter stays installed regardless.</p>
+<p>It is optional in both directions, which is why it is a method rather than a handshake field.
+The daemon advertises <code>peer_event_filter</code> in its handshake; a client that does not see it does
+not ask and keeps filtering locally, and a daemon that does not know the method answers
+<code>unsupported</code>, which the client treats as "filter locally". <code>TestOldClientAgainstNewDaemon</code>
+and <code>TestNewClientAgainstOldDaemon</code> pin both directions.</p>
+<p>Measured on the 400 KB write, client process CPU: 492 ms (before any of this) → 310 ms (local
+filter) → 51 ms (daemon-side), and 40 of 40 runs complete where the first ten at HEAD failed
+eight to ten times.</p>
+<h3 id="what-proves-it-1">What proves it<a class="prose-anchor" href="#what-proves-it-1" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/daemon/subscription_filter_test.go</code> —
+<code>TestExcludedKindIsNeverDeliveredToThatReader</code> (the declaring reader gets only what it
+wants, payloads untouched; the reader that declared nothing gets every frame byte for
+byte), <code>TestExclusionDoesNotDropUnreadableOrForeignFrames</code> (fail-open for anything the
+client cannot classify) and <code>TestExcludedKindDoesNotCountAsLoss</code> (an excluded flood is not
+reported as loss, so it cannot make a reader resync).</li><li><code>internal/daemon/resume_test.go</code> — <code>TestResumableSubscriptionSurvivesAnOverflow</code> publishes
+the real workload's 26,000 events into a 1024-slot reader and requires every one, in
+order, exactly once; <code>TestResumableSubscriptionReportsUnrecoverableLoss</code> pins the one case
+it may fail in; <code>TestResumableSubscriptionHonoursTheExclusion</code> pins that the exclusion and
+the recovery agree. Proven to fail without the fix: with the recovery disabled, the
+overflow test ends early with <code>ErrEventsUnrecoverable</code>.</li><li><code>internal/daemon/subscriptions_test.go</code> — the existing subscription contract (a slow
+reader is marked lost, a closing reader detaches only itself) still holds for the default
+<code>SubscribeEvents</code>, which is what the TUI, the web bridge and the ACP client use.</li></ul>
+</section>
+<section class="prose-section"><h2 id="how-the-tui-paints-a-streaming-answer">How the TUI paints a streaming answer<a class="prose-anchor" href="#how-the-tui-paints-a-streaming-answer" aria-label="Link to this section">#</a></h2>
+<p>While a model streams text, the terminal UI repaints at most every 33 ms, about 30 frames a
+second. Text that arrives between two frames appears in the next one; nothing is dropped, and
+a frame still pending when you quit is painted before the terminal is handed back. Keys,
+resizes and every other event still repaint at once, so typing never waits for the stream.
+Only the part of the answer that is still changing is laid out again on each frame: finished
+paragraphs, code blocks and tool output keep the rows they were wrapped into. The rendered
+result is the same as rendering the whole answer at once (<code>internal/tui2/widgets/markdown</code>
+<code>stream_test.go</code>, <code>internal/tui2/app/transcript</code> <code>incremental_test.go</code>).</p>
+<p>Two marker files turn on frame diagnostics without a restart: <code>touch /tmp/yazi-frames.on</code>
+logs each frame, <code>touch /tmp/yazi-deltas.on</code> logs each streamed delta. The TUI notices a
+marker within 250 ms of it appearing or disappearing.</p>
+<h3 id="long-tool-output-and-repaint-cost">Long tool output and repaint cost<a class="prose-anchor" href="#long-tool-output-and-repaint-cost" aria-label="Link to this section">#</a></h3>
+<p>A tool call can print hundreds of kilobytes, but its panel shows only the last few lines
+(five by default; the detail mode "all" shows every line). The terminal UI used to wrap the
+whole output into rows, throw all but the tail away, and do it again for every frame while
+the call ran, once more when it finished, and for every entry again when the window width or
+the row cap changed. It now does less work for the same picture:</p>
+<ul class="prose-list--rows"><li>Rows that do not fit the panel are counted, not built. Only the lines that end up in the
+panel are wrapped; the "... (N earlier lines)" marker still reports the same number.</li><li>While a call runs, the UI remembers how its finished lines wrapped, so a new chunk costs
+only the new lines. The call that just ended reuses that work instead of wrapping its whole
+output again, and the memory holds the row count and the visible tail, never every row.</li><li>Text made of printable ASCII (nearly all program output and prose) is cut into rows by
+arithmetic instead of walking Unicode grapheme clusters; anything else takes the old path,
+so wide, combining and emoji text wraps exactly as before.</li><li>Streamed output and streamed answers are appended in place. Each chunk used to copy the
+whole text so far, which made a long stream quadratic in garbage; the text is now stored
+with spare room and trimmed to its exact size when the call ends or the next block begins.</li><li>Measuring a long transcript (scrolling, the first frame after loading history) keeps the
+painted cells only for the newest entries, folding or unfolding tool runs no longer
+throws the layout away, and a frame is handed to the terminal writer without being copied
+a second time.</li></ul>
+<p>Nothing you see changes: the same rows, colours and bytes reach the terminal. What it saves,
+measured on one machine with <code>go test -bench</code> (the harness shape: 80 tool calls of 64 KB,
+and a 60,000-character streamed answer rendered and encoded at 116x40):</p>
+<div class="prose-table"><table><thead><tr><th></th><th>before</th><th>after</th></tr></thead><tbody><tr><td>every entry laid out again (width change)</td><td>437 ms</td><td>22 ms</td></tr><tr><td>a frame while a 64 KB call runs</td><td>2.3 ms</td><td>0.12 ms</td></tr><tr><td>60,000-character answer, view + encode</td><td>233 ms, 483 MB allocated</td><td>134 ms, 220 MB allocated</td></tr></tbody></table></div>
+<p>The numbers come from throwaway benchmarks, not a shipped command. What proves the picture is
+unchanged are the equality tests in <code>internal/tui2/app/transcript</code> (<code>wrap_fast_test.go</code>:
+the fast path against the grapheme walk, the tail against the full wrap, streamed against
+single-chunk output; <code>wrap_cache_test.go</code>; <code>panel_row_test.go</code>) and <code>encode_bytes_test.go</code> in
+<code>internal/tui2/term</code>.</p>
+</section>
+<section class="prose-section"><h2 id="what-the-tui-writes-to-the-terminal-and-how-to-turn-the-row-diff-off">What the TUI writes to the terminal, and how to turn the row diff off<a class="prose-anchor" href="#what-the-tui-writes-to-the-terminal-and-how-to-turn-the-row-diff-off" aria-label="Link to this section">#</a></h2>
+<p>A frame of the terminal UI is a grid of cells, and until this change every frame was written
+whole: all 40 rows of a 120x40 terminal, every time. Most of those rows do not change between
+two frames of a streaming answer. The encoder now remembers the frame it last wrote and writes
+only the rows whose cells differ, then moves the cursor to the row the frame's cursor belongs
+on. On the benchmark's 60,000-character answer that is 6.5 MB of terminal traffic instead of
+19 MB, and about a quarter less CPU in the TUI process.</p>
+<p>Two smaller savings ride along:</p>
+<ul class="prose-list--rows"><li>A row that ends in blank cells is not written out as spaces. Such a cell shows only the
+background it sits on, and the erase-to-end-of-line that ends every row already paints
+exactly that, so the row opens the background and lets the erase fill the rest. This is
+the same background-colour erase the encoder has always relied on for the last cell of a
+full-width row, so it needs nothing a terminal was not already assumed to do. A blank that
+is a visible mark — reverse video, an underline, a foreground colour, a link — is still
+written out cell by cell.</li><li>A style change no longer writes a reset before the new style, because the sequence that
+sets a style starts with one anyway.</li></ul>
+<p>Nothing you can see changes. The one thing that is different is timing: a row the terminal
+gets wrong on its own now stays wrong until something changes it or the periodic full
+redraw arrives (see below), where before every frame repainted everything.</p>
+<h3 id="the-screen-still-repairs-itself">The screen still repairs itself<a class="prose-anchor" href="#the-screen-still-repairs-itself" aria-label="Link to this section">#</a></h3>
+<p>A row diff can only rewrite a row something changed, so a screen that went wrong on its own
+(a terminal that dropped a byte, a resize it reported late) would stay wrong. The full redraw
+therefore comes back on its own:</p>
+<ul><li>every 60th frame, about two seconds of streaming;</li><li>on the first frame after the TUI has painted nothing for a second;</li><li>on every frame that shows the header picture (a sixel, kitty or iTerm2 image) and on the
+frame that removes it, because those frames must not skip the cells the picture covers;</li><li>after the terminal has been handed to an external editor (<code>$VISUAL</code>/<code>$EDITOR</code>) and taken
+back;</li><li>on a resize, and whenever the alternate screen or mouse reporting is switched.</li></ul>
+<h3 id="turning-it-off">Turning it off<a class="prose-anchor" href="#turning-it-off" aria-label="Link to this section">#</a></h3>
+<p>If a terminal misbehaves with the row diff — a row that stays stale for a second or two is
+the symptom — set:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>YAZI_TUI_FULL_REDRAW=1 yazi</code></pre></div>
+<p>Every frame is then written whole, exactly as before this change. <code>0</code>, <code>false</code>, <code>no</code> and
+<code>off</code> mean the same as leaving it unset.</p>
+<p>The variable is read on every frame, from the environment the program was started with, so
+<code>YAZI_TUI_FULL_REDRAW=1 yazi</code> and <code>export YAZI_TUI_FULL_REDRAW=1</code> before launching both work.
+Changing it in a different shell afterwards does not reach a running process — the point of
+reading it per frame is that a wrapper or a launcher that sets it late still takes effect.</p>
+<p>It does not affect where a frame starts. Inline (outside the alternate screen) every frame is
+painted over the previous one by moving the cursor back up to the row the frame begins on, and
+that move is relative — it depends on where the last write left the cursor, not on whether the
+rows are diffed. A frame the terminal did not take whole therefore moves the starting row for
+the next frame, and <code>YAZI_TUI_FULL_REDRAW=1</code> does not change that: it writes every row, so a
+frame that starts too high is overwritten instead of leaving stale rows, which is why it hides
+the symptom rather than fixing it. What fixes it is the encoder being told how much of the
+frame landed (<code>term.Encoder.NotePartial</code>), so the next frame moves back from the row the cut
+really left. A resize also repaints the whole screen from a known position, so resizing the
+window is the other way to clear a screen that went wrong. Proved by
+<code>TestACutFrameNeverLeavesTheScreenWrong</code>, <code>TestTheFullRedrawPathAlsoRewindsFromTheCorrectedRow</code>
+and <code>TestTheFullRedrawEnvHidesTheCorruption</code> (<code>internal/tui2/app/vt_stall_test.go</code>).</p>
+<h3 id="what-proves-the-picture-is-unchanged">What proves the picture is unchanged<a class="prose-anchor" href="#what-proves-the-picture-is-unchanged" aria-label="Link to this section">#</a></h3>
+<p>The bytes differ, the cells do not. <code>internal/tui2/app/row_diff_test.go</code> replays the diffed
+and the full-redraw encoder through the terminal model in <code>vt_test.go</code> (the pessimistic
+common denominator of foot, xterm, kitty and iTerm2) and compares the resulting grid cell by
+cell, background colours included, for a streamed 60,000-character answer, for a resize
+mid-stream, and for a popup opening and closing. It also pins the picture rule, the periodic
+repaint and the environment variable. <code>internal/tui2/term/encode_bytes_test.go</code> compares the
+encoder's bytes against a reference row builder over 400 random frames.</p>
+<h3 id="where-the-rest-of-the-tuis-cpu-went">Where the rest of the TUI's CPU went<a class="prose-anchor" href="#where-the-rest-of-the-tuis-cpu-went" aria-label="Link to this section">#</a></h3>
+<p>The same pass stopped copying things that did not need copying: the frame's cell grid is one
+canvas reused between frames instead of a fresh 120x40 grid per frame (<code>Root.ViewShared</code> hands
+the cells to the encoder; <code>Root.View</code> still copies, for tests and the parity harness), the
+header's rows are rebuilt only when the width, the mark's mode or one of the metadata strings
+changes, and a streaming Markdown block keeps the slice its rows are returned in. For one
+60,000-character answer the TUI process allocated 599 MB before and 207 MB after, and its CPU
+time fell from 1.58 s to 1.17 s on the benchmark's own pseudo-terminal driver.</p>
+<p>The measurements are <code>go test -bench</code> runs over the harness's Markdown at 120x40 plus the
+harness's own pty driver (<code>bench/harnesses/run.py</code>'s <code>measure.Session</code>) against binaries built
+from the working tree; the numbers above are medians of repeated runs on a loaded machine, so
+treat them as shares rather than absolutes.</p>
+</section>
+<section class="prose-section"><h2 id="tracing-where-did-the-time-go-in-one-request">Tracing: where did the time go in one request?<a class="prose-anchor" href="#tracing-where-did-the-time-go-in-one-request" aria-label="Link to this section">#</a></h2>
+<p>The startup table and the profiles above answer "why is the daemon slow to start" and "what is
+it doing right now". Tracing answers "where did <em>this</em> prompt, tool call, or RPC spend its
+time": every request becomes a tree of timed spans (<code>rpc.session.prompt</code> → <code>session.turn</code> →
+<code>session.model_request</code> → <code>provider.http</code>, <code>store.AppendEntry</code>, <code>tool.bash</code>, …) that you can open in
+Jaeger or any OpenTelemetry viewer, or send to someone as a file.</p>
+<p>It is <strong>off</strong> unless you turn it on, and only the daemon can be traced. The TUI and the CLI
+never record spans, whatever your environment says.</p>
+<h3 id="turn-it-on">Turn it on<a class="prose-anchor" href="#turn-it-on" aria-label="Link to this section">#</a></h3>
+<p>Set a variable where you start the daemon (<code>yazi-runtime daemon serve</code>, or the environment the
+daemon you restart inherits), then restart the daemon:</p>
+<div class="prose-table"><table><thead><tr><th>Variable</th><th>Meaning</th></tr></thead><tbody><tr><td><code>YAZI_TRACE_ENDPOINT=http://localhost:4318</code></td><td>Send spans to an OTLP/HTTP collector, to <code>&lt;endpoint&gt;/v1/traces</code>.</td></tr><tr><td><code>YAZI_TRACE_FILE=/tmp/yazi-trace.jsonl</code></td><td>Append spans to a file, one OTLP JSON request per line.</td></tr><tr><td><code>YAZI_TRACE_SAMPLE=0.1</code></td><td>Keep a fraction of traces (0 to 1, default 1). The decision is made once per trace, so a kept trace is complete. <code>0</code> leaves tracing off.</td></tr><tr><td><code>YAZI_TRACE_SERVICE=name</code></td><td>The <code>service.name</code> shown in Jaeger (default <code>yazi-daemon</code>).</td></tr><tr><td><code>YAZI_TRACE_FILE_REDACT=0</code></td><td>Write the file with your raw ids, hostname, and pid. See "Sharing a trace"; never share such a file.</td></tr></tbody></table></div>
+<p>You can set the endpoint and the file together. The daemon prints <code>Yazi tracing on: …</code> to its
+log (<code>&lt;state&gt;/daemon.log</code>) when it starts; a bad setting prints why tracing stayed off and the
+daemon starts normally. <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> and the other <code>OTEL_*</code> variables are
+deliberately ignored: a collector configured for some other program must not start receiving
+yazi's spans.</p>
+<h3 id="view-it-in-jaeger">View it in Jaeger<a class="prose-anchor" href="#view-it-in-jaeger" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>docker run --rm -p 16686:16686 -p 4318:4318 jaegertracing/jaeger:latest
+# (older all-in-one image: jaegertracing/all-in-one:latest with -e COLLECTOR_OTLP_ENABLED=true)
+
+YAZI_TRACE_ENDPOINT=http://localhost:4318 yazi-runtime daemon serve</code></pre></div>
+<p>Open <a href="http://localhost:16686" rel="noopener">http://localhost:16686</a>, choose the <code>yazi-daemon</code> service, and click a trace. The first
+trace after a start is <code>startup</code>: its children are the phases from <code>yazi daemon timings</code>, with
+their real start times, and the store and service work done while starting nests under them.
+Jaeger 1.35 or newer, and any OpenTelemetry Collector with an <code>otlp</code> HTTP receiver, accept the
+format. To use a file with a viewer later, post a line to a collector yourself:
+<code>curl -H &#x27;Content-Type: application/json&#x27; -d @line.json http://localhost:4318/v1/traces</code>.</p>
+<h3 id="what-is-traced">What is traced<a class="prose-anchor" href="#what-is-traced" aria-label="Link to this section">#</a></h3>
+<p>One span per boundary, never per streamed token: each daemon RPC (<code>rpc.&lt;method&gt;</code>), turn
+(<code>session.turn</code>), model request (<code>session.model_request</code>, with token counts and time to first
+token), provider HTTP call (<code>provider.http</code>), tool call (<code>tool.&lt;name&gt;</code>), store method
+(<code>store.&lt;Method&gt;</code>), sandbox start and exec, plugin and MCP calls, and the startup phases
+(<code>startup.&lt;phase&gt;</code>). A span tells you what ran, for how long, how big it was, and whether it
+failed. Span names are fixed strings; ids are attributes, never part of a name.</p>
+<h3 id="span-reference">Span reference<a class="prose-anchor" href="#span-reference" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Span</th><th>When</th><th>Attributes</th></tr></thead><tbody><tr><td><code>startup</code>, <code>startup.&lt;phase&gt;</code></td><td>Once per daemon start</td><td>phase timings from <code>yazi daemon timings</code></td></tr><tr><td><code>startup.discover</code>, <code>provider.discover</code></td><td>Model discovery after the daemon listens</td><td><code>provider.id</code></td></tr><tr><td><code>rpc.&lt;method&gt;</code></td><td>Every daemon request (<code>rpc.other</code> for a method not in the published API)</td><td><code>rpc.status</code>, <code>session.id</code>*</td></tr><tr><td><code>host.&lt;method&gt;</code></td><td>A request from the Python kernel or a plugin to the daemon</td><td><code>session.id</code>*</td></tr><tr><td><code>session.turn</code></td><td>One turn; a child of <code>rpc.session.prompt</code> when a prompt started it, its own trace for queued, woken and recovered turns</td><td><code>session.id</code><em>, <code>turn.id</code></em></td></tr><tr><td><code>session.model_request</code></td><td>One request to the model</td><td><code>provider.id</code>, <code>model</code>, input and output tokens, <code>ttft_ms</code>, <code>stream.events</code></td></tr><tr><td><code>session.context</code></td><td>Building the context for a model request</td><td>sizes</td></tr><tr><td><code>session.compaction</code>, <code>session.compaction_summary</code></td><td>Compacting a session</td><td><code>reason</code></td></tr><tr><td><code>tool.&lt;name&gt;</code></td><td>One tool call (<code>tool.plugin</code> / <code>tool.mcp</code> for plugin and MCP tools)</td><td><code>tool.name</code>* for plugin and MCP tools</td></tr><tr><td><code>provider.http</code></td><td>One HTTP call to a model provider; ends when the body is read, closed, or the request is cancelled</td><td>method, scheme, <code>server.address</code>, port, status code, request and response bytes</td></tr><tr><td><code>store.&lt;Method&gt;</code></td><td>Every database method</td><td><code>session.id</code>*</td></tr><tr><td><code>sandbox.start</code>, <code>sandbox.prepare</code>, <code>sandbox.exec</code></td><td>Sandbox lifecycle and each command</td><td>backend, exit code, output bytes</td></tr><tr><td><code>sandbox.git_guard_open</code>, <code>sandbox.git_guard</code></td><td>The git hooks guard: once at open, and only when a check finds a change</td><td></td></tr><tr><td><code>plugin.start</code>, <code>plugin.call</code></td><td>Plugin processes and calls</td><td><code>plugin.id</code><em>, method</em>, params bytes</td></tr><tr><td><code>mcp.start</code>, <code>mcp.call</code></td><td>MCP servers and tool calls</td><td>server*, tool*</td></tr></tbody></table></div>
+<p>* hashed in a shared file (see "Sharing a trace"). <code>provider.id</code> and <code>model</code> are written as-is
+only for a built-in provider and a model from its bundled catalog; a custom or plugin provider,
+or a model outside the catalog (a fine-tune, for example), is hashed. <code>server.address</code> is
+written as-is only for well-known public provider hosts. Proof: the <code>trace_test.go</code> files in
+<code>internal/app</code>, <code>internal/session</code>, <code>internal/tool</code>, <code>internal/store</code>, <code>internal/provider</code>,
+<code>internal/sandbox</code>, <code>internal/plugin</code> and <code>internal/mcp</code>, each of which runs <code>CheckSafe</code>.</p>
+<h3 id="what-is-never-recorded">What is never recorded<a class="prose-anchor" href="#what-is-never-recorded" aria-label="Link to this section">#</a></h3>
+<p>Prompts, model output, tool arguments and results, file contents, file paths outside the
+project-relative form, URL paths and queries (only <code>scheme://host</code> of a provider call), request
+or response headers, credentials, and error text. A failed span keeps the error's Go type and a
+coarse class (<code>timeout</code>, <code>canceled</code>, <code>not_found</code>, <code>permission</code>, <code>network</code>, <code>eof</code>, <code>error</code>),
+never the message. Attribute strings are cut at 256 bytes as a last guard.</p>
+<h3 id="sharing-a-trace">Sharing a trace<a class="prose-anchor" href="#sharing-a-trace" aria-label="Link to this section">#</a></h3>
+<p>If someone asks you for a trace of a slow session, send them the <code>YAZI_TRACE_FILE</code> file. It is
+built to be shared:</p>
+<ul class="prose-list--rows"><li><strong>It contains</strong> span names, start times and durations, counts and sizes (tokens, rows, bytes),
+status codes, exit codes, booleans, public names (built-in tool names, catalog provider and
+model ids, RPC method names, <code>service.name</code>, <code>service.version</code>, <code>os.type</code>, <code>host.arch</code>), and
+<em>hashed</em> ids.</li><li><strong>Your own identifiers are hashed.</strong> Session and turn ids, plugin ids, MCP server and tool
+names, custom provider ids and private hostnames are written as <code>h:</code> plus ten hex characters,
+the start of an HMAC-SHA256 keyed with a random salt made when the daemon opened the file. The
+same id gets the same hash inside one file, so a reader can follow one session through the
+trace, but the salt is never written, so the hash cannot be turned back into the id, and two
+files from the same machine cannot be matched with each other.</li><li><strong>It never contains</strong> prompts, model output, tool arguments or results, file contents or
+paths, URL paths, headers, credentials, error text, your hostname or process id, or any raw id.</li></ul>
+<p>The collector (<code>YAZI_TRACE_ENDPOINT</code>) is yours, usually on localhost, so it receives the real
+ids, <code>host.name</code>, and <code>process.pid</code> to make local debugging easier. <code>YAZI_TRACE_FILE_REDACT=0</code>
+does the same for the file; the daemon then prints <code>UNREDACTED: do not share</code>, and you should
+treat that file like a log of your own machine.</p>
+<h3 id="uploading-a-trace-to-someone-elses-collector">Uploading a trace to someone else's collector<a class="prose-anchor" href="#uploading-a-trace-to-someone-elses-collector" aria-label="Link to this section">#</a></h3>
+<p><code>/traces login</code> stores a dedicated credential for trace upload, separate from your
+provider keys, and it is bound to the endpoint it was entered for: the uploader refuses a
+credential whose stored endpoint is not the configured <code>YAZI_TRACE_ENDPOINT</code>, so a trace
+cannot be sent to a host you did not sign in to.</p>
+<p>The credential is an ordinary entry in the daemon's credential store, named <code>yazi-traces</code>.
+Builds before the rename to Yazi wrote it as <code>prime-agent-traces</code>; the uploader still reads
+that name, so a login you already did keeps working and you do not need to log in again.
+<code>/traces login</code> now writes only <code>yazi-traces</code>, and the old entry is left where it is rather
+than deleted. The old name will stop being read when the pre-rename entry can no longer
+exist on an installation that has been upgraded - there is no date for that yet, and this
+page will say so when there is.</p>
+<h3 id="cost-and-limits">Cost and limits<a class="prose-anchor" href="#cost-and-limits" aria-label="Link to this section">#</a></h3>
+<p>With tracing off, every call is one atomic load and allocates nothing (<code>TestZeroAllocsWhileOff</code>);
+a span costs about 3 ns. With it on, starting and ending a span costs about 0.3 µs and a few
+small allocations on the calling goroutine (<code>BenchmarkStartEndOn</code>), and export happens in a
+background goroutine: spans are batched (every second or 512 spans), HTTP posts time out after
+5 s and never follow a redirect to another host, and the queue holds 4096 spans. If the
+collector is slow or down, spans are dropped and counted rather than slowing a request, and
+one error line a minute reaches the daemon log. On a clean shutdown the daemon flushes for at
+most three seconds. Spans from before a crash that were still queued are lost. The file
+grows without bound: use <code>YAZI_TRACE_SAMPLE</code> for long runs.</p>
+</section>
+<section class="prose-section"><h2 id="one-dispatch-one-branch-read">One dispatch, one branch read<a class="prose-anchor" href="#one-dispatch-one-branch-read" aria-label="Link to this section">#</a></h2>
+<p>Assembling a provider request is the expensive part of a prompt, and the daemon used to do
+it three times per request. <code>session.startProvider</code> loaded the active branch and decoded
+every message to build the request; <code>controller.NeedsCompactionBeforeDispatch</code> loaded and
+decoded it again to measure it against the dispatch threshold; and the proactive checkpoint
+the dispatch starts (<code>controller.compact</code> via <code>startCheckpoint</code>) did it a third time. On a
+long session those three passes were roughly half of the daemon's CPU per prompt, and two
+of them produced byte-identical values that were then thrown away.</p>
+<p>Now the dispatch builds one <code>context.Branch</code> — the durable entries, the provider messages,
+and the entry index of each message — and hands it to the rest of the dispatch through the
+context (<code>context.WithBranch</code>). The measurement and the checkpoint reuse it. Nothing else
+changes: the messages the model receives are byte for byte what the three-read version
+sent, including across a compaction and a branch switch.</p>
+<p>The branch is a hint, never an assertion. Every reader re-confirms it first: durable entries
+are append-only and name a single parent, so the active entry identifies the whole ancestry,
+and <code>store.ActiveLeafID</code> answers "is this still the branch?" with one primary-key read. An
+append, a branch switch, a compaction, a fork, or an edit all end at a different active
+entry, so all of them invalidate the prepared branch and the reader reloads. A branch
+prepared for one session is never offered to another.</p>
+<p>What it costs, measured with <code>go test -bench</code> on a 40-round session with 64 KB tool results
+(CPU time and bytes allocated, which hold up on a loaded machine where wall time does not):</p>
+<div class="prose-table"><table><thead><tr><th>dispatch context work</th><th>ns/op</th><th>B/op</th></tr></thead><tbody><tr><td>three independent reads (before)</td><td>36,000,000</td><td>36,067,000</td></tr><tr><td>one read, two confirmed reuses</td><td>12,700,000</td><td>12,023,000</td></tr></tbody></table></div>
+<p>That is 2.8x less CPU and 3x less allocation for the context work of one prompt, and it
+removes two thirds of the JSON decoding the daemon did per request.</p>
+<p>The other half of the same measurement is the write path: <code>responseAccumulator.add</code> built a
+streamed tool call's arguments with <code>+=</code>, which copies the whole prefix on every delta. A
+400 KB argument streamed 16 bytes at a time cost 375 ms and 5 GB of garbage; with a
+<code>strings.Builder</code> it costs 0.15 ms and no garbage. The final string is identical.</p>
+<h3 id="what-proves-it-2">What proves it<a class="prose-anchor" href="#what-proves-it-2" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/session/dispatch_share_test.go</code> —
+<code>TestProviderRequestBytesAreStableAcrossTurnsCompactionAndBranchSwitch</code> replays a scripted
+session (two turns with a tool round, a compaction, then a branch switch) and compares the
+provider requests byte for byte against <code>testdata/provider_requests.json</code>, which was
+captured from the three-read loader. <code>TestDispatchSharesOneBranchWithMeasurementAndCheckpoint</code>
+asserts the measurement and the checkpoint were handed the request's own branch, that the
+dispatch hydrated the branch once, and that the checkpoint started when the turn finished
+reused nothing because the turn had moved the branch. That last one holds the running
+checkpoint open until the turn has ended, so the turn-end request is coalesced into the
+pass that is already running: each pass carries the branch of the trigger that asked for
+it (<code>Actor.startCheckpoint</code>), and a coalesced pass must not inherit the running pass's.</li><li><code>internal/context/branch_test.go</code> — a prepared branch is discarded on an append, a branch
+switch, and a compaction; it is never offered to another session; and its messages are
+identical to <code>context.Build</code>'s, including the entries the projection drops.</li><li><code>internal/context/controller/prepared_branch_test.go</code> — the controller measures and
+compacts a prepared branch with zero branch loads and one leaf probe, reloads when the leaf
+moved, and ignores a branch prepared for another session.</li><li><code>internal/session/accumulator_bench_test.go</code> — <code>BenchmarkResponseAccumulatorStreamedArguments</code>
+reports the per-operation allocation for a 400 KB argument (the regression signal for the
+quadratic buffer), <code>TestStreamedToolArgumentsMatchAConcatenation</code> pins the exact bytes, and
+<code>TestPartialToolCallArgumentsDoNotChangeAfterTheSnapshot</code> pins that a live snapshot is a copy.</li><li><code>internal/session/dispatch_failure_test.go</code> — reading a branch and projecting it are still
+two different failures with two different messages: a branch whose rows read but whose
+projection is invalid still says "Provider context validation failed", not "Failed to load
+durable context". <code>TestLoadOperationDistinguishesReadingFromProjecting</code> pins the mapping.</li></ul>
+</section>
+<section class="prose-section"><h2 id="the-next-prompt-decodes-only-what-is-new">The next prompt decodes only what is new<a class="prose-anchor" href="#the-next-prompt-decodes-only-what-is-new" aria-label="Link to this section">#</a></h2>
+<p>Sharing one branch read per dispatch (above) removed two of the three loads a prompt did, but
+the one that stayed still decoded the whole history again every prompt: every stored message
+went through <code>json.Unmarshal</code> although all but the last few were byte for byte what the
+previous prompt had already decoded. On a long session that decode was about a quarter of the
+daemon's CPU per prompt, and the checkpoint a turn starts when it finishes paid it a second
+time, because the turn's own reply had just moved the branch.</p>
+<p>Each session now remembers the decoded messages of the branch it loaded last (one branch,
+never more; <code>context.DecodeCache</code>, held by the session actor and released when the session
+closes). The next load of the same session:</p>
+<ul><li>asks the store only for the entries after the remembered leaf (<code>ActiveBranchFrom</code>), instead
+of reading every payload again, and</li><li>decodes only the entries it has not seen. An entry is reused only when its id, kind, role
+and payload bytes are all unchanged.</li></ul>
+<p>What does not change: the messages the model receives, the entries the session reports, and
+every error. The tool-exchange repair, the validation and the compaction replay still run over
+the full list on every load, so a call that was unanswered a moment ago and answered now is
+projected exactly as before. Anything that is not a plain append - a compaction, a switch to
+another branch, a fork, an edit - drops the remembered branch and reads and decodes the whole
+thing once, then the next prompt is incremental again. Every branch gets its own copy of the
+decoded messages, so one dispatch cannot change what the next one sees. The entry payloads are
+the exception: they are read-only bytes (a <code>Branch</code> is immutable) and the biggest thing a long
+session holds, so the remembered branch, its index and every <code>Branch</code> share one copy of each
+instead of one apiece (<code>TestDecodeCacheRetainsEachPayloadOnce</code>: three copies became one, plus the
+decoded text).</p>
+<p>There is nothing to turn on or off, and no new setting. The only way to see it is the time a
+prompt takes before the request leaves the daemon (<code>session.context</code> in a trace, see
+"Tracing"), which no longer grows with the length of the history.</p>
+<p>Measured with <code>go test -bench LoadBranchStore -benchtime=200x ./internal/context/</code> on a real
+store: a 400-message branch (600 bytes each) that grows by two messages per prompt, one
+branch load per prompt:</p>
+<div class="prose-table"><table><thead><tr><th>branch load</th><th>ns/op</th><th>B/op</th><th>allocs/op</th></tr></thead><tbody><tr><td>every message decoded again (before)</td><td>4,446,000</td><td>2,193,000</td><td>21,091</td></tr><tr><td>only the new entries read and decoded</td><td>1,335,000</td><td>803,000</td><td>844</td></tr></tbody></table></div>
+<p>Without the database (<code>BenchmarkLoadBranchAppend</code>, the decode alone) it is 1.23 ms against
+65 us.</p>
+<h3 id="what-proves-it-3">What proves it<a class="prose-anchor" href="#what-proves-it-3" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/context/decode_cache_test.go</code> —
+<code>TestDecodeCacheMatchesAnUncachedBuildAcrossBranchChanges</code> compares a cached load with a
+plain build across appends, a tool call that is answered later, a compaction that retains an
+entry, a switch to an ancestor and to a sibling, and an in-place edit (also a role that
+disagrees with its payload); <code>TestDecodeCacheReadsOnlyTheNewSuffixFromTheStore</code> does the same
+on a real store and counts the reads: an append is one suffix read, a compaction, a switch
+away from the remembered leaf and an edit are one full read each, and the entries are equal;
+<code>TestDecodeCacheDecodesOnlyNewEntries</code> pins the decode count;
+<code>TestDecodeCacheBranchesAreIndependent</code> scribbles over a loaded branch and checks the next
+load; <code>TestDecodeCacheReleaseDropsAndStaysEmpty</code> and <code>TestDecodeCacheConcurrentLoads</code> (run
+with <code>-race</code>) cover the release and the dispatch racing its checkpoint.</li><li><code>internal/session/decode_cache_requests_test.go</code> —
+<code>TestProviderRequestBytesMatchWithTheDecodeCacheAcrossEveryBranchChange</code> replays a scripted
+session (tool rounds, a compaction, a switch back to the first prompt, then an edited first
+prompt with a tool round) twice, with and without the cache, and compares the six provider
+requests byte for byte with each other and with <code>testdata/provider_requests_cached.json</code>,
+which was captured from the uncached loader. It also checks the cache is empty once the
+session has closed. The earlier pinned file, <code>testdata/provider_requests.json</code>, still passes
+unchanged.</li></ul>
+</section>
+<section class="prose-section"><h2 id="a-long-sessions-request-body-is-built-in-one-buffer">A long session's request body is built in one buffer<a class="prose-anchor" href="#a-long-sessions-request-body-is-built-in-one-buffer" aria-label="Link to this section">#</a></h2>
+<p>Every model request carries the whole history, so on the 40th prompt of the harness benchmark
+the body is about 11 MB, and it is built again for each of the four requests a prompt makes.
+<code>json.Marshal</code> builds such a body in a buffer that doubles as it grows (its pooled buffer is
+usually collected between two requests) and then copies the result out: about four bodies of
+allocation per request and three live at the peak. That was 80% of everything the daemon
+allocated, and because the Go collector lets the heap reach twice what is live, it was most of
+the daemon's resident size: the daemon went from about 190 MB to about 280 MB once the decode
+cache above kept a branch alive, although the cache itself holds about 20 MB.</p>
+<p>A body of 256 KiB or more is now encoded message by message straight into one buffer sized
+from the history (<code>encodeRequestBody</code> in <code>internal/provider/openai/body.go</code>). The bytes are
+exactly those <code>json.Marshal</code> returns for the same request - the fields around the messages are
+still encoded by <code>json.Marshal</code> from the same struct - so the provider, the retry wrapper, the
+headers and the trace spans see no difference. There is nothing to configure.</p>
+<p>Harness benchmark, "memory after 40 prompts" (sum of resident sizes of the TUI, the daemon and
+the Python kernel, one run each from <code>/tmp/phase34/inv-memreg</code>): before the decode cache 338 and
+354 MB (daemon 178 and 195), with it 415 and 452 MB (daemon 260 and 296), with both fixes
+322 to 338 MB (daemon 167 to 183), and the CPU per prompt stays 336 ms (it was 384 with the cache
+alone, 729 without it).</p>
+<h3 id="what-proves-it-4">What proves it<a class="prose-anchor" href="#what-proves-it-4" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>TestStreamEncodesALongHistoryInAboutOneBodyOfAllocation</code> (<code>internal/provider/openai</code>) fails
+with <code>json.Marshal</code>: a 5.4 MB request allocated 20.5 MB (3.8 bodies), the limit is 1.7 bodies.</li><li><code>TestRequestBodyIsByteIdenticalToJSONMarshal</code> compares the bytes sent for plain, empty,
+escaped (<code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, U+2028, invalid UTF-8), long, image and tool-definition requests.</li></ul>
+</section>
+<section class="prose-section"><h2 id="the-branch-read-itself-two-phases-not-a-temp-b-tree">The branch read itself: two phases, not a temp B-tree<a class="prose-anchor" href="#the-branch-read-itself-two-phases-not-a-temp-b-tree" aria-label="Link to this section">#</a></h2>
+<p>Sharing one branch read per dispatch (above) removed two of three loads. The load that
+remained still cost more than it should, because of how it was written: <code>ActiveBranch</code>
+selected the ancestry with a recursive CTE and then asked SQLite to <code>ORDER BY e.sequence</code>
+over a result set that carried the <code>payload</code> column. SQLite cannot deliver that order from
+an index, so it sorted every hydrated row in a TEMP B-TREE, and once a conversation is a few
+megabytes that tree spills to disk. In a 40-prompt session with ~11 MB of history, writes to
+the spill file were 52% of the samples in a CPU profile of the read.</p>
+<p>The read is now two statements in one read-only transaction. The first walks the ancestry
+and returns only <code>(row_id, sequence)</code> — a few hundred narrow rows, answered from the
+<code>(session_id, id)</code> index with no sort. Go orders those in memory. The second fetches the
+full rows by <code>INTEGER PRIMARY KEY</code> in chunks of rowids, and the payloads are placed back in
+walk order. <code>ActiveBranchFrom</code>, which a compacted session reads its provider context
+through, had the same <code>ORDER BY</code> and the same spill, and got the same treatment.</p>
+<p>Nothing a caller sees changes: the same rows, in the same order, with the same
+<code>ErrNotFound</code> on a missing session and the same fast path for a session with no active
+entry. The one thing that is now stronger is consistency — both statements run in one
+transaction, so an append that lands mid-read can no longer make the fetch see a row the
+walk did not.</p>
+<div class="prose-table"><table><thead><tr><th><code>ActiveBranch</code>, 40 prompts / 10.5 MB / 200 entries</th><th>ns/op</th><th>B/op</th></tr></thead><tbody><tr><td>one statement with <code>ORDER BY</code> (before)</td><td>21,500,000</td><td>23,736,000</td></tr><tr><td>narrow walk + rowid fetch (after)</td><td>5,100,000</td><td>23,712,000</td></tr></tbody></table></div>
+<p>That is 4.2x less CPU for the read, and the spill is gone: the same profile that spent 52%
+of its samples in <code>pwrite</code> spends 8.6%, all of it ordinary WAL writes. The bytes are
+unchanged because the payloads still have to be copied out of SQLite — this fix is about the
+sort, not the copy.</p>
+<p>To re-measure on this machine:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>go test -run XXX -bench BenchmarkActiveBranchPromptShape -benchmem ./internal/store/
+go test -run XXX -bench BenchmarkActiveBranchPromptShape -cpuprofile /tmp/branch.prof ./internal/store/
+go tool pprof -peek &#x27;_seekAndWriteFd&#x27; /tmp/branch.prof   # the spill, when there is one</code></pre></div>
+<h3 id="what-proves-it-5">What proves it<a class="prose-anchor" href="#what-proves-it-5" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/store/branch_plan_test.go</code> — <code>TestActiveBranchPlansAvoidATempBTree</code> asserts the
+walk's plan has no <code>TEMP B-TREE</code> and never names the payload column, and that the fetch is
+an <code>INTEGER PRIMARY KEY</code> lookup; it fails on the pre-fix query, whose plan ends in
+<code>USE TEMP B-TREE FOR ORDER BY</code>. <code>TestActiveBranchFromPlansAvoidATempBTree</code> does the same
+for the compacted-session path.</li><li>The same file pins the semantics the split must keep:
+<code>TestActiveBranchReadsTheSameRowsInTheSameOrderAsOneOrderedStatement</code> compares every field
+of every row against the single ordered statement it replaced, on a branch with a fork
+beside it, and <code>TestActiveBranchHydratesABranchLongerThanOneFetchChunk</code> crosses the
+512-row fetch chunk twice to prove no row is reordered, dropped, or duplicated.</li><li><code>TestRecursiveBranchQueriesNeverScanEntries</code> still holds for the new walk: it is driven by
+the CTE and probes <code>entries</code> by <code>(session_id, id)</code>, never by table scan.</li></ul>
+</section>
+<section class="prose-section"><h2 id="the-compaction-trigger-measures-the-branch-it-will-cut">The compaction trigger measures the branch it will cut<a class="prose-anchor" href="#the-compaction-trigger-measures-the-branch-it-will-cut" aria-label="Link to this section">#</a></h2>
+<p>A proactive checkpoint asks two questions: how large is the context, and is it past the
+trigger. The size came from two different places. The controller measured the branch it had
+just loaded and decoded; then, if the session was near the trigger, it asked the daemon for a
+second reading, and the daemon answered by reading the session row, the branch and the
+footer's meter out of the store. On the harness session that second reading ran six times per
+prompt, and each call was a session read, a branch read and a full decode of the transcript:
+about 13 µs and 78 allocations on a 40-exchange branch, on top of the work the controller had
+already done on the same messages.</p>
+<p>It is now a function of the messages the controller is about to cut. Nothing is read from the
+store, and nothing is decoded twice.</p>
+<p>What the second reading is for does not change. An ACP agent's reply reports the agent's own
+accounting, and an agent totals every request of a turn there, so a 150k context read twelve
+times reports 1.8M. The meter estimates such a reply like any other message instead of
+trusting it, and dropping it can make the estimate fall back to an earlier, larger base — the
+only case where the second reading is larger than the controller's own estimate. When no
+message on the branch carries an ACP reply there is nothing to add, and the daemon says so
+(<code>known</code> is false) rather than walking the transcript a second time to return the number the
+controller already has.</p>
+<p>One behaviour follows from measuring the right branch, and it is deliberate: a reply that
+lands while a checkpoint is running is not in the branch that checkpoint measured, so it is
+counted at the next one. The old reading took whatever the store held when it ran, which after
+a turn appended its reply was a longer branch than the one being compacted — a checkpoint
+could fire on a branch below the trigger and then choose its cut from a different message
+list. The turn-end checkpoint runs after the turn's final append, so a turn that crosses the
+threshold is still checked at that turn's end, and <code>NeedsCompactionBeforeDispatch</code> remains the
+pre-dispatch guard against a request that would overflow the window.</p>
+<div class="prose-table"><table><thead><tr><th>one checkpoint's reading, 40 exchanges, ACP reply at 20</th><th>ns/op</th><th>B/op</th><th>allocs/op</th></tr></thead><tbody><tr><td>store read + footer meter (before)</td><td>12,800–13,200</td><td>2,864</td><td>78</td></tr><tr><td>over the messages the controller holds (after)</td><td>650–1,130</td><td>9,472</td><td>1</td></tr></tbody></table></div>
+<p>The bytes go up because the reading copies the message list before it clears the ACP usage —
+a shallow copy of the slice header array, not of the content — and it allocates once instead
+of 78 times.</p>
+<h3 id="what-proves-it-6">What proves it<a class="prose-anchor" href="#what-proves-it-6" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/app/compaction_observed_test.go</code> — <code>TestObservedTokensDecisionIsUnchanged</code>
+compares the number the controller compares against its trigger, old path against new, over
+eight branch shapes (plain, an ACP reply in the history of a session that switched to a yazi
+model, ACP replies only, a compaction, a retained tail, an empty branch) at a known, a small
+and an unknown window; <code>TestObservedTokensCheckpointDecidesTheSame</code> runs the real controller
+twice over the same fixture and requires the same <code>Started</code>, <code>Compacted</code> and <code>BeforeTokens</code>,
+which are what a client sees in the compaction event. <code>TestObservedTokensTouchesNoStore</code>
+asserts the reading opens no span at all, <code>TestObservedTokensSkipsTheSecondWalkWithoutAnACPReply</code>
+pins the "nothing to add" answer, and <code>TestObservedTokensReadsTheBranchBeingCompacted</code> pins
+the divergence above: a reply appended between the controller's load and the reading crosses
+the trigger under the old path and does not under the new one.</li><li><code>BenchmarkObservedContextTokens</code> in the same file is the A/B in the table.</li></ul>
+<h3 id="one-checkpoint-per-turn-and-only-when-one-would-compact">One checkpoint per turn, and only when one would compact<a class="prose-anchor" href="#one-checkpoint-per-turn-and-only-when-one-would-compact" aria-label="Link to this section">#</a></h3>
+<p>A turn makes one provider request per tool round, and every request used to start a
+proactive checkpoint of its own. On the harness session that was six per prompt,
+five of them measuring a branch that had not moved since the previous one: the
+checkpoint was 103 ms of a 400 ms prompt, and 0 of the 240 checkpoints in a
+40-prompt run compacted anything.</p>
+<p>A request boundary now starts a checkpoint only when the controller says that a
+checkpoint started there, on the branch the dispatch already loaded and decoded,
+would compact. It asks <code>Controller.ProactiveDue</code>, which is the same function the
+checkpoint itself uses to decide whether to do any work (<code>decideProactive</code>), so the
+answer is equal by construction: a skip happens only when a checkpoint started at
+that boundary would have measured the branch and returned.</p>
+<p>Two earlier attempts at this got the arithmetic wrong in different ways, and both
+are worth knowing about because they are the reason the decision is not
+reimplemented:</p>
+<ul class="prose-list--rows"><li>The gate compared "the number the last checkpoint measured plus a chars/4
+estimate of what was appended since". The controller's number is the provider's
+own reading on the newest reply it trusts plus an estimate of what follows, so a
+reply reporting more than chars/4 (code, JSON, logs, CJK) moved the base and the
+sum understated the branch.</li><li>The measured leaf is an <em>entry</em> while the measured number is a <em>projection</em>. A
+checkpoint that lands while a tool runs measures a branch from which the
+unanswered call has been dropped, records that entry, and the call comes back in
+full at that same entry when the result arrives — so anything derived by summing
+what follows the entry misses it.</li><li>Neither attempt applied the provider-reading merge (<code>ObservedTokensForBranch</code>),
+so an ACP reply whose stripped meter exceeded the estimate was invisible to it.</li></ul>
+<p>The turn-end checkpoint is unchanged and always runs, after the turn's last append,
+so a turn whose reply crosses the trigger is still compacted at that turn's end.
+<code>NeedsCompactionBeforeDispatch</code> remains the pre-dispatch guard against a request
+that would overflow the window.</p>
+<p>The gate's cost is one estimate walk over messages the dispatch already decoded:
+2.1 ms on the benchmark session's 8 MB branch, against the ~10 ms a checkpoint's
+branch read cost. It is not free, and it is the floor the design has — the
+controller's number is a walk over the projection, and the gate cannot know it
+without taking it.</p>
+<p>A checkpoint no longer re-reads the branch it was handed either. Its hint is stale
+by the time it runs — the turn appended its reply after the request captured it —
+but the branch it has to measure is exactly the cached one plus that append, so the
+decode cache asks the store for the entries after the cached leaf (one primary-key
+probe and one row) instead of walking and hydrating the ancestry.</p>
+<div class="prose-table"><table><thead><tr><th>one 4-tool-round prompt, 200-entry / 8 MB branch</th><th>checkpoints/prompt</th><th>ms/prompt</th></tr></thead><tbody><tr><td>before</td><td>3.40–4.20 (median 3.60)</td><td>36.8–130.8 (median 64.4)</td></tr><tr><td>after</td><td>1.00</td><td>14.6–14.8</td></tr></tbody></table></div>
+<p>One checkpoint per prompt is the turn-end one; every request boundary in the turn
+is a skip. The figures come from one driver on this Mac (<code>TestP69PromptCost</code>, an
+overlay probe rather than a committed test, three runs each, same tree apart from
+the change); the wall-clock column is noisy on a shared machine, the checkpoint
+count is not.</p>
+<h3 id="what-proves-the-gate">What proves the gate<a class="prose-anchor" href="#what-proves-the-gate" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/context/controller/proactive_due_test.go</code> —
+<code>TestProactiveDueAgreesWithTheCheckpointItPredicts</code> runs both answers over every
+branch shape the two reviews found (plain, a provider reading above the trigger,
+an unanswered tool call at the leaf, the tool result arriving at that leaf, the
+provider-reading merge lifting the number over the trigger, an unknown window)
+and requires <code>ProactiveDue</code> and the checkpoint it predicts to agree;
+<code>TestProactiveDueReportsErrorsRatherThanAnsweringNo</code> pins that a budget that
+cannot be resolved is an error, not a "not due".</li><li><code>internal/session/checkpoint_gate_test.go</code> — the reviews' probes as tests:
+<code>TestGateNeverSkipsACrossingTheRealControllerWouldCompact</code> (each case is a shape
+an incremental arithmetic got wrong), plus the plumbing:
+<code>TestRequestBoundaryCheckpointIsSkippedWhenTheControllerSaysNotDue</code>,
+<code>...StartsWhenTheControllerSaysDue</code>,
+<code>...StartsWhenTheTriggerCannotBeResolved</code> and
+<code>...StartsForACompactorWithoutTheGate</code>.</li><li><code>internal/app/growth_gate_wiring_test.go</code> —
+<code>TestCompactorAdapterEngagesTheGrowthGate</code> drives a real four-tool-round turn
+through the real service and the real <code>compactorAdapter</code> and requires the gate to
+have skipped request boundaries. The gate is an optional interface, so a renamed
+method on the adapter would not break the build: it would silently turn the
+optimisation off, and this is the test that fails when it does.
+<code>Actor.CheckpointGate</code> reports the two counts, which is the only way to see a
+decision that by design starts no work.</li><li><code>internal/context/checkpoint_read_test.go</code> —
+<code>TestCheckpointExtendsTheCachedBranchInsteadOfRereadingIt</code> (a stale hint plus the
+turn's append reads no full branch at all and produces the same branch as an
+uncached load) and <code>TestDecodeCacheHoldsExactlyThePrefixItVerified</code>.</li><li><code>internal/context/decode_cache_test.go</code> — the existing
+<code>TestDecodeCacheReadsOnlyTheNewSuffixFromTheStore</code> still pins which reads reach
+the store, and <code>TestDecodeCacheMatchesAnUncachedBuildAcrossBranchChanges</code> pins
+that a cached load is byte-identical to an uncached one across an append, a
+compaction, a rewind, a sibling and an in-place edit.</li></ul>
+</section>
+<section class="prose-section"><h2 id="what-proves-it-7">What proves it<a class="prose-anchor" href="#what-proves-it-7" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><code>internal/profiling/phases_test.go</code> — spans record, order by start offset, keep
+their error, stay safe under concurrent writers, and stop growing after
+<code>Stop</code>.</li><li><code>internal/profiling/collector_test.go</code> — every kind produces a file with the
+pprof gzip magic (a trace produces a trace header), a second concurrent request
+is refused, <code>--seconds</code> is bounded at both ends, the block and mutex rates are
+restored, and a cancelled collection stops.</li><li><code>internal/profiling/startup_profile_test.go</code> — the two files, their modes, the
+tightened directory, the stop timer, and that a run which never became ready
+removes its files.</li><li><code>internal/integration/profiling_test.go</code> — an isolated daemon: <code>daemon timings</code>
+names the real phases, <code>daemon profile heap</code> writes a parseable 0600 profile,
+the daemon refuses an unbounded request over the wire, and
+<code>YAZI_PROFILE_STARTUP</code> produces a readable CPU profile and trace.</li><li><code>cmd/yazi-runtime/daemon_profile_test.go</code> — the startup line is silent on a
+fast start, names a slow phase, and prints the table when asked.</li><li><code>internal/tracing/tracing_test.go</code> — the OTLP JSON shape against a fake collector (ids,
+parents, attributes, status, resource), the file exporter, sampling per trace, queue
+overflow dropping without blocking, <code>Shutdown</code> flushing, redirects to another host refused,
+one export error log a minute without the URL path, zero allocations while off, and that
+the shared file holds no raw private id, hostname, or pid.</li><li><code>internal/profiling/trace_test.go</code> — the startup phases become <code>startup.&lt;phase&gt;</code> spans under
+one <code>startup</code> root with their real start times.</li><li><code>cmd/yazi-runtime/daemon_trace_test.go</code> — tracing is off by default, ignores <code>OTEL_*</code>, and
+a bad setting never echoes a URL path.</li></ul>
+</section>
+<section class="prose-section"><h2 id="a-cold-start-who-starts-the-daemon-and-when">A cold start: who starts the daemon, and when<a class="prose-anchor" href="#a-cold-start-who-starts-the-daemon-and-when" aria-label="Link to this section">#</a></h2>
+<p><code>yazi</code> is a launcher that execs into <code>yazi-runtime</code>, and the runtime starts the
+daemon when nothing is listening. Measured from the fork of <code>yazi</code> to the
+moment the TUI header shows its totals, a cold start used to be:</p>
+<div class="prose-table"><table><thead><tr><th>ms</th><th>what</th></tr></thead><tbody><tr><td>0.3</td><td>the launcher's own init</td></tr><tr><td>15</td><td>the runtime's package init (netdb, catalog, sqlite)</td></tr><tr><td>1.5</td><td>spawn the daemon</td></tr><tr><td>11</td><td>the daemon's exec and package init</td></tr><tr><td>6</td><td>the daemon's <code>serve</code>: store, service, <code>listen</code></td></tr><tr><td>2.3</td><td>the client's dial loop noticing the socket</td></tr><tr><td>7</td><td>handshake, <code>session.create</code>, settings, attach, preferences</td></tr><tr><td>3</td><td>theme, first frame, the header's <code>agents.view.totals</code></td></tr></tbody></table></div>
+<p>The two 15ms halves are independent of each other and were paid in sequence.
+The launcher now starts the shared daemon <strong>before</strong> it execs
+(<code>cmd/yazi/prespawn.go</code>), so the daemon's exec, init and <code>serve</code> overlap the
+runtime's init instead of following it. The pre-spawned process is the one the
+runtime would have started: the argv comes from <code>cli.DaemonServeArgs</code>, the
+config from <code>cli.SharedDaemonConfig</code>, and the test-binary guard from
+<code>cli.TestBinaryDaemonRefusal</code> — one spelling of the command line, used by both
+paths (<code>cmd/yazi-runtime/daemonServeArgs</code> is now a call to it).</p>
+<p>What the pre-spawn does <strong>not</strong> do, and why:</p>
+<ul><li>It does not start a daemon when one is already listening on the resolved
+socket. A second one would exit on the socket lock; spawning it would be a
+wasted process on every warm launch.</li><li>It does not run for <code>--version</code>, <code>--help</code>, <code>sessions list</code>, <code>shutdown</code>, or any
+other command the launcher or the runtime answers without the shared daemon.</li><li>It does not run for an invocation-scoped launch (<code>--no-session</code>,
+<code>--session-dir</code>): those get a private in-process daemon.</li><li>It does not run during a managed update: an activation journal or a held
+<code>.install.lock</code> leaves the start to the runtime, which replays the journal
+before it connects.</li><li>It refuses to start a Go test binary as the daemon, exactly as the runtime's
+own autostart does.</li></ul>
+<p><strong>One behaviour difference.</strong> If the runtime fails <em>before</em> it connects — a
+config that does not parse, a <code>--theme</code> path that does not exist — a daemon may
+now be running that would not have been started. It is the same daemon the TUI
+would have left behind after a normal exit, it holds no session, and it exits on
+idle like any other. Nothing else changes: a mismatched live daemon, a managed
+update and an invocation-scoped launch all take exactly the path they took
+before, because the pre-spawn declines those cases and the runtime's autostart
+is still the fallback for everything.</p>
+<p><strong>What it costs.</strong> The launcher now links <code>internal/config</code>, <code>internal/endpoints</code>
+and <code>internal/update</code> so it can resolve the daemon it is about to start, and
+their package init runs before <code>main</code> in every <code>yazi</code> invocation. <code>yazi --version</code> and <code>yazi --help</code> therefore went from ~3.1ms to ~5.0ms on this
+machine: about 2ms on a metadata command, in exchange for 11–16ms on every cold
+start. Nothing else in the launcher's behaviour changed.</p>
+<p>Two smaller changes on the same path:</p>
+<ul class="prose-list--rows"><li>The dial loop that waits for a spawned daemon probes every 1ms for its first
+50 attempts instead of backing off to 5ms after three
+(<code>cmd/yazi-runtime/daemon_startup.go</code>). A local unix dial costs tens of
+microseconds, a cold daemon listens ~17ms after the spawn, and the old table
+could add up to 5ms to a start that had been ready for four of them. Past
+50ms the interval grows, because what is still starting then is first-run
+provisioning, not a cold daemon.</li><li>The launch reads <code>ui.preferences</code> once and derives the theme, the transcript
+detail mode, the alternate-screen default and the onboarding card from that
+one map (<code>cmd/yazi-runtime/interactive.go</code>). It used to ask four times, for
+four keys of one document, before the first frame.</li></ul>
+<p>Measured on this machine (parent-observed, the harness's own ready pattern, 8
+cold rounds each, interleaved so both saw the same load; the box was busy, so
+the minimum is the honest figure and the median is the same change under load):</p>
+<div class="prose-table"><table><thead><tr><th></th><th>before</th><th>after</th></tr></thead><tbody><tr><td>TUI's own ready (<code>ready</code> row of the table)</td><td>min 28.2ms, median 39.3ms</td><td>min 14.1ms, median 18.5ms</td></tr><tr><td>header totals on screen (the harness's pattern)</td><td>min 43.8ms, median 66.7ms</td><td>min 33.2ms, median 41.4ms</td></tr><tr><td>warm launch, same pattern</td><td>min 43.2ms, median 68.2ms</td><td>min 34.9ms, median 48.2ms</td></tr></tbody></table></div>
+<p>The modernc.org/libc bump that makes netdb lazy (<code>go.mod</code>: <code>modernc.org/libc</code>
+v1.70.0 → v1.80.1, <code>flake.nix</code> <code>vendorHash</code> updated) removed 3.66MB and 44k
+allocations from the init of <em>every</em> yazi process, 2.5–12ms of it. It is a
+version bump, not a fork: upstream v1.78.0 made the tables load on first use.</p>
+<p><code>TestPrespawnStartsTheDaemonTheRuntimeWould</code>,
+<code>TestPrespawnLeavesAListeningDaemonAlone</code>, <code>TestPrespawnRaceLeavesOneDaemon</code>,
+<code>TestPrespawnSkipsMetadataAndScopedLaunches</code>,
+<code>TestPrespawnSkipsARemoteDefaultEndpoint</code>, <code>TestPrespawnRefusesATestBinary</code>,
+<code>TestPrespawnDetachesFromTheTerminalSession</code> and <code>TestLauncherPreSpawnsBeforeExec</code>
+(<code>cmd/yazi/prespawn_test.go</code>) pin the launcher half;
+<code>TestDaemonStartupRetryDelayProbesFastWhileAColdStartIsLikely</code> and
+<code>TestDaemonStartupRetryDelayStaysUnderItsBudget</code>
+(<code>cmd/yazi-runtime/daemon_startup_test.go</code>) pin the probe interval;
+<code>TestLaunchPreferencesDeriveFromOneMap</code>, <code>TestLaunchReadsUIPreferencesOnce</code> and
+<code>TestLoadUIPreferencesReportsFailure</code> (<code>cmd/yazi-runtime/interactive_prefs_test.go</code>)
+pin the single preferences read.</p>
+</section>
+<section class="prose-section"><h2 id="a-fork-copies-through-the-same-two-phase-read">A fork copies through the same two-phase read<a class="prose-anchor" href="#a-fork-copies-through-the-same-two-phase-read" aria-label="Link to this section">#</a></h2>
+<p>The branch readers are not the only payload-carrying walk. <code>Ancestors</code> — the read
+<code>/fork</code> uses to copy a session up to (but not including) the message the user
+picked — was still one recursive CTE that carried the <code>payload</code> column and ended
+in <code>ORDER BY sequence</code>. SQLite answered it with the same <code>USE TEMP B-TREE FOR ORDER BY</code> the branch read dropped, and the spill was worse here than anywhere
+else, because a fork is the one read that walks an <em>unbounded</em> ancestry: the
+whole conversation up to the picked message, not a tail bounded by entries or
+bytes.</p>
+<p>What that did to the user: the picker answered (its own projection query is
+bounded), the user picked a message, and then nothing appeared to happen. The
+daemon was grinding through the sort — measured end to end through
+<code>ForkPosition</code> on this machine:</p>
+<div class="prose-table"><table><thead><tr><th>session</th><th>before</th><th>after</th></tr></thead><tbody><tr><td>4,000 entries, ~125 MiB of payloads</td><td>6.9s</td><td>1.8s</td></tr><tr><td>8,000 entries, ~250 MiB of payloads</td><td>14.1s</td><td>3.8s</td></tr><tr><td>3,000 entries, ~740 MiB of payloads (64 KB-plus tool answers)</td><td>17.1s</td><td>7.9s</td></tr></tbody></table></div>
+<p>The spill is also super-linear in the payload bytes: past the sorter's budget
+every added row re-reads the spill file it wrote, which is why the fork's cost
+grew faster than the history did. And while it ran, the fork's copy transaction
+held the store's single writer, so every other write in the daemon queued behind
+it — to the user the whole daemon looked wedged, not just <code>/fork</code>. The TUI's
+<code>session.fork</code> call has no deadline, so it reported nothing at all; a plugin
+calling the same method through the facade would have hit the 30-second
+<code>session.fork</code> budget. "The fork produced nothing" was a fork that had not
+finished yet.</p>
+<p>The read now uses the branch readers' shape: <code>ancestorsWalkQuery</code> walks the path
+from the picked message to the root as <code>(row_id, sequence)</code> pairs — no payload
+column, no ORDER BY — and <code>readBranchRows</code> orders those in Go and fetches the
+full rows by rowid in one read-only transaction. Nothing a caller sees changes:
+the same rows, in the same order, with the same <code>ErrNotFound</code> on a missing
+session or entry. <code>tree.ancestors</code>, which serves the tree panel's lineage view,
+goes through the same read and gets the same fix for free. The copy half is
+unchanged and remains linear in the bytes it duplicates — a fork still has to
+write every payload it keeps once.</p>
+<h3 id="what-proves-it-8">What proves it<a class="prose-anchor" href="#what-proves-it-8" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/store/treeops_plan_test.go</code> — <code>TestAncestorsPlansAvoidATempBTree</code>
+asserts the walk's plan has no <code>TEMP B-TREE</code> and never names the payload
+column, and that the walk probes <code>entries</code> by <code>(session_id, id)</code> rather than
+scanning. It fails on the pre-fix query, whose plan ends in
+<code>USE TEMP B-TREE FOR ORDER BY</code>; the test also explains the pre-fix statement
+itself and requires that plan to still carry the spill, so the pin cannot go
+stale while the reference query is what it replaced.</li><li>The same file pins the semantics the split must keep:
+<code>TestAncestorsReadsTheSameRowsInTheSameOrderAsOneOrderedStatement</code> compares
+every field of every row against the single ordered statement it replaced, on
+a branch with a sibling off the walked path and a second session reusing the
+same entry ids; <code>TestForkPositionCopiesAnAncestryLongerThanOneFetchChunk</code>
+forks a 1,200-entry chain from its middle, walking a 600-entry ancestry that
+fills one 512-row fetch chunk and spills 88 rows into the next, and checks
+the copy ends one entry short of the picked message.</li><li><code>TestRecursiveBranchQueriesNeverScanEntries</code> still holds for the new walk.</li><li><code>internal/app/session_fork_test.go</code> —
+<code>TestSessionForkProducesTheConversationBeforeTheChosenMessage</code> runs the
+daemon's <code>session.fork</code> on a 600-entry history and checks the session it
+produces: the 300 entries before the picked message, the inherited cwd, the
+active leaf and message count, and that the fork is lineage, not a subagent.</li></ul>
+<p>To re-measure on this machine:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>go test -run XXX -bench BenchmarkForkPositionPromptShape -benchmem ./internal/store/</code></pre></div></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="footer-statistics.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Footer statistics</span></a></li><li><a class="rel__item" href="plugin-python-sdk.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Python plugin SDK</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="ops-safety.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Ops safety: shutdown, daemon replacement, and the bash tool boundary</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="benchmarks-endpoints.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Endpoint benchmark (E10)</span></a><a class="pager__link pager__link--next" href="dead-code.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Dead code: what was deleted, and what is deliberately kept</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#the-startup-table-is-always-recorded" data-toc-link><span class="toc__n mono">01</span><span>The startup table is always recorded</span></a></li><li class="toc__item toc__item--2"><a href="#a-profile-of-the-running-daemon" data-toc-link><span class="toc__n mono">02</span><span>A profile of the running daemon</span></a></li><li class="toc__item toc__item--2"><a href="#a-profile-from-the-very-first-instruction" data-toc-link><span class="toc__n mono">03</span><span>A profile from the very first instruction</span></a></li><li class="toc__item toc__item--2"><a href="#init-costs-godebuginittrace1" data-toc-link><span class="toc__n mono">04</span><span>Init costs: GODEBUG=inittrace=1</span></a></li><li class="toc__item toc__item--2"><a href="#what-starts-after-listening" data-toc-link><span class="toc__n mono">05</span><span>What starts after listening</span></a></li><li class="toc__item toc__item--3"><a href="#a-failed-discovery-is-remembered" data-toc-link><span>A failed discovery is remembered</span></a></li><li class="toc__item toc__item--3"><a href="#a-login-that-expired-is-asked-about-once" data-toc-link><span>A login that expired is asked about once</span></a></li><li class="toc__item toc__item--3"><a href="#shutdown-order" data-toc-link><span>Shutdown order</span></a></li><li class="toc__item toc__item--2"><a href="#when-the-python-kernel-starts" data-toc-link><span class="toc__n mono">06</span><span>When the Python kernel starts</span></a></li><li class="toc__item toc__item--2"><a href="#one-encode-per-session-event" data-toc-link><span class="toc__n mono">07</span><span>One encode per session event</span></a></li><li class="toc__item toc__item--3"><a href="#the-payload-is-not-encoded-a-fourth-time" data-toc-link><span>The payload is not encoded a fourth time</span></a></li><li class="toc__item toc__item--3"><a href="#a-frame-is-decoded-once-and-its-payload-is-not-copied" data-toc-link><span>A frame is decoded once, and its payload is not copied</span></a></li><li class="toc__item toc__item--3"><a href="#a-compaction-progress-frame-is-decoded-once-not-three" data-toc-link><span>A compaction progress frame is decoded once, not three</span></a></li><li class="toc__item toc__item--3"><a href="#measure-keeps-a-running-total" data-toc-link><span>Measure keeps a running total</span></a></li><li class="toc__item toc__item--3"><a href="#one-encode-per-event" data-toc-link><span>One encode per event</span></a></li><li class="toc__item toc__item--2"><a href="#what-a-replay-flush-costs" data-toc-link><span class="toc__n mono">08</span><span>What a replay flush costs</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#one-round-trip-per-turn-end" data-toc-link><span class="toc__n mono">09</span><span>One round trip per turn end</span></a></li><li class="toc__item toc__item--2"><a href="#batched-writes-to-a-client" data-toc-link><span class="toc__n mono">10</span><span>Batched writes to a client</span></a></li><li class="toc__item toc__item--2"><a href="#a-client-can-decline-the-events-it-never-reads" data-toc-link><span class="toc__n mono">11</span><span>A client can decline the events it never reads</span></a></li><li class="toc__item toc__item--3"><a href="#a-reader-that-cannot-lose-an-event" data-toc-link><span>A reader that cannot lose an event</span></a></li><li class="toc__item toc__item--3"><a href="#the-daemon-stops-sending-what-the-client-will-not-read" data-toc-link><span>The daemon stops sending what the client will not read</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-1" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#how-the-tui-paints-a-streaming-answer" data-toc-link><span class="toc__n mono">12</span><span>How the TUI paints a streaming answer</span></a></li><li class="toc__item toc__item--3"><a href="#long-tool-output-and-repaint-cost" data-toc-link><span>Long tool output and repaint cost</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-tui-writes-to-the-terminal-and-how-to-turn-the-row-diff-off" data-toc-link><span class="toc__n mono">13</span><span>What the TUI writes to the terminal, and how to turn the row diff off</span></a></li><li class="toc__item toc__item--3"><a href="#the-screen-still-repairs-itself" data-toc-link><span>The screen still repairs itself</span></a></li><li class="toc__item toc__item--3"><a href="#turning-it-off" data-toc-link><span>Turning it off</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-the-picture-is-unchanged" data-toc-link><span>What proves the picture is unchanged</span></a></li><li class="toc__item toc__item--3"><a href="#where-the-rest-of-the-tuis-cpu-went" data-toc-link><span>Where the rest of the TUI&#x27;s CPU went</span></a></li><li class="toc__item toc__item--2"><a href="#tracing-where-did-the-time-go-in-one-request" data-toc-link><span class="toc__n mono">14</span><span>Tracing: where did the time go in one request?</span></a></li><li class="toc__item toc__item--3"><a href="#turn-it-on" data-toc-link><span>Turn it on</span></a></li><li class="toc__item toc__item--3"><a href="#view-it-in-jaeger" data-toc-link><span>View it in Jaeger</span></a></li><li class="toc__item toc__item--3"><a href="#what-is-traced" data-toc-link><span>What is traced</span></a></li><li class="toc__item toc__item--3"><a href="#span-reference" data-toc-link><span>Span reference</span></a></li><li class="toc__item toc__item--3"><a href="#what-is-never-recorded" data-toc-link><span>What is never recorded</span></a></li><li class="toc__item toc__item--3"><a href="#sharing-a-trace" data-toc-link><span>Sharing a trace</span></a></li><li class="toc__item toc__item--3"><a href="#uploading-a-trace-to-someone-elses-collector" data-toc-link><span>Uploading a trace to someone else&#x27;s collector</span></a></li><li class="toc__item toc__item--3"><a href="#cost-and-limits" data-toc-link><span>Cost and limits</span></a></li><li class="toc__item toc__item--2"><a href="#one-dispatch-one-branch-read" data-toc-link><span class="toc__n mono">15</span><span>One dispatch, one branch read</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-2" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#the-next-prompt-decodes-only-what-is-new" data-toc-link><span class="toc__n mono">16</span><span>The next prompt decodes only what is new</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-3" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#a-long-sessions-request-body-is-built-in-one-buffer" data-toc-link><span class="toc__n mono">17</span><span>A long session&#x27;s request body is built in one buffer</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-4" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#the-branch-read-itself-two-phases-not-a-temp-b-tree" data-toc-link><span class="toc__n mono">18</span><span>The branch read itself: two phases, not a temp B-tree</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-5" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#the-compaction-trigger-measures-the-branch-it-will-cut" data-toc-link><span class="toc__n mono">19</span><span>The compaction trigger measures the branch it will cut</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-6" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--3"><a href="#one-checkpoint-per-turn-and-only-when-one-would-compact" data-toc-link><span>One checkpoint per turn, and only when one would compact</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-the-gate" data-toc-link><span>What proves the gate</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-it-7" data-toc-link><span class="toc__n mono">20</span><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#a-cold-start-who-starts-the-daemon-and-when" data-toc-link><span class="toc__n mono">21</span><span>A cold start: who starts the daemon, and when</span></a></li><li class="toc__item toc__item--2"><a href="#a-fork-copies-through-the-same-two-phase-read" data-toc-link><span class="toc__n mono">22</span><span>A fork copies through the same two-phase read</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it-8" data-toc-link><span>What proves it</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

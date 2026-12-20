@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Curios — Yazi docs</title>
+<meta name="description" content="A curio is a web page the agent publishes for you." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html" aria-current="page">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#clients">Web, desktop and remote</a>
+      </nav>
+      <h1 class="docs__title">Curios</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#clients">Web, desktop and remote</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>21 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>9</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/curios.md" rel="noopener">docs/curios.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-a-curio-is"><span class="toc__n mono">01</span><span>What a curio is</span></a></li><li class="toc__item toc__item--2"><a href="#opening-one"><span class="toc__n mono">02</span><span>Opening one</span></a></li><li class="toc__item toc__item--3"><a href="#in-the-web-chat"><span>In the web chat</span></a></li><li class="toc__item toc__item--3"><a href="#in-the-terminal"><span>In the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#the-link"><span class="toc__n mono">03</span><span>The link</span></a></li><li class="toc__item toc__item--2"><a href="#how-the-agent-publishes"><span class="toc__n mono">04</span><span>How the agent publishes</span></a></li><li class="toc__item toc__item--3"><a href="#a-dev-server-end-to-end"><span>A dev server, end to end</span></a></li><li class="toc__item toc__item--3"><a href="#a-static-site"><span>A static site</span></a></li><li class="toc__item toc__item--3"><a href="#choosing-a-public-port"><span>Choosing a public port</span></a></li><li class="toc__item toc__item--3"><a href="#closing"><span>Closing</span></a></li><li class="toc__item toc__item--2"><a href="#settings"><span class="toc__n mono">05</span><span>Settings</span></a></li><li class="toc__item toc__item--2"><a href="#security-model"><span class="toc__n mono">06</span><span>Security model</span></a></li><li class="toc__item toc__item--2"><a href="#reserved-ports"><span class="toc__n mono">07</span><span>Reserved ports</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">08</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-it"><span class="toc__n mono">09</span><span>What proves it</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>A <strong>curio</strong> is a web page the agent publishes for you. The agent writes a static
+site in its workspace, or starts a dev server inside its sandbox, and asks yazi
+to put it on the network. Yazi serves each curio on <strong>its own port</strong>, so the page
+is its own browser origin and is served from <code>/</code>: a Vite or Next dev server with
+absolute asset paths and HMR websockets works, and so does a folder of HTML
+files. You open it in a side panel of the web chat, or from a link the terminal
+prints.</p>
+<p>Curios are unrelated to yazi's internal content-addressed artifact store
+(<code>internal/artifact</code>). That store holds images and tool output for the agent; a
+curio is a live HTTP endpoint for your browser, and it is gone when the daemon
+stops.</p>
+</div>
+<section class="prose-section"><h2 id="what-a-curio-is">What a curio is<a class="prose-anchor" href="#what-a-curio-is" aria-label="Link to this section">#</a></h2>
+<p>There are two kinds:</p>
+<ul class="prose-list--rows"><li><strong>static</strong> - a directory in the session workspace, served read-only. The entry
+file (<code>index.html</code> by default) answers <code>/</code>, a directory answers with its own
+entry file, and there are no listings. Files are opened through <code>os.Root</code> on
+that directory, so <code>..</code> and a symlink out of it are refused rather than
+followed. Only <code>GET</code> and <code>HEAD</code> are served, and a single file over 512 MiB is
+refused. <code>http.ServeContent</code> answers the rest, so <code>Range</code> and
+<code>Last-Modified</code> work (<code>staticHandler</code> in <code>internal/curio/serve.go</code>).</li><li><strong>proxy</strong> - a reverse proxy to a port the agent's own server listens on inside
+the sandbox, websockets included. This is how a framework dev server is
+published (<code>proxyHandler</code> in <code>internal/curio/serve.go</code>).</li></ul>
+<p>Each one gets a public port out of a configured range (default
+<code>44175-44199</code>), and its own URL such as <code>http://192.168.1.5:44180/</code>. The host in
+that URL follows <code>remote_interface</code>: with the default <code>0.0.0.0</code> it is this
+machine's first non-loopback IPv4 address (or <code>127.0.0.1</code> when there is none),
+and with one specific address it is exactly that address, so a listener bound to
+<code>127.0.0.1</code> never advertises a LAN name nothing listens on
+(<code>curioConfig</code> in <code>internal/app/curio_host.go</code>,
+<code>TestCurioLinkHostFollowsABoundInterface</code>).</p>
+<p>The port is the origin, so a curio's JavaScript and its <code>localStorage</code> /
+IndexedDB are its own: one curio cannot read another's, and neither can read the
+web chat's page. Cookies are the exception, because the browser scopes them by
+host and not by port: every cookie for this machine is sent to every curio's
+port. That is why the daemon's own cookies are stripped on both paths - see
+<a href="#security-model">Security model</a>.</p>
+<p>A curio is <strong>not durable</strong>. Curios live in daemon memory only: there is no store
+table and no migration, so restarting the daemon kills every curio. The session
+transcript keeps the history - a <code>curio</code> session event is published whenever a
+curio opens, closes or dies, and it goes through the normal replay path - but the
+listener is gone.</p>
+</section>
+<section class="prose-section"><h2 id="opening-one">Opening one<a class="prose-anchor" href="#opening-one" aria-label="Link to this section">#</a></h2>
+<h3 id="in-the-web-chat">In the web chat<a class="prose-anchor" href="#in-the-web-chat" aria-label="Link to this section">#</a></h3>
+<p>When a session publishes a curio, the web chat shows a card for it in the
+transcript, and the header's globe lists it. Clicking a curio opens it in a
+<strong>side panel</strong> in the right-hand column, beside the transcript: an iframe on the
+curio's own origin. The panel's header carries three buttons - copy the link,
+open it in a new tab, and close the panel. Escape closes the panel too, as long
+as the keystroke reaches the chat page: a key typed while the iframe has focus
+belongs to the framed site, not to the chat. Closing the panel does not close
+the curio; the globe menu's <strong>Close</strong> does, and it tells the agent.</p>
+<p>The panel opens by itself only when no other curio panel is already open: a
+second curio published while you are looking at the first joins the list, and
+the globe menu is where you switch to it (<code>note</code> in
+<code>web/src/lib/curios.svelte.ts</code>). The panel, the <code>/btw</code> side threads and the
+subagent panel share the right-hand column, and opening one closes the others.</p>
+<p>Every link the page uses - the panel's iframe, "copy link" and "open in new tab" -
+gets one adjustment on the way in: when the chat itself was opened as <code>localhost</code>
+or as an IP literal, the link's host is moved onto that same host (<code>frameURL</code> in
+<code>web/src/lib/curio.ts</code>, called from <code>linkFor</code>). That is what makes the panel work
+when the daemon advertised a LAN address but you are reading the chat on
+<code>127.0.0.1</code>. A DNS name is left alone, so opening the chat by a name the curio's
+certificate does not cover leaves the panel unable to frame it - the curio's Host
+check refuses that name. Use <code>localhost</code>, an IP address, or a <code>curio_tls_cert</code>
+whose DNS names include the one you type.</p>
+<p>The iframe is sandboxed with <code>allow-scripts allow-same-origin allow-forms allow-popups allow-modals</code>. That combination is safe here only because the frame
+is a <em>different</em> origin: it keeps its own storage and scripts and still cannot
+touch the chat page. The web UI's Content-Security-Policy admits frames from the
+host the page was served from, on any port, and nothing else, so a curio on
+another machine cannot be framed (<code>curioFrameSources</code> in
+<code>internal/remoteui/curios.go</code>).</p>
+<p><code>/curios</code> (alias <code>/curio</code>) opens the list from the header's globe button, the
+same list the globe shows (<code>web/src/ui/header/CuriosButton.svelte</code>). A row shows
+the title, what backs it and its port. Clicking a row opens it in the panel; its
+trailing controls open it in a new tab, copy its link, and close it. Closing from the web
+chat is a user close: the agent is told, and the listener stops.</p>
+<h3 id="in-the-terminal">In the terminal<a class="prose-anchor" href="#in-the-terminal" aria-label="Link to this section">#</a></h3>
+<p><code>/curios</code> in the TUI opens a picker over the same list. <strong>Enter</strong> prints the
+curio's link in the transcript, <strong>Ctrl+X</strong> closes the selected curio, and
+<strong>Escape</strong> cancels (<code>internal/tui2/app/commands_curios.go</code>; the keys are the
+resolved <code>tui.select.confirm</code>, <code>app.agents.delete</code> and <code>tui.select.cancel</code>
+bindings, so a rebind renames them in the panel's hint). The terminal never opens
+a browser for you: copy the link, or click it in your terminal.</p>
+<p>A curio that opens while you are watching also prints a line in the transcript
+with its link, and one that closes prints a line naming the reason
+(<code>curioEvent</code> in <code>internal/tui2/app/root_events.go</code>). A daemon that predates
+curios answers "unknown method", and every terminal surface then says the daemon
+does not serve curios instead of showing an error.</p>
+</section>
+<section class="prose-section"><h2 id="the-link">The link<a class="prose-anchor" href="#the-link" aria-label="Link to this section">#</a></h2>
+<p>The link is a <strong>token link</strong>: it carries a random 32-byte secret in the query
+string. The curio exchanges it for a cookie on its own origin and redirects
+(<code>303</code>) to the same path without the token, so the secret leaves the address bar
+and the history entry (<code>authorized</code> in <code>internal/curio/serve.go</code>).</p>
+<ul class="prose-list--rows"><li>The token is valid for <strong>12 hours</strong> (<code>curio.LinkTTL</code>). It is not single-use:
+every use before it expires sets the cookie again.</li><li>A browser has <strong>one live link per curio</strong>. Minting again for the same paired
+browser replaces the previous one, so the newest link wins and an older one
+stops working (<code>evictTokensLocked</code> in <code>internal/curio/entry.go</code>). A terminal
+link is not bound to a browser, so the TUI keeps up to <strong>8</strong> of them and drops
+the oldest (<code>maxUnboundTokens</code>).</li><li>A token dies at its expiry, when the curio closes, when the daemon shuts down,
+and when the browser it was minted for is signed out of the web chat
+(<code>RevokeDevice</code> in <code>internal/remoteui/devices.go</code>). The cookie it set stops
+working at the same moment, because the cookie's value <em>is</em> the token: the
+curio checks it against its live token map on every request, so a cookie whose
+token was revoked is a <code>401</code>, not a cached page.</li><li>Opening the bare URL without a token or cookie answers <code>401</code> with a small page
+telling you to open the curio from <code>/curios</code>.</li></ul>
+</section>
+<section class="prose-section"><h2 id="how-the-agent-publishes">How the agent publishes<a class="prose-anchor" href="#how-the-agent-publishes" aria-label="Link to this section">#</a></h2>
+<p>The agent reaches curios through the Python kernel, like every other harness
+capability:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>curios.ports(limit=None)                                           # free ports in the range
+curios.create(path, title=None, entry=None, public_port=None)      # a static directory
+curios.expose(port, title=None, open_path=None, public_port=None)  # a sandboxed port
+curios.check(id, path=None, method=None, max_bytes=None)           # fetch one page back
+curios.list()                                                      # this session&#x27;s open curios
+curios.close(id)                                                   # close one</code></pre></div>
+<p><code>create</code>, <code>expose</code> and <code>close</code> answer with one curio record (<code>id</code>, <code>session_id</code>,
+<code>kind</code>, <code>title</code>, <code>public_port</code>, <code>url</code>, <code>open_path</code>, <code>target_port</code>, <code>root</code>,
+<code>state</code>, <code>closed_by</code>, <code>created_at</code>); <code>ports</code> answers <code>{ports, min, max}</code>, <code>list</code>
+answers <code>{curios: [...]}</code>, and <code>check</code> answers <code>{url, status, headers, body, truncated, elapsed_ms}</code>. A record never carries a token: a token is minted per
+browser, by the daemon, when you ask for a link. An id looks like <code>c-mfrggzdf</code>.</p>
+<p>The same six are host methods (<code>curios.ports</code>, <code>curios.create</code>, <code>curios.expose</code>,
+<code>curios.check</code>, <code>curios.list</code>, <code>curios.close</code>), with the session taken from the
+caller and never from the params. Their params are strict snake_case and an
+unknown key is refused (<code>internal/app/hostschema/schema.go</code>).</p>
+<p><code>curios.check</code> fetches one page through the same handler a browser uses, with
+only the token check bypassed and the peer reported as loopback - so it sees the
+Host rule, the cookie stripping, the proxy rewrites and the static confinement
+exactly as a browser would. The client-address rule is the one thing it cannot
+test, because the check is the daemon talking to itself. It returns the status,
+the response headers, an excerpt of the body (16 KiB by default, 256 KiB at
+most, with <code>truncated</code> set when there was more) and how long it took, and it
+gives up after 30 seconds. Use it instead of guessing why a page looks wrong -
+but read it as "the page renders", not as "the user's link works": the one thing
+it skips is the token, so a <code>200</code> here says nothing about whether a browser's
+link or cookie is valid.</p>
+<h3 id="a-dev-server-end-to-end">A dev server, end to end<a class="prose-anchor" href="#a-dev-server-end-to-end" aria-label="Link to this section">#</a></h3>
+<p>The interesting case is a dev server, because the sandbox has to allow the
+listening socket first. On macOS the grant is compiled into the Seatbelt profile
+when it is approved, and applying it replaces the session's runtime - which kills
+whatever the agent already started. So the order matters: <strong>ask first, then
+start the server, then expose it.</strong></p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># 1. Ask for the listening socket. The resource is a loopback address and port,
+#    never another machine&#x27;s host:port.
+await request_access(
+    permission=&quot;network.listen&quot;,
+    resource=&quot;127.0.0.1:5173&quot;,
+    reason=&quot;serve the preview site for the user&quot;,
+)
+
+# 2. Start the server inside the sandbox. It must bind loopback: the proxy dials
+#    127.0.0.1 inside the sandbox, not a LAN address.
+handle = await bash(&quot;python3 -m http.server 5173 --bind 127.0.0.1&quot;, background=True)
+
+# 3. Publish it. The port is the sandbox port; the public port is chosen for
+#    you, or you can ask for one from the range.
+curio = await curios.expose(port=5173, title=&quot;Preview&quot;)
+print(curio[&quot;url&quot;], curio[&quot;public_port&quot;])
+
+# 4. Look at what a browser would get, without a browser.
+page = await curios.check(curio[&quot;id&quot;], path=&quot;/&quot;)
+print(page[&quot;status&quot;], page[&quot;truncated&quot;], page[&quot;body&quot;][:400])</code></pre></div>
+<p><code>curios.expose</code> refuses a port on a Seatbelt session that has no active
+<code>network.listen</code> grant for exactly that port, and its error says to ask before
+starting the server - the grant cannot be applied after the fact without killing
+the server you just started (<code>RequireListenGrant</code> in
+<code>internal/sandbox/network_listen.go</code>). Only a standing grant counts: a one-time
+approval is recorded and enforces nothing, so it is refused with that reason.</p>
+<p><code>open_path</code> is the first path the panel and the link open, default <code>/</code>. Publishing
+a server whose app lives at <code>/app</code> with <code>open_path=&quot;/app&quot;</code> makes both the panel
+and the printed link land there.</p>
+<h3 id="a-static-site">A static site<a class="prose-anchor" href="#a-static-site" aria-label="Link to this section">#</a></h3>
+<p>For files the agent wrote, no permission is involved: the directory is inside the
+session workspace, which the sandbox already allows.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>site = await curios.create(path=&quot;site&quot;, title=&quot;Report&quot;)
+print(site[&quot;url&quot;])</code></pre></div>
+<p><code>path</code> is workspace-relative and must be a directory that resolves inside the
+workspace - an absolute path, a file, or a link that leaves the project is
+refused with the reason (<code>curioStaticRoot</code> in <code>internal/app/curio_host.go</code>).
+<code>entry</code> picks the file served at <code>/</code> (<code>index.html</code> by default).</p>
+<h3 id="choosing-a-public-port">Choosing a public port<a class="prose-anchor" href="#choosing-a-public-port" aria-label="Link to this section">#</a></h3>
+<p><code>curios.ports(limit=5)</code> lists free ports in the range, with the range's bounds.
+<code>limit</code> is optional: 5 ports by default, never more than 64 (the Python facade
+accepts 1-64 and refuses anything else before the call leaves the kernel).</p>
+<p>A <code>public_port</code> you ask for must be inside the range and free; otherwise the call
+fails with up to five free ports listed, so the agent can retry with one of them
+instead of guessing (<code>bindPort</code>/<code>freePorts</code> in <code>internal/curio/manager.go</code>,
+<code>TestPortBusyReturnsPortErrorWithFreeAlternatives</code>). When the range is exhausted
+the error says so and lists nothing.</p>
+<p>The port the daemon chooses is not reserved until the listener is bound, so two
+curios created at the same moment cannot pick the same port: probing and binding
+are serialised.</p>
+<h3 id="closing">Closing<a class="prose-anchor" href="#closing" aria-label="Link to this section">#</a></h3>
+<p><code>curios.close(id)</code> closes one curio and reports <code>closed_by: &quot;agent&quot;</code>. Curios also
+close on their own:</p>
+<div class="prose-table"><table><thead><tr><th>Reason</th><th>When</th><th>Agent told</th></tr></thead><tbody><tr><td><code>user</code></td><td>you closed it from <code>/curios</code> in the web chat or the TUI</td><td>yes</td></tr><tr><td><code>session_end</code></td><td>the session was stopped or deleted</td><td>no - the session is gone</td></tr><tr><td><code>upstream_exit</code></td><td>a proxy's server stopped answering (ten seconds of failed dials)</td><td>yes</td></tr><tr><td><code>runtime_rebuild</code></td><td>the session's runtime was replaced, so its proxy targets are gone</td><td>yes</td></tr><tr><td><code>daemon_stop</code></td><td>the daemon is shutting down</td><td>no - nothing survives the restart</td></tr></tbody></table></div>
+<p>A close the agent did not ask for and that leaves a session to tell is delivered
+as a follow-up notice naming the curio and the reason, so the agent does not keep
+pointing you at a page that is no longer there (<code>publishCurioChange</code> and
+<code>curioClosedNotice</code> in <code>internal/app/curio_host.go</code>). A notice for a session with
+no live runtime is parked and delivered when it next runs. <code>daemon_stop</code> is
+deliberately silent: a follow-up queued then would be recovered as a turn on the
+next start, waking every session about a curio from a daemon that no longer
+exists (<code>TestDaemonStopDoesNotQueueACurioNotice</code>).</p>
+<p>Only proxy curios close on a runtime rebuild: a static curio serves files from
+the workspace, not from the runtime, so it survives one.</p>
+</section>
+<section class="prose-section"><h2 id="settings">Settings<a class="prose-anchor" href="#settings" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>curio_ports</code></td><td><code>44175-44199</code></td><td>the public port range, as <code>min-max</code></td></tr><tr><td><code>curio_tls_cert</code></td><td>empty</td><td>certificate file; with the key set, curios are served over HTTPS</td></tr><tr><td><code>curio_tls_key</code></td><td>empty</td><td>key file; the pair is what turns HTTPS on</td></tr><tr><td><code>remote_interface</code></td><td><code>0.0.0.0</code></td><td>the interface curio listeners bind to</td></tr><tr><td><code>remote_cidr</code></td><td>private networks + loopback</td><td>which client addresses may reach a curio</td></tr></tbody></table></div>
+<p>The listener policy <strong>follows the web chat's settings</strong>, even when the web chat is
+not running: <code>remote_interface</code> is the bind address and <code>remote_cidr</code> is the list
+of allowed client ranges (<code>curioConfig</code> in <code>internal/app/curio_host.go</code>). Loopback
+is always allowed. So a curio is reachable from exactly the networks you already
+allow the web chat from - a home LAN, a tailnet or this machine by default - and a
+public address is refused.</p>
+<p><code>remote_interface</code>, <code>remote_cidr</code>, <code>curio_ports</code> and the TLS pair are rows in
+the terminal's <code>/settings</code> panel. The <strong>Curio ports</strong> row takes the same
+<code>min-max</code> text the preference stores and refuses a value the daemon would
+refuse, with the rule named and nothing written. The <strong>Curio TLS pair</strong> row asks
+for the certificate and then the key, prefilled with what is stored, and writes
+both paths in one <code>ui.preferences</code> batch: leaving one of the two empty refuses
+the whole write, so the row cannot strand a half pair the way writing the two
+keys apart could. Clearing both paths is how you go back to plain HTTP. The
+rows live in the terminal's settings table (<code>internal/tui2/app/commands_settings.go</code>,
+pinned by <code>TestCurioPortsRowWritesAndRefuses</code>,
+<code>TestCurioTLSPairRowWritesBothPathsTogether</code> and
+<code>TestEveryTUIPreferenceHasASettingsRow</code>).</p>
+<p>The web chat's Settings panel has no row for any of the curio keys by decision:
+a browser token must not change which public ports or certificate files the
+daemon serves curios with (<code>internal/surfaces/surfaces.go</code>, the <code>curioReason</code>
+note). Set them from the terminal rows, or through the daemon's own
+<code>ui.preferences</code> method - one JSON-RPC line does it:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>echo &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;ui.preferences&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;curio_ports&quot;,&quot;value&quot;:&quot;45000-45010&quot;}}&#x27; \
+  | yazi --mode rpc</code></pre></div>
+<p><code>yazi --mode rpc</code> reads one JSON-RPC request per line and forwards each to the
+daemon over its socket, starting it if it is not running (<code>runRPC</code> in
+<code>cmd/yazi-runtime/automation.go</code>, <code>connect</code> in <code>cmd/yazi-runtime/main.go</code>). The
+reply's <code>result</code> is the merged preference document, and a value the daemon
+refuses writes nothing and comes back as an <code>error</code> that names the rule - the
+same handler the terminal's <code>/settings</code> rows write through
+(<code>handleUIPreferences</code> in <code>internal/app/ui_preferences.go</code>).</p>
+<p><code>curio_ports</code> must be <code>MIN-MAX</code>, both ports 1024-65535, at most 1024 ports wide,
+and must not contain <code>44174</code> - the web chat's own port, whose login cookie is not
+scoped by port (<code>ParsePortRange</code> in <code>internal/uiprefs/schema.go</code>,
+<code>TestCurioRangeMayNotContainTheWebUIPort</code>). Each TLS path must be absolute
+(<code>Validate</code>). Storing one half of the pair is allowed - you have to be able to
+set the second one - but the listener policy refuses to build from half a pair,
+so curios keep the policy they already had instead of silently serving plain
+HTTP after you asked for HTTPS (<code>TLSPair</code>, <code>TestCurioTLSHalfPairIsRefused</code>).</p>
+<p>A change reaches the curios that already exist where it can: the allowed client
+ranges and the framing origins apply to live curios at once, because every
+request reads one policy snapshot. The bind address, the port range and the TLS
+pair apply to curios created afterwards - an open one already has its listener
+(<code>SetConfig</code> in <code>internal/curio/curio.go</code>).</p>
+<p>TLS is opt-in: with neither <code>curio_tls_cert</code> nor <code>curio_tls_key</code> set, curios are
+plain HTTP. With both set, every curio listener serves HTTPS at TLS 1.2 or above,
+the link is an <code>https://</code> URL, and the cookie is marked <code>Secure</code>. The DNS names in
+that certificate are also what the Host check below will accept, so a certificate
+for <code>dev.example.lan</code> lets you reach a curio as <code>https://dev.example.lan:44180/</code>.
+A certificate that does not load fails the create with the reason rather than
+falling back to HTTP (<code>newEntry</code> in <code>internal/curio/manager.go</code>,
+<code>TestBadTLSCertificateFailsTheCreate</code>).</p>
+</section>
+<section class="prose-section"><h2 id="security-model">Security model<a class="prose-anchor" href="#security-model" aria-label="Link to this section">#</a></h2>
+<p>A curio is a page the agent wrote, served to your browser from a port on this
+machine. The rules that keep that from becoming a hole:</p>
+<ul class="prose-list--rows"><li><strong>One port per curio.</strong> Each curio is its own origin, so a curio's JavaScript
+cannot reach another curio's DOM or storage, and it cannot read the web chat's
+page. The daemon's <code>/api</code> and <code>/auth/pair</code> refuse a request whose <code>Origin</code> is
+another port of this host (<code>sameOrigin</code> in <code>internal/remoteui/devices.go</code>,
+<code>TestAnotherPortOfTheSameHostCannotReachTheChat</code>), so a curio page cannot drive
+the bridge with your login even though the browser does send the cookie
+(cookies are not scoped by port).</li><li><strong>The daemon's cookies never reach a curio's server.</strong> Because cookies are not
+scoped by port, a browser sends every cookie for this host to every curio. The
+proxy therefore strips every request cookie named <code>yazi_*</code> - other curios'
+cookies and the web chat's login included - and drops upstream <code>Set-Cookie</code>
+headers with that prefix, so a dev server is never handed the daemon's
+credentials and cannot plant one in your browser. Both directions use one
+predicate, which lowercases the name first, and the request side filters the
+raw header so a malformed pair a lenient upstream would still parse is removed
+too (<code>isYaziCookie</code>, <code>stripCurioCookies</code>, <code>dropCurioSetCookies</code> in
+<code>internal/curio/serve.go</code>; <code>TestYaziCookieFiltersAgreeOnCase</code>,
+<code>TestStripCurioCookiesRawHeader</code>).</li><li><strong>A token, then a cookie.</strong> The link carries a random token bound to one
+browser (or to no browser, for a terminal link). The curio sets
+<code>yazi_curio_&lt;id&gt;</code>: <code>HttpOnly</code>, <code>SameSite=Strict</code>, <code>Path=/</code>, <code>Secure</code> under TLS.
+The token dies at 12 hours, on close, on shutdown, and when the browser that
+owns it is signed out of the web chat.</li><li><strong>No cookie, no page.</strong> A request without a valid token or cookie gets a small
+<code>401</code> page. There is no directory index and no file listing to walk.</li><li><strong>Host header must be a name we expect.</strong> The <code>Host</code> must be an IP literal,
+<code>localhost</code>, or a DNS name from the configured TLS certificate. A page that
+resolves its own hostname to this machine - DNS rebinding - is refused
+(<code>hostAllowed</code> in <code>internal/curio/serve.go</code>,
+<code>TestHostHeaderRebindingRefused</code>). This is also why a curio is reachable by a
+DNS name only under a certificate that names it.</li><li><strong>Client address must be allowed.</strong> The client IP must be loopback or inside
+<code>remote_cidr</code> (<code>clientAllowed</code>, <code>TestClientCIDRGuard</code>).</li><li><strong>The proxy is narrow.</strong> It rewrites <code>Host</code> and a websocket <code>Origin</code> to
+<code>localhost:&lt;target_port&gt;</code>, strips hop-by-hop headers and any <code>X-Forwarded-*</code> a
+client sent (then sets its own), and never follows a redirect on the server
+side. It drops the upstream's <code>X-Frame-Options</code>, and it <strong>replaces</strong> the
+upstream's <code>frame-ancestors</code> directive with the web chat's origins on this
+host - an upstream <code>frame-ancestors *</code> cannot widen who may frame the page, and
+an upstream <code>frame-ancestors &#x27;none&#x27;</code> cannot lock the panel out. Every other
+directive the upstream set is kept (<code>mergeFrameAncestors</code>,
+<code>TestMergeFrameAncestorsReplacesUpstream</code>).</li><li><strong>Static files stay inside the directory.</strong> They are opened through <code>os.Root</code>
+on the curio's directory, and the directory itself is opened through the
+workspace, so a component swapped for a symlink between the check and the open
+is refused rather than followed (<code>openStaticRoot</code> in
+<code>internal/curio/manager.go</code>, <code>TestStaticRootSymlinkSwapIsRefused</code>).</li><li><strong>Plugins have no access.</strong> The agent's <code>curios.*</code> methods are <code>internal</code> on
+the plugin surface, so no grant reaches them, and the user methods
+(<code>curios.session_list</code>, <code>curios.session_url</code>, <code>curios.session_close</code>) are
+user-only <em>and</em> refuse a plugin caller in the handler, whatever grant it holds
+(<code>refusePluginCurioCaller</code> in <code>internal/app/curio_host.go</code>,
+<code>TestCuriosAreRefusedAtThePluginBoundary</code>, <code>TestUnsafeCannotReachCurios</code>). A
+curio record never contains a token, so the event stream and the transcript
+cannot leak one either.</li><li><strong>The daemon's own ports are never published.</strong> See below.</li></ul>
+</section>
+<section class="prose-section"><h2 id="reserved-ports">Reserved ports<a class="prose-anchor" href="#reserved-ports" aria-label="Link to this section">#</a></h2>
+<p>Some loopback ports belong to the daemon, and nothing may proxy them or grant the
+sandbox reach to them:</p>
+<ul><li>the web chat's port (44174, plus whatever port a running chat actually bound),</li><li>the whole <code>curio_ports</code> range,</li><li>the session's sandbox network broker, which spends the session's network
+grants and is handed to the worker as its proxy.</li></ul>
+<p>The set is one predicate, <code>curioReservedPorts</code> in <code>internal/app/curio_host.go</code>.
+Every door that could publish one or grant the sandbox reach to one refuses it,
+and the sandbox start skips it:</p>
+<ul class="prose-list--rows"><li><strong>Publishing.</strong> <code>curios.expose</code> refuses one, naming the port and what it is
+(<code>refuseCurioOwnPort</code>).</li><li><strong>Asking.</strong> <code>request_access(permission=&quot;network.listen&quot;, ...)</code> refuses it before
+you are asked, because the grant compiles "bind and reach this port" into the
+profile (<code>rejectProtectedPermissionRequest</code> in
+<code>internal/app/sandbox_permissions.go</code>).</li><li><strong>Answering.</strong> A hand-built approval for one is refused at the resolve step, so
+an answer cannot store what the request path would not raise
+(<code>sandbox.requests.resolve</code> in <code>internal/app/service_handle.go</code>;
+<code>TestNetworkListenGrantRefusesDaemonPorts</code>).</li><li><strong>Writing the store.</strong> <code>sandbox.permissions.put</code> and
+<code>sandbox.permissions.replace_global</code> refuse it too, so an admin-scoped caller
+(a plugin holding <code>admin</code> included) cannot store what the dialog refuses
+(<code>refuseReservedListenGrant</code>, <code>refuseReservedListenResource</code>,
+<code>TestReservedListenPortsAreRefusedOnEveryStoreWrite</code>). The same two doors
+refuse a pattern that is not exactly one loopback port - <code>127.0.0.1:44*</code>, <code>*</code>,
+<code>0.0.0.0:8080</code> - because every stored listen grant is read back through
+<code>sandbox.NormalizeListenAddress</code>, and one it cannot parse would fail every
+later activation of every session the grant applies to
+(<code>TestUnparseableListenGrantIsNeverStored</code>).</li><li><strong>Sandbox start skips it, rather than refusing.</strong> On Seatbelt - the only
+backend that compiles a listen grant into a profile - a grant already in the
+store for such a port is skipped, not fatal: the profile does not carry it, the
+daemon logs the grant id and the port, and it records a
+<code>sandbox-grant-refused</code> incident so an approval that does nothing can be found
+(<code>filterListenCandidates</code> in <code>internal/sandbox/network_listen.go</code>,
+<code>recordRefusedSandboxGrants</code> in <code>internal/app/sandbox_permissions.go</code>,
+<code>TestSeatbeltStoredListenPortsSkipsReservedPorts</code>,
+<code>TestSkippedListenGrantIsRecorded</code>). Skipping rather than failing is deliberate:
+failing would make one stored grant brick every later activation of that
+session. The filter runs twice - when the grant set is compiled and again just
+before the profile is applied - because the reserved set can grow in between.</li></ul>
+<p>A consequence worth knowing: a <code>network.listen</code> grant for a port inside
+<code>curio_ports</code> is refused, so a dev server the agent wants to publish must listen
+on a port outside the range (5173, 3000, 8080 - anything but 44175-44199).</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><strong>Local sessions only, in this phase.</strong> A curio serves files from, or proxies a
+port on, this machine: a Seatbelt sandbox, a local <code>runc</code> container, or an
+unsandboxed local session. Two exceptions:
+<ul class="prose-list--rows"><li>A <strong>proxy</strong> curio is refused on <code>runc</code> with "not supported yet": the
+container's own loopback is not reachable from the daemon
+(<code>curioDialer</code> in <code>internal/app/curio_host.go</code>,
+<code>TestCurioExposeRefusesRemoteAndContainerSessions</code>).</li><li><strong>Either</strong> kind is refused on an SSH-endpoint session, because that
+session's workspace is on the other machine while a curio serves this one
+(<code>TestCurioCreateRefusesEndpointSessions</code>,
+<code>TestCurioExposeRefusesRemoteAndContainerSessions</code>).</li></ul></li><li><strong><code>network.listen</code> is enforced on macOS, recorded on Linux.</strong> On Seatbelt an
+approved grant compiles into the profile: the sandbox may bind and accept
+inbound connections on <code>localhost:PORT</code>, and may connect out to the same port
+(so the agent can curl its own server). The grant rebuilds the runtime, which
+kills running processes - ask before you start the server. On <code>runc</code> the
+container has unrestricted egress and no broker, so the approval is recorded
+and enforces nothing, and <code>curios.expose</code> is refused there anyway; see
+<a href="sandbox.html">Sandboxed execution</a>.</li><li><strong>Unsandboxed sessions skip the grant check.</strong> With no sandbox there is no
+profile to compile, so any loopback port the agent's server listens on is
+reachable, and <code>request_access(permission=&quot;network.listen&quot;, ...)</code> answers that
+the session already runs on the host instead of asking you. The daemon's own
+ports are still refused, whatever the session.</li><li><strong>Everything dies with the daemon.</strong> No persistence, by design.</li><li><strong>A proxy curio outlives its server by about ten seconds.</strong> yazi connects to
+the server every two seconds while the curio is open, whether or not anyone is
+viewing it; after roughly ten seconds of failed connections the curio is
+marked dead with <code>upstream_exit</code> and the agent is told (<code>watchUpstream</code> and
+<code>probeLoop</code> in <code>internal/curio/entry.go</code>, <code>TestProxyLivenessMarksDead</code>). A
+request that arrives while the upstream is down answers <code>502</code> with a short
+message rather than hanging (<code>TestProxyUpstreamDownIsBadGateway</code>).</li><li><strong>The port range is finite.</strong> With the default 25 ports, the 26th open curio
+fails with "no free curio port in range". Widen <code>curio_ports</code> if you publish
+many at once. The range may be at most 1024 ports wide, because a create probes
+it.</li><li><strong>A static curio is read-only and bounded.</strong> One file over 512 MiB is refused,
+and only <code>GET</code>/<code>HEAD</code> are served. A proxy curio has no body cap of its own: it
+streams what the dev server sends, which is the point of HMR and SSE.</li><li><strong>A websocket does not leak per connection.</strong> A hijacked connection leaves the
+curio's books when it ends, so a dev server that reconnects its HMR socket for
+hours does not grow one entry and one watcher goroutine per reconnect
+(<code>trackedConn</code> in <code>internal/curio/entry.go</code>,
+<code>TestEndedWebsocketLeavesTheCurioBooks</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="what-proves-it">What proves it<a class="prose-anchor" href="#what-proves-it" aria-label="Link to this section">#</a></h2>
+<p>The listener, the tokens and the request chain are <code>internal/curio</code>
+(<code>manager.go</code>, <code>entry.go</code>, <code>serve.go</code>, <code>cert.go</code>). The agent's host methods, the
+user's client methods and the lifecycle hooks are <code>internal/app</code>
+(<code>curio_host.go</code>, <code>service.go</code>, <code>service_new.go</code>, <code>session_teardown.go</code>,
+<code>session_runtime.go</code>). The listen grant is <code>internal/sandbox</code>
+(<code>network_listen.go</code>, <code>seatbelt_policy.go</code>, <code>enforcement.go</code>). The web chat's
+seats and framing policy are <code>internal/remoteui</code> (<code>curios.go</code>, <code>remote.go</code>,
+<code>devices.go</code>) and <code>web/src</code> (<code>lib/curios.svelte.ts</code>,
+<code>ui/panels/CuriosPane.svelte</code>, <code>ui/header/CuriosButton.svelte</code>). The terminal
+surfaces are <code>internal/tui2/app</code> (<code>commands_curios.go</code>, <code>curios.go</code>,
+<code>root_events.go</code>).</p>
+<p>The tests that hold the claims above: <code>internal/curio/serve_test.go</code>
+(<code>TestTokenExchangeSetsCookieAndRedirects</code>, <code>TestRequestWithoutCookieIs401</code>,
+<code>TestHostHeaderRebindingRefused</code>, <code>TestClientCIDRGuard</code>,
+<code>TestStaticServingAndTraversal</code>), <code>internal/curio/proxy_test.go</code>
+(<code>TestProxyForwardsAndHygienicHeaders</code>, <code>TestProxyRedirectsAreNotFollowed</code>,
+<code>TestProxyWebsocketUpgrade</code>, <code>TestProxyLivenessMarksDead</code>),
+<code>internal/curio/security_test.go</code> (<code>TestTokenMapIsBounded</code>,
+<code>TestLinkUsesTheOpenPath</code>, <code>TestYaziCookieFiltersAgreeOnCase</code>),
+<code>internal/curio/lifecycle_test.go</code>
+(<code>TestPortBusyReturnsPortErrorWithFreeAlternatives</code>,
+<code>TestFreePortsAndExhaustion</code>), <code>internal/curio/tls_test.go</code>
+(<code>TestTLSServesHTTPSWithSecureCookie</code>), <code>internal/sandbox/network_listen_test.go</code>
+(<code>TestNormalizeListenAddress</code>, <code>TestRequireListenGrant</code>),
+<code>internal/sandbox/network_listen_reserved_test.go</code>
+(<code>TestSeatbeltStoredListenPortsSkipsReservedPorts</code>,
+<code>TestReservedListenGrantDoesNotFailActivation</code>),
+<code>internal/app/curio_host_test.go</code> (<code>TestCurioExposeRequiresTheListenGrant</code>,
+<code>TestCurioExposeRefusesDaemonOwnPorts</code>, <code>TestCurioClosedNoticeReachesTheAgent</code>,
+<code>TestCurioConfigFollowsTheWebChatSettings</code>), <code>internal/app/curio_wiring_test.go</code>
+(<code>TestCuriosAreRefusedAtThePluginBoundary</code>, <code>TestSkippedListenGrantIsRecorded</code>,
+<code>TestReservedListenPortsAreRefusedOnEveryStoreWrite</code>),
+<code>internal/app/curio_reload_test.go</code> (<code>TestCurioCreateRefusesEndpointSessions</code>,
+<code>TestUnparseableListenGrantIsNeverStored</code>,
+<code>TestCurioLinkHostFollowsABoundInterface</code>,
+<code>TestDaemonStopDoesNotQueueACurioNotice</code>),
+<code>internal/remoteui/curios_test.go</code>
+(<code>TestBridgeCurioURLBindsTheRequestingDevice</code>,
+<code>TestAnotherPortOfTheSameHostCannotReachTheChat</code>,
+<code>TestServedChatPageCarriesTheCurioFrameSources</code>), and
+<code>internal/tui2/app/commands_curios_test.go</code>
+(<code>TestCuriosEnterPrintsTheTokenLink</code>, <code>TestCuriosCloseKeyClosesTheSelectedCurio</code>).</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="sandbox.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Sandboxed execution</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="remote.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Yazi remote</span></a></li><li><a class="rel__item" href="sandbox.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Sandboxed execution</span></a></li><li><a class="rel__item" href="tui-settings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Terminal settings</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="openui.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Generative UI: OpenUI blocks</span></a><a class="pager__link pager__link--next" href="reply-pictures.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Pictures in replies</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-a-curio-is" data-toc-link><span class="toc__n mono">01</span><span>What a curio is</span></a></li><li class="toc__item toc__item--2"><a href="#opening-one" data-toc-link><span class="toc__n mono">02</span><span>Opening one</span></a></li><li class="toc__item toc__item--3"><a href="#in-the-web-chat" data-toc-link><span>In the web chat</span></a></li><li class="toc__item toc__item--3"><a href="#in-the-terminal" data-toc-link><span>In the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#the-link" data-toc-link><span class="toc__n mono">03</span><span>The link</span></a></li><li class="toc__item toc__item--2"><a href="#how-the-agent-publishes" data-toc-link><span class="toc__n mono">04</span><span>How the agent publishes</span></a></li><li class="toc__item toc__item--3"><a href="#a-dev-server-end-to-end" data-toc-link><span>A dev server, end to end</span></a></li><li class="toc__item toc__item--3"><a href="#a-static-site" data-toc-link><span>A static site</span></a></li><li class="toc__item toc__item--3"><a href="#choosing-a-public-port" data-toc-link><span>Choosing a public port</span></a></li><li class="toc__item toc__item--3"><a href="#closing" data-toc-link><span>Closing</span></a></li><li class="toc__item toc__item--2"><a href="#settings" data-toc-link><span class="toc__n mono">05</span><span>Settings</span></a></li><li class="toc__item toc__item--2"><a href="#security-model" data-toc-link><span class="toc__n mono">06</span><span>Security model</span></a></li><li class="toc__item toc__item--2"><a href="#reserved-ports" data-toc-link><span class="toc__n mono">07</span><span>Reserved ports</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">08</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-it" data-toc-link><span class="toc__n mono">09</span><span>What proves it</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

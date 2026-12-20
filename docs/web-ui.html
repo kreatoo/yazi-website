@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>The web UI — Yazi docs</title>
+<meta name="description" content="This page describes the web chat as it is laid out now: the sidebar, the header, the new-chat view, the composer, the subagent tree, the right-hand…" />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html" aria-current="page">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#clients">Web, desktop and remote</a>
+      </nav>
+      <h1 class="docs__title">The web UI</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#clients">Web, desktop and remote</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>40 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>13</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/web-ui.md" rel="noopener">docs/web-ui.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#layout-at-a-glance"><span class="toc__n mono">01</span><span>Layout at a glance</span></a></li><li class="toc__item toc__item--2"><a href="#sidebar"><span class="toc__n mono">02</span><span>Sidebar</span></a></li><li class="toc__item toc__item--3"><a href="#top-row"><span>Top row</span></a></li><li class="toc__item toc__item--3"><a href="#search-and-commands-k--ctrlk"><span>Search and commands (⌘K / Ctrl+K)</span></a></li><li class="toc__item toc__item--3"><a href="#new-chat-usage-and-specs"><span>New chat, Usage and Specs</span></a></li><li class="toc__item toc__item--3"><a href="#workspaces"><span>Workspaces</span></a></li><li class="toc__item toc__item--3"><a href="#row-glyphs"><span>Row glyphs</span></a></li><li class="toc__item toc__item--3"><a href="#footer"><span>Footer</span></a></li><li class="toc__item toc__item--2"><a href="#header"><span class="toc__n mono">03</span><span>Header</span></a></li><li class="toc__item toc__item--3"><a href="#delete"><span>Delete</span></a></li><li class="toc__item toc__item--2"><a href="#new-chat-view"><span class="toc__n mono">04</span><span>New chat view</span></a></li><li class="toc__item toc__item--2"><a href="#composer"><span class="toc__n mono">05</span><span>Composer</span></a></li><li class="toc__item toc__item--3"><a href="#meta-row"><span>Meta row</span></a></li><li class="toc__item toc__item--2"><a href="#activity-strip-and-subagents"><span class="toc__n mono">06</span><span>Activity strip and subagents</span></a></li><li class="toc__item toc__item--3"><a href="#the-subagent-tree"><span>The subagent tree</span></a></li><li class="toc__item toc__item--3"><a href="#the-subagent-panel"><span>The subagent panel</span></a></li><li class="toc__item toc__item--2"><a href="#right-hand-column"><span class="toc__n mono">07</span><span>Right-hand column</span></a></li><li class="toc__item toc__item--3"><a href="#curios"><span>Curios</span></a></li><li class="toc__item toc__item--2"><a href="#specs"><span class="toc__n mono">08</span><span>Specs</span></a></li><li class="toc__item toc__item--2"><a href="#usage"><span class="toc__n mono">09</span><span>Usage</span></a></li><li class="toc__item toc__item--2"><a href="#compaction"><span class="toc__n mono">10</span><span>Compaction</span></a></li><li class="toc__item toc__item--2"><a href="#transcript"><span class="toc__n mono">11</span><span>Transcript</span></a></li><li class="toc__item toc__item--2"><a href="#settings"><span class="toc__n mono">12</span><span>Settings</span></a></li><li class="toc__item toc__item--3"><a href="#appearance"><span>Appearance</span></a></li><li class="toc__item toc__item--3"><a href="#notifications"><span>Notifications</span></a></li><li class="toc__item toc__item--3"><a href="#providers"><span>Providers</span></a></li><li class="toc__item toc__item--3"><a href="#endpoints"><span>Endpoints</span></a></li><li class="toc__item toc__item--3"><a href="#keyboard-shortcuts"><span>Keyboard shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">13</span><span>Limits</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>This page describes the web chat as it is laid out now: the sidebar, the
+header, the new-chat view, the composer, the subagent tree, the right-hand
+column, the transcript and Settings. It says what each part does and names the
+file that makes it work, so you can check a claim against the code.</p>
+<p>Open it with <code>/remote</code> (see <a href="remote.html">Remote execution</a>). The screens below
+are the same in a desktop browser and on a phone, except that the sidebar
+becomes a drawer on a narrow screen.</p>
+</div>
+<section class="prose-section"><h2 id="layout-at-a-glance">Layout at a glance<a class="prose-anchor" href="#layout-at-a-glance" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Left: the sidebar.</strong> Navigation, your workspaces and their conversations,
+and the footer with Settings.</li><li><strong>Middle: the conversation.</strong> The header, the transcript, the activity strip,
+and the composer under them. Before the first message, this is the new-chat
+view.</li><li><strong>Right: one panel at a time.</strong> Side threads (<code>/btw</code>), a curio, or a subagent.
+Opening one closes the others.</li></ul>
+<p>Where this lives: <code>web/src/ui/Shell.svelte</code> (the three columns),
+<code>web/src/ui/sidebar/</code>, <code>web/src/ui/Session.svelte</code> with <code>ui/header/</code>,
+<code>ui/conversation/</code>, <code>ui/newchat/</code> and <code>ui/composer/</code> (the middle column),
+<code>ui/panels/</code> (the right-hand column) and <code>ui/settings/</code>. Colours and sizes come
+from <code>web/src/ui/ui.css</code> and <code>web/src/yz-tokens.css</code>. Tests: <code>web/tests/ui_*.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="sidebar">Sidebar<a class="prose-anchor" href="#sidebar" aria-label="Link to this section">#</a></h2>
+<h3 id="top-row">Top row<a class="prose-anchor" href="#top-row" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><strong>Hide sidebar</strong> and <strong>Search</strong> sit at the left of the row. Search opens the
+command palette (below).</li><li><strong>Back</strong> and <strong>Forward</strong> step through the conversations you opened in this
+tab, the way browser buttons do. They are disabled when there is nowhere to
+go. Their history is kept per browser, so a reload keeps it but another
+browser does not see it.</li><li>When the sidebar is hidden, the header repeats the same controls.</li><li>On a phone you can also <strong>swipe to the right</strong> anywhere on the page to open
+the sidebar, and swipe to the left to close it. A sideways stroke that starts
+in a text field or on something that scrolls sideways (a code block, a wide
+table) stays with that element (<code>web/src/lib/swipe.ts</code>, wired in
+<code>ui/Shell.svelte</code>; tests: <code>web/tests/ui_swipe.test.ts</code>).</li></ul>
+<p>Where this lives: <code>web/src/ui/sidebar/Sidebar.svelte</code> (the top row, Back and
+Forward), <code>web/src/ui/header/SessionHeader.svelte</code> (the header's copies of
+them), <code>web/src/lib/nav.svelte.ts</code>. Tests: <code>web/tests/ui_sidebar.test.ts</code>.</p>
+<h3 id="search-and-commands-k--ctrlk">Search and commands (⌘K / Ctrl+K)<a class="prose-anchor" href="#search-and-commands-k--ctrlk" aria-label="Link to this section">#</a></h3>
+<p>Press <strong>⌘K</strong> on macOS or <strong>Ctrl+K</strong> on Linux and Windows, or click the search
+button at the top of the sidebar (or in the header while the sidebar is hidden),
+to open one search box from anywhere, even while you are typing a message. It
+finds:</p>
+<ul class="prose-list--rows"><li><strong>Conversations</strong>, by title or workspace. With nothing typed it lists the
+most recent ones. Subagent runs show only when your search matches them.</li><li><strong>Settings</strong>: each section and the main settings, by name or a common word
+for them. Type "dark mode", "avatar" or "ssh", press Enter, and Settings opens
+on that setting.</li><li><strong>Actions</strong>: switch the theme, hide or show the sidebar, open side threads,
+keyboard shortcuts, the Specs page and the <strong>Usage</strong> page.</li><li><strong>New chat</strong>. Type a message and choose <strong>Start "…"</strong> to begin a new
+conversation with it right away, in the current workspace. On a <strong>New chat in
+&lt;workspace&gt;</strong> row, Ctrl+Enter (⌘↵ on macOS) starts your text in that workspace
+instead. A message the daemon refuses leaves no empty conversation behind; the
+palette stays open and says why. A palette start uses the daemon's default
+model and sandbox, not the picks in the new-chat composer.</li></ul>
+<p>Arrow keys select, Enter opens, Esc (or the shortcut again) closes and puts the
+keyboard back where it was.</p>
+<p>Where this lives: <code>web/src/ui/palette/Palette.svelte</code>, <code>web/src/lib/palette.ts</code>
+(the rows and the ranking), <code>web/src/lib/startchat.ts</code> (Start "…"),
+<code>web/src/lib/settingsfocus.ts</code>. Tests: <code>web/tests/ui_palette.test.ts</code>.</p>
+<h3 id="new-chat-usage-and-specs">New chat, Usage and Specs<a class="prose-anchor" href="#new-chat-usage-and-specs" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>New chat</strong> opens the new-chat view. The shortcut is ⌥N on a Mac, Alt+N
+elsewhere. It is in <code>conversation.new</code> in <code>web/src/lib/keys.ts</code>.</li><li><strong>Usage</strong> opens the Usage page in the main area: plan limits, token totals and
+statistics (see <a href="#usage">Usage</a> below and <a href="usage.html">usage.md</a>). It took the
+place of the old <strong>Plugins &amp; skills</strong> row, which only opened Settings on the
+Plugins tab; plugins are still in Settings › Plugins and in the command palette
+(<em>Plugins</em>). On a phone the row also closes the drawer. Pinned by
+<code>the sidebar row &quot;Usage&quot; replaces &quot;Plugins &amp; skills&quot; and puts the phone drawer away</code>
+and <code>plugins stay reachable: Settings › Plugins and the palette&#x27;s Plugins entry</code>
+(<code>web/tests/ui_usage.test.ts</code>).</li><li><strong>Specs</strong> opens the Specs page (see <a href="#specs">Specs</a>).</li></ul>
+<h3 id="workspaces">Workspaces<a class="prose-anchor" href="#workspaces" aria-label="Link to this section">#</a></h3>
+<ul><li>The list has one grouping: <strong>workspace</strong> (a folder). A workspace's name is
+its folder name. You cannot rename a workspace.</li><li>Hover a workspace to show two quiet buttons. <strong>+</strong> starts a new chat in that
+folder. <strong>⋯</strong> opens the workspace context (the instruction files the model
+receives, see <a href="agents.html">Workspace context</a>).</li><li>Every workspace starts open, with its conversations nested under its header.
+Click the header to fold it. Your choice for each workspace is remembered in
+this browser. A workspace shows its newest few conversations, then a
+<strong>Show N more</strong> row.</li><li><strong>Sort</strong> (the icon next to the Workspaces label) toggles between <em>recent</em> and
+<em>name</em>. Your choice is remembered in this browser.</li><li>Search filters the sessions by name. While you search, every row unfolds.</li></ul>
+<p>Where this lives: <code>web/src/ui/sidebar/WorkspaceRow.svelte</code> (the folder header,
+<code>+</code> and <code>⋯</code>, folding), <code>web/src/ui/sidebar/WorkspaceList.svelte</code> (sort, Show N
+more), <code>web/src/lib/rail.ts</code> (the grouping). Tests: <code>web/tests/ui_sidebar.test.ts</code>,
+<code>web/tests/rail.test.ts</code>.</p>
+<h3 id="row-glyphs">Row glyphs<a class="prose-anchor" href="#row-glyphs" aria-label="Link to this section">#</a></h3>
+<p>Each conversation row can show one of these in its leading slot:</p>
+<div class="prose-table"><table><thead><tr><th>Glyph</th><th>Meaning</th></tr></thead><tbody><tr><td>Spinner</td><td>The conversation has a turn running.</td></tr><tr><td>Amber ring</td><td>The conversation is waiting for your approval.</td></tr><tr><td>Small grey dot</td><td>Idle.</td></tr></tbody></table></div>
+<p>There is no unread marker: a busy agent flashed between it and the spinner.</p>
+<p>A <strong>cloud</strong> on a workspace or a row means the work runs on a remote endpoint.
+Hover it to see the endpoint's name. A local conversation shows no extra
+glyph, only its age.</p>
+<p>Where this lives: <code>web/src/ui/sidebar/SessionRow.svelte</code> (the glyphs),
+<code>web/src/ui/sidebar/WorkspaceRow.svelte</code> (the cloud and endpoint status).
+Tests: <code>web/tests/ui_sidebar.test.ts</code>.</p>
+<h3 id="footer">Footer<a class="prose-anchor" href="#footer" aria-label="Link to this section">#</a></h3>
+<ul><li>The line under your name reads <strong>Connected</strong>, <strong>Connecting…</strong> or
+<strong>Disconnected</strong>, following the page's connection to the daemon.</li><li>The gear opens <strong>Settings</strong>. The keyboard shortcuts dialog is in Settings
+too, and it also opens with <code>?</code> outside a text field.</li><li>Your <strong>name and picture</strong> show next to the gear. Set them in Settings ›
+Appearance › Profile (see <a href="#appearance">Appearance</a>); without them the foot
+shows <code>yazi</code> and its initial.</li></ul>
+<p>Where this lives: <code>web/src/ui/sidebar/Sidebar.svelte</code> (footer and status text),
+<code>web/src/ui/sidebar/Avatar.svelte</code> (the picture and initial),
+<code>web/src/lib/profile.svelte.ts</code>, <code>web/src/ui/settings/ShortcutsDialog.svelte</code>.
+Tests: <code>web/tests/ui_profile.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="header">Header<a class="prose-anchor" href="#header" aria-label="Link to this section">#</a></h2>
+<p>The header sits above the conversation. It shows the title, and on the right the
+actions for the open conversation.</p>
+<ul class="prose-list--rows"><li><strong>Title.</strong> Click the title, or press <strong>F2</strong>, to rename the conversation.
+<strong>Enter</strong> saves, <strong>Escape</strong> cancels, and an empty name is refused with a
+message. The workspace name appears before the title as a quiet crumb.</li><li><strong>Curios</strong> (globe). Shows a count when the session has curios open. See
+<a href="#curios">Curios</a> below.</li><li><strong>Side threads.</strong> Opens the side threads panel in
+the right-hand column. It shows a dot when a side answer arrived while the
+panel was closed.</li><li><strong>⋯ (session actions).</strong> Rename (F2), Fork…, History tree…, Workspace
+context…, Export transcript, and Delete….
+Fork… and History tree… list the messages you wrote, from the daemon's
+<code>session.history</code>. Another agent's message relayed into the conversation
+and a harness wake or notice are not listed: the daemon leaves them out
+(see <a href="harness-notices.html#who-wrote-a-user-channel-row">harness-notices.md</a>),
+and the page shows the rows it gets without filtering them again
+(<code>web/src/lib/historyrows.ts</code>, <code>web/tests/historyrows.test.ts</code>).</li></ul>
+<h3 id="delete">Delete<a class="prose-anchor" href="#delete" aria-label="Link to this section">#</a></h3>
+<p>Delete asks twice. The first press on <strong>Delete…</strong> swaps the item to <strong>Delete
+permanently</strong>, with the line "Can't be undone." Pressing Cancel leaves the
+conversation alone.</p>
+<p>Deleting the conversation you have open closes it and takes the row out of the
+sidebar, so you land on the new-chat view; deleting any other row just removes
+it. A deleted conversation's subagent sessions go with it, in one tree the daemon
+removes. The TUI's session roster does the same thing (<code>Ctrl+X</code> twice on a row,
+<code>docs/keybindings.md</code> › Removing a session): the open conversation can be
+deleted there too, and the terminal then opens a fresh conversation in the same
+folder and says <code>Deleted &lt;name&gt;</code>, which is the terminal's version of this
+landing view. A refusal is shown as the daemon's message in both, and neither
+client moves in that case.</p>
+<p>Where this lives: <code>web/src/ui/header/SessionHeader.svelte</code> (title, F2 and rename),
+<code>web/src/lib/sessiontitle.svelte.ts</code> (the rename rules),
+<code>web/src/ui/header/SessionMenu.svelte</code> (⋯ items and the two-step delete),
+<code>web/src/ui/header/CuriosButton.svelte</code>, <code>web/src/ui/header/SideThreadsButton.svelte</code>.
+Tests: <code>web/tests/ui_header.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="new-chat-view">New chat view<a class="prose-anchor" href="#new-chat-view" aria-label="Link to this section">#</a></h2>
+<p>Press <strong>New chat</strong> (or ⌥N) to open it. Nothing is created until you send the
+first message.</p>
+<ul class="prose-list--rows"><li><strong>Heading.</strong> The folder name is the large heading, and its path sits below it
+in a small pill. This is the folder the first message starts in.</li><li><strong>Folder chip.</strong> The folder is chosen from the chip in the composer's meta
+row. It lists your recent workspaces, with a search box, and a <strong>Browse…</strong>
+row at the bottom.</li><li><strong>Browse…</strong> opens a folder browser in the same menu, over the folders of the
+machine the daemon runs on (not of the browser's machine, so it works when
+the daemon is on a server). It starts at the daemon user's home. The top
+field takes a typed or pasted path (Enter goes there); the path below it is
+clickable segments; <strong>Up</strong> and the folder rows move around, and a repository
+folder wears a branch glyph and a link to a folder a link glyph. The filter
+narrows the current folder as you type, <strong>Show hidden</strong> adds dot folders (at
+most 500 folders are listed), and <strong>Use this folder</strong> starts the new chat
+there, with the same check as a typed path. Only folder names cross: never
+file names, sizes or contents. A folder that cannot be read says so in one
+line.
+Keys: ↑/↓ move, Enter or → opens, ← or Backspace on an empty filter goes up,
+Esc clears the filter and then closes the browser.</li><li><strong>Type a path…</strong> replaces Browse… when the endpoint chip names a remote
+endpoint (its folders are on that machine, which the daemon cannot list) or
+the daemon is too old to have <code>fs.browse</code>. It takes an absolute path (for
+example <code>/Users/you/project</code>). The page refuses a relative path before you
+send. The daemon checks the folder itself when the first message creates the
+session, so a folder it cannot use is refused then.</li><li><strong>Remote workspaces</strong> show a cloud and the endpoint's name.</li><li><strong>Endpoint</strong> and <strong>sandbox</strong> chips sit in the same meta row. They apply to the
+first message.</li><li><strong>Suggestion pills</strong> (Review my uncommitted diff, Explain a failing test, Map
+this codebase) fill the draft. They do not send it, and text you already typed
+stays.</li><li>The new-chat background (Orbit by default) sits behind this view. See
+<a href="#appearance">Settings › Appearance</a>. The frosted composer blurs the
+background behind it, and the meta-row chips carry a soft halo so they stay
+readable as the background moves.</li><li>On a phone (narrower than 480px) the model chip keeps the model's name in
+smaller text (the effort word moves into the menu), and the row under the
+composer stays on one line: its chips use smaller text and a long label
+shortens instead of wrapping (<code>ui/composer/modelmenu.css</code>,
+<code>ui/composer/MetaRow.svelte</code>; tests: <code>web/tests/ui_composer_phone.test.ts</code>).</li><li>On a phone the heading, composer and suggestions are centred like on a wider
+screen, with the orbit behind the composer (<code>ui/newchat/NewChat.svelte</code>;
+tests: <code>web/tests/ui_newchat.test.ts</code>).</li><li>If the daemon refuses the first message (for example, the provider has no key
+or login), the conversation that message created is deleted, so no empty row is
+left in the sidebar. Your text stays in the draft, the workspace, endpoint, and
+model choices are kept, and the refusal is shown above the composer. A
+conversation that already existed, or one that received any message, is never
+deleted. Code: <code>web/src/lib/firstsend.ts</code> (<code>sendFromLanding</code>), called by
+<code>ui/composer/Composer.svelte</code> (<code>deliver</code>). Tests: <code>web/tests/firstsend.test.ts</code>.</li></ul>
+<p>Not available: there is no <em>Clone repository</em>, no <em>Open folder</em> browser, and no
+<em>No folder</em> choice. A session needs a folder, so a new chat always has one.</p>
+<p>Where this lives: <code>web/src/ui/newchat/NewChat.svelte</code> (heading and path),
+<code>web/src/ui/composer/WorkspaceMenu.svelte</code> (folder chip, recent list, Type a
+path…), <code>web/src/lib/workspace.svelte.ts</code> (<code>typedFolder</code>, the browser-side
+check), <code>web/src/ui/newchat/NewChatSuggestions.svelte</code> (pills), <code>web/src/lib/newchat.ts</code>.
+Tests: <code>web/tests/ui_newchat.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="composer">Composer<a class="prose-anchor" href="#composer" aria-label="Link to this section">#</a></h2>
+<p>The composer is one line when empty and grows as you type, up to a limit, then
+scrolls.</p>
+<ul><li><strong>Attach an image</strong> (the + button) adds an image. You can also paste or drop one. See
+<a href="pasting-images.html">Pasting images</a>.</li><li><strong>Send</strong> submits. While a turn runs, the composer shows <strong>Stop</strong> and <strong>Send</strong>
+together.</li><li>While a turn runs:
+<ul><li><strong>Enter</strong> queues the message as a follow-up. It is sent when the turn ends.</li><li><strong>⌘Enter</strong> (Ctrl+Enter on other systems) steers the running turn with the
+message now.</li></ul></li><li><strong>Shift+Enter</strong> starts a new line.</li></ul>
+<p>The shortcuts are defined in <code>web/src/lib/keys.ts</code> (<code>composer.send</code>,
+<code>composer.steer</code>, <code>composer.newline</code>). On a phone the Enter key makes a new
+line and the send button submits.</p>
+<p><strong>Effort.</strong> When the model you picked can reason at several levels, the model
+menu (click the model name in the composer) has an effort slider at the bottom,
+under <strong>Model</strong> and <strong>Agent</strong>. The levels are the model's own, lowest to highest; the
+current one is named above the track and the chip shows it too. Click a step or
+anywhere on the track, or drag the knob: the new level is applied when you let
+go, and the menu stays open. With the slider focused, ←/→ change the level, Home
+and End jump to the ends, and ↑/↓ move between it and the rows above. The arrow at the right
+resets to the model's default level. If the daemon refuses the change, the
+slider returns to the previous level and says why. Before the first message of
+a new conversation the choice is kept and applied when the conversation starts.
+Models without reasoning levels, and external agents (ACP), show no slider
+(<code>web/src/ui/composer/EffortSlider.svelte</code>, the step logic in
+<code>web/src/lib/modelmenu.ts</code>; tests: <code>web/tests/ui_composer_effort.test.ts</code>).</p>
+<h3 id="meta-row">Meta row<a class="prose-anchor" href="#meta-row" aria-label="Link to this section">#</a></h3>
+<p>The row under the composer has two sides.</p>
+<ul class="prose-list--rows"><li><strong>Left.</strong> The workspace (on the new-chat view), the <strong>git branch</strong> (shown when
+the daemon reports one for the workspace; a label only, since the daemon has
+no branch switcher), the <strong>endpoint</strong> the work runs on,
+and the <strong>sandbox</strong> mode.</li><li><strong>Right.</strong> The <strong>usage chip</strong>, shown only while a plan window that stops the
+model the composer has selected, at its thinking level, is at its limit (for example <code>Antigravity Gemini 3 Flash 100% until Sat 18:02</code>; it opens the Usage page, see
+<a href="usage.html#the-footer-chip">usage.md</a>). The selected model is the seat's pair —
+the open conversation's model, or on the new-chat view the composer's pick
+(or the daemon's suggestion while the seat is untouched) — which the model
+seats publish for the chip's reads (<code>web/src/ui/composer/ModelMenu.svelte</code>,
+<code>web/src/ui/composer/AcpModelMenu.svelte</code>, the store's <code>seat</code> in
+<code>web/src/lib/usage.svelte.ts</code>), so a full window of a model you are not using
+never shows. Below it, the <strong>detail mode</strong> control (Collapsed, Details,
+Expanded), the <strong>tok/s</strong> reading of the last turn, and the <strong>context ring</strong>.
+While the chip shows on a narrow composer, the chips on the left keep only
+their icons.</li></ul>
+<p>Hover the ring to open its panel. It shows the context used (tokens and a
+percentage), how the context splits between the system prompt, tool
+definitions and messages, and the exact readings: cache hit, cache read and
+write, input, output, speed and cost. Those figures are not repeated in the
+row. <em>Cost this session</em> reads, by default, <code>plan</code> when every call ran on a
+subscription and <code>$X + plan</code> when some did (X is the billed calls only; Settings
+› Appearance › Session cost changes this, see <a href="usage.html#session-cost">usage.md</a>); for such a session the
+plan calls' API price, <code>At API prices: $Y</code>, is the line's hover title and a dim
+line under it (<code>costText</code> and <code>apiPriceText</code> in <code>web/src/lib/usagereading.ts</code>;
+<code>web/tests/usagereading_plan.test.ts</code>; see
+<a href="footer-statistics.html#sessions-on-a-plan">footer-statistics.md</a>).</p>
+<p>The tok/s reading is hidden when you turn it off with <code>/speed</code> (see
+<a href="web-commands.html">Web chat commands</a>).</p>
+<p>On the new-chat view the chips on the left read in the bright text colour, over
+the background; in an open conversation they use the quieter tone of the rest
+of the row. The workspace, endpoint and sandbox menus stay inside the window:
+when there is no room below (or above, in a conversation), a menu opens on the
+side with more room, and if neither side has enough it gets shorter and scrolls
+(<code>web/src/ui/composer/fitmenu.ts</code>, tested in <code>web/tests/ui_composer_fitmenu.test.ts</code>).</p>
+<p>While a tool runs, the line above the composer says what it is doing. A Python
+cell reads <strong>Running Python</strong> with the command it runs under it (a cell that
+only shells out shows its shell command), never its raw arguments
+(<code>web/src/lib/liveline.ts</code>, <code>web/tests/liveline_readable.test.ts</code>).</p>
+<p>Where this lives: <code>web/src/ui/composer/Composer.svelte</code> (input, Stop and Send,
+Enter behaviour), <code>web/src/ui/composer/MetaRow.svelte</code> (the row, endpoint and
+sandbox chips), <code>web/src/ui/composer/UsageChip.svelte</code> (the usage chip),
+<code>web/src/ui/composer/UsageReading.svelte</code> (detail mode, tok/s,
+branch, the context ring), <code>web/src/ui/composer/EndpointMenu.svelte</code>,
+<code>web/src/ui/composer/SandboxMenu.svelte</code>. Keys: <code>web/src/lib/keys.ts</code>.
+Tests: <code>web/tests/ui_composer_meta.test.ts</code>, <code>web/tests/ui_composer_keys.test.ts</code>,
+<code>web/tests/composer_prefill.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="activity-strip-and-subagents">Activity strip and subagents<a class="prose-anchor" href="#activity-strip-and-subagents" aria-label="Link to this section">#</a></h2>
+<p>While a turn runs, a strip sits above the composer. It says what the turn is
+waiting for, and has two pills.</p>
+<ul><li><strong>Subagents</strong> shows the counts of running, idle and inactive agents. Clicking
+it opens the subagent tree.</li><li><strong>Queued</strong> shows how many messages wait behind the turn. Clicking it opens
+the queue, where you can edit, remove or save a message before it is sent.</li></ul>
+<h3 id="the-subagent-tree">The subagent tree<a class="prose-anchor" href="#the-subagent-tree" aria-label="Link to this section">#</a></h3>
+<ul><li>Each row is one subagent. Its mark shows its state (running, idle or
+inactive), and its name is on the row.</li><li><strong>Click a row</strong> to open that agent in the right-hand column. The
+conversation on screen stays the same.</li><li><strong>Stop</strong> (on a running or idle row) ends that agent's current turn. It does
+not stop the parent conversation.</li><li>Branches fold with the chevron. A folded branch says how many agents sit
+below it.</li><li><strong>Inactive agents are hidden</strong> by default behind an "N inactive hidden" row.
+Tick <strong>Show inactive</strong> to see them.</li><li>Past <strong>8 agents</strong> a filter box appears. Typing narrows the tree to the names
+that match.</li></ul>
+<h3 id="the-subagent-panel">The subagent panel<a class="prose-anchor" href="#the-subagent-panel" aria-label="Link to this section">#</a></h3>
+<p>The panel shows the agent's model, state and endpoint, then its <strong>task</strong>, its
+<strong>recent tools</strong> (up to three, newest first), and its output speed (tok/s)
+when the daemon reports them. A live line shows what it is doing now.</p>
+<p>The message box at the bottom sends a message to that agent. If the agent is
+running, the message is queued as a follow-up for its next turn. Stop in the
+panel does the same as Stop in the tree. Close the panel with its close button.</p>
+<p>The browser stays on the conversation you had open. Opening an agent never
+switches to the agent's own conversation.</p>
+<p>Where this lives: <code>web/src/ui/composer/Strip.svelte</code> (the pills),
+<code>web/src/ui/composer/SubagentTree.svelte</code> (the tree, folding, inactive rows,
+filter past 8), <code>web/src/lib/subagents.ts</code> (the tree's data),
+<code>web/src/ui/panels/AgentPane.svelte</code> (the panel, Stop, message box),
+<code>web/src/lib/subagentpanel.svelte.ts</code> (opening it closes the other right-hand
+panels). Tests: <code>web/tests/ui_orbit_subagents.test.ts</code>, <code>web/tests/subagents.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="right-hand-column">Right-hand column<a class="prose-anchor" href="#right-hand-column" aria-label="Link to this section">#</a></h2>
+<p>The right-hand column holds one of four panels at a time: side threads
+(<code>/btw</code>), a curio, a subagent, or a spec (see <a href="#specs">Specs</a>). Opening one
+closes the others. The width is set by dragging its left edge (or its
+keyboard separator: focus the edge and use the arrow keys, Shift for coarse
+steps, Home/End for the extremes, the same map the sidebar's handle has);
+each pane keeps <strong>its own</strong> width in this browser, because a curio wants to
+be wide and side threads narrower. The width starts at the pane's mockup
+width (side 380, subagent 420, curio 520, spec 560) and can grow up to
+<strong>half the window</strong>, so the conversation keeps at least half its width. A
+stored width is re-clamped when the window is resized — a choice made on a
+wide window never crowds the conversation after the window narrows — and it
+is remembered for the pane, not the window. On a phone and in a window
+1100px wide or less the column floats over the conversation and has no
+handle (<code>web/src/ui/Shell.svelte</code>,
+<code>web/src/ui/panels/columnstate.svelte.ts</code>, <code>web/src/lib/shellwidth.ts</code>;
+pinned by <code>web/tests/rightpanel.test.ts</code>).</p>
+<p>The column eases open and shut. In a wide window the conversation narrows and
+the column grows over 0.18s; closing eases back the same way, and the column
+keeps showing what was in it until it has gone. Switching between panels of
+different widths eases too. In a window 1100px wide or less, and on a phone, the
+column floats over the conversation and slides in from the right edge and out
+again. With the system setting "reduce motion" it opens and closes at once
+(<code>web/src/ui/panels/RightColumn.svelte</code>, <code>web/tests/ui_panel_motion.test.ts</code>).</p>
+<p>Where this lives: <code>web/src/ui/panels/RightColumn.svelte</code> (the column and its
+resize handle), <code>web/src/ui/panels/columnstate.svelte.ts</code> (one panel at a time),
+<code>web/src/lib/side.svelte.ts</code>, <code>web/src/lib/curios.svelte.ts</code>,
+<code>web/src/lib/subagentpanel.svelte.ts</code>. Tests: <code>web/tests/ui_panels.test.ts</code>,
+<code>web/tests/ui_panel_motion.test.ts</code>.</p>
+<h3 id="curios">Curios<a class="prose-anchor" href="#curios" aria-label="Link to this section">#</a></h3>
+<p>A curio is a page the agent published (see <a href="curios.html">Curios</a>).</p>
+<ul class="prose-list--rows"><li><strong>Header globe.</strong> Its count is the number of curios open in this session. The
+menu lists them. Click a curio to open it beside the chat (in the right-hand
+column). Each row also has:
+<ul><li><strong>Open in new tab</strong>,</li><li><strong>Copy link</strong>,</li><li><strong>Close</strong>. Closing tells the agent that you closed it.</li></ul></li><li><strong>Curio card in the transcript.</strong> When the agent publishes a curio, a card
+appears in the transcript with <strong>Open beside chat</strong> and <strong>Open in new tab</strong>.
+The card covers curios published since this page loaded. An older curio is
+listed in the globe menu.</li></ul>
+<p>Where this lives: <code>web/src/ui/header/CuriosButton.svelte</code> (globe and menu),
+<code>web/src/ui/panels/CuriosPane.svelte</code> (the panel and its copy, new tab and
+close buttons), <code>web/src/ui/conversation/cards/CurioCard.svelte</code>,
+<code>web/src/lib/curios.svelte.ts</code> (close tells the daemon, <code>curios.session_close</code>).
+Tests: <code>web/tests/ui_composer_curios.test.ts</code>, <code>web/tests/curios.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="specs">Specs<a class="prose-anchor" href="#specs" aria-label="Link to this section">#</a></h2>
+<p>A spec is the plan an agent writes before it builds: an objective, numbered
+requirements, tasks and evidence (see <a href="spec-driven-development.html">Spec-driven development</a>).
+The agent proposes; <strong>you</strong> decide. The web UI gives the deciding a real place:
+you never type an id or a revision number, and nothing is approved by chat text.</p>
+<p><strong>Where it is.</strong></p>
+<ul class="prose-list--rows"><li><strong>Header button.</strong> A checklist icon between the curios globe and the side-threads
+button. It appears when the open conversation has a spec (attached to it, or the
+project's live one). An amber dot means the spec waits for you; the tooltip says
+which (<code>Spec: Notifications — review needed</code>). Click, or press <code>⌘⇧S</code> /
+<code>Ctrl+Shift+S</code>, to show or hide the pane. The key only shows or hides it.</li><li><strong>The Spec pane</strong> in the right-hand column, 560px wide (full screen on a phone).
+It shows the title, state, objective, progress (<code>Requirements 9/12 approved</code>,
+<code>Tasks 0/9</code>, whether the conversation is attached and in which mode, with <em>set by you</em> when you chose it and the agent cannot change it) and four
+tabs: <strong>Requirements</strong>, <strong>Tasks</strong>, <strong>Evidence</strong>, <strong>History</strong>. Without a spec the
+pane says "No spec yet — Ask the agent to draft one".</li><li><strong>Sidebar row <code>Specs</code></strong> (after Usage) with an amber count of specs
+waiting for you in every workspace. It opens the <strong>Specs page</strong> in the main
+area: a table of every spec (state, progress, session, last change), the ones
+that need you first, filtered by All, Needs you, In progress or Done. Open one
+and the pane shows it, with or without a conversation. A session row gets a small
+amber dot when its spec waits for you, and a workspace row when any of its
+conversations do.</li><li><strong>A card above the composer</strong>, "Spec waiting for your review", appears while the
+spec waits (with how many requirements are to approve and how many changed
+since you looked). Its only button is <strong>Open spec</strong> (and <strong>Dismiss</strong>): approving
+happens in the pane, never on the card or in the transcript.</li><li><strong>Palette and <code>/spec</code>.</strong> <code>Open spec</code>, <code>Review spec changes</code> and <code>Specs: all</code> are
+in the command palette (⌘K); <code>/spec</code> opens the pane (any arguments are ignored:
+the old <code>/spec approve …</code> text is not sent from the browser).</li></ul>
+<p><strong>Reviewing.</strong> Each requirement is a card with its criteria and a status
+(<code>proposed</code>, <code>approved</code>, <code>rejected</code>). A card that is waiting has <strong>Approve</strong> and
+<strong>Reject…</strong>; Reject asks for a comment (up to 2000 bytes) that the agent reads and
+answers by revising the requirement. The sticky footer has <strong>Approve all N</strong> (every
+requirement still waiting, all or none) and <strong>Approve spec</strong>, which is enabled only
+when the spec is in review and every requirement is approved. When the agent
+finishes, the footer offers <strong>Approve completion</strong>. What is offered is decided by
+the daemon (<code>spec.view</code>'s action lists), not by the page, so a button never
+appears for something the daemon would refuse. You cannot approve from the
+keyboard: Approve is a click or tap on a visible card.</p>
+<p><strong>What changed since you looked.</strong> The first time you open a spec the agent
+changed, a banner says <em>The agent changed 2 requirements since you last looked</em>
+and the cards carry a <code>changed</code> mark; <strong>Review changes</strong> shows each change since the revision you last saw, with
+what it said before and after (or <em>Nothing new</em>; a very long history shows the
+newest 200 revisions and says so). The daemon keeps one "last looked" revision per
+spec, so looking in the web or in the terminal clears the marks in both. The pane
+counts as looked at once it has been on screen for a moment, never from a
+background tab. Your own approvals never mark anything.</p>
+<p><strong>If the spec moves while you read.</strong> Your click carries the revision you were
+shown. If the agent edited what you were about to approve, the daemon refuses and
+nothing is applied: the pane shows the daemon's own sentence (for example <em>The
+spec changed while you were reading: R5 was edited. Nothing was approved.</em>, the same words the
+terminal shows) with <strong>Show what changed</strong>, keeps your place and refreshes the
+card, and you decide again. If the daemon's history cannot say what changed since
+you looked, the banner says <em>The daemon could not tell what changed since you
+looked</em> and every click will be refused and re-read. Edits that do not matter to your
+click (the agent adding evidence, claiming a task) do not refuse it. A spec the
+agent changes while the pane is open updates live.</p>
+<p><strong>Offline.</strong> With no connection the pane keeps the last view readable, says so,
+and every button is off.</p>
+<p><strong>Phone.</strong> The pane covers the screen with a Back bar, a segmented control for
+the tabs, full-width cards with 44px Approve and Reject buttons, a sticky bottom bar
+(<strong>Approve all N</strong>, <strong>Approve spec</strong>) and the diff and the reject comment as bottom
+sheets. There is no swipe to approve.</p>
+<p><strong>Security.</strong> Every word of a spec is the agent's, so the page shows it as plain
+text (no HTML, no markdown) with control characters removed. The browser reaches
+the daemon only through six narrow bridge calls (<code>specs.list</code>, <code>spec.view</code>,
+<code>spec.revisions</code>, <code>spec.diff</code>, <code>spec.seen</code>, <code>spec.review.apply</code>); the approval is
+applied under a receipt so a reload cannot apply it twice. Details:
+<a href="spec-driven-development.html">Spec-driven development</a>.</p>
+<p>The Tasks tab shows each task's owner and claim, and a stuck claim has <strong>Release
+claim</strong>. Not in the browser yet: <strong>supersede</strong> (the daemon supports it; the
+browser has no control for it, so use the terminal's <code>spec.user</code> supersede). This
+is the next task for this client; the web otherwise matches the terminal panel.</p>
+<p>Where this lives: <code>web/src/lib/spec.ts</code> (what the daemon answers, as text),
+<code>web/src/lib/specs.svelte.ts</code> (the store: list, pane, the one write),
+<code>web/src/ui/panels/spec/</code> (the pane), <code>web/src/ui/specs/SpecsPage.svelte</code>,
+<code>web/src/ui/header/SpecButton.svelte</code>,
+<code>web/src/ui/conversation/cards/SpecReviewCard.svelte</code>, the bridge in
+<code>internal/remoteui/api_specs.go</code>. Tests: <code>web/tests/specs_store.test.ts</code>,
+<code>web/tests/ui_spec_pane.test.ts</code>, <code>web/tests/ui_spec_entries.test.ts</code>,
+<code>internal/remoteui/api_specs_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="usage">Usage<a class="prose-anchor" href="#usage" aria-label="Link to this section">#</a></h2>
+<p>The Usage page is a main view like the Specs page: open it from the sidebar's
+<strong>Usage</strong> row, <code>/usage</code>, the palette's <strong>Usage</strong> action or the usage chip under the
+composer. It has three sections:</p>
+<ul class="prose-list--rows"><li><strong>Limits</strong>: one card per account (ChatGPT plan, OpenAI API key, Claude plan,
+Anthropic API key, Antigravity, Google API key) with a bar per window, its reset
+time and how old the values are. A plan you are not signed in to has a <strong>Sign in</strong>
+button (Settings › Providers); a key set by the installation carries a <code>managed</code> tag.</li><li><strong>Totals</strong>: the period chips (Today, Week, Month, All time), the scope chips (All
+workspaces, This workspace), the token kinds and a table by provider.</li><li><strong>Statistics</strong>: the tokens-per-day chart for the last 30 days (the OpenUI
+<code>BarChart</code>, stacked by kind), a table by model and the top five sessions; clicking a
+session opens it.</li></ul>
+<p>The <strong>Refresh</strong> button asks the providers' usage endpoints again. The page asks the
+daemon with <code>view: true</code> only while it is open: when it opens, on every
+<code>usage_changed</code> hint and every 60 seconds, and never after you leave it. On a phone
+(390 px) it is one column with 40 px touch targets and no sideways scroll.</p>
+<p>What each number means, where it comes from and the refresh rules are in
+<a href="usage.html">usage.md</a>. Where this lives: <code>web/src/ui/usage/UsagePage.svelte</code>,
+<code>web/src/ui/usage/LimitCard.svelte</code>, <code>web/src/lib/usage.ts</code> (parsing, words, formats),
+<code>web/src/lib/usage.svelte.ts</code> (the store, the 60 s timer),
+<code>web/src/lib/mainpage.svelte.ts</code> (the slot it shares with Specs),
+<code>internal/remoteui/api_usage.go</code> (the bridge entry). Tests: <code>web/tests/ui_usage.test.ts</code>
+(including <code>phone rules: 40px touch targets, one column, no sideways scroll</code>),
+<code>web/tests/usage.test.ts</code>, <code>web/tests/usage_store.test.ts</code>,
+<code>internal/remoteui/api_usage_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="compaction">Compaction<a class="prose-anchor" href="#compaction" aria-label="Link to this section">#</a></h2>
+<p>Compaction replaces older conversation with a summary so the session fits the model's window. The
+page shows it with the same words and the same states as the terminal UI
+(<a href="tui-compaction.html">docs/tui-compaction.md</a>), so nobody learns one client's version. The daemon
+decides what is happening and publishes <code>compaction_start</code>, <code>compaction_progress</code> and
+<code>compaction_end</code>; the page only words them.</p>
+<p>Every compaction view carries the same icon (<code>compact</code> in <code>web/src/ui/primitives/icons.ts</code>: a fold line with
+one arrow from above and one from below), tinted amber for a background failure and red for a manual
+one. The running pill keeps its spinner ring instead, because that says work is in progress.</p>
+<p><strong>The agent keeps working during a background compaction.</strong> An automatic checkpoint runs beside the
+active turn: the reply keeps streaming and tools keep running, so the page says nothing in the
+transcript until it ends. Only an overflow, or the check before sending the next step, makes the turn
+wait, and only then does the turn's own line say so.</p>
+<div class="prose-table"><table><thead><tr><th>State</th><th>Where</th><th>What it says</th></tr></thead><tbody><tr><td>Background checkpoint</td><td>a quiet pill on its own row above the composer; the turn's live line is unchanged</td><td>A spinner, <strong>Compacting in the background</strong>, <strong>part 3 of 8</strong> (only once the daemon says how many parts), a thin progress bar (hidden on a phone) and the elapsed time. The context ring under the composer turns and reads <strong>&lt;share&gt; · compacting</strong>; its card (tap or click it) adds the size before and why (<strong>automatic checkpoint</strong>).</td></tr><tr><td>Before the next step</td><td>the turn's live line (the pill steps aside)</td><td><strong>Compacting before the next step</strong>, with <strong>Summarizing older messages · part 5 of 8 · the agent continues as soon as it is done</strong> under it and the compaction's own clock on the right. The daemon marks these events <code>blocking</code>; a dispatch that has to queue behind a background checkpoint still summarizing says so with a <code>waiting</code> progress, and the pill turns into this line. Plugin <code>compact.request</code> calls are <code>blocking</code> too.</td></tr><tr><td>Manual <code>/compact</code></td><td>the pill</td><td><strong>Compacting context</strong>, the same parts and clock.</td></tr><tr><td>Done</td><td>a divider in the transcript</td><td><strong>Context compacted 182k → 24k tokens · 1m 12s · Summary</strong>. <strong>Summary</strong> opens <em>What the model now remembers</em>, the saved summary (a summary built from an extract rather than by the model says so).</td></tr><tr><td>Failed</td><td>a card at the end of the transcript</td><td><strong>Compaction failed · &lt;reason&gt;</strong>, then <strong>Nothing was removed from the conversation · run /compact to try again</strong>, with a <strong>Retry</strong> button that runs <code>/compact</code>, shown only while that command can run (the page is connected, no turn is running). A failed background checkpoint is a warning (amber mark, no red border); a failed manual compaction is an error.</td></tr><tr><td>Stopped</td><td>one quiet line</td><td><strong>Compaction stopped · the conversation is unchanged</strong>.</td></tr><tr><td>Nothing to do</td><td>one quiet line, only for a manual or blocking run the page showed (a background checkpoint that finds nothing to cut leaves no row)</td><td><strong>Nothing needed compacting · the conversation is unchanged</strong>.</td></tr></tbody></table></div>
+<p>The divider shows only figures the page really has. The size before comes from the daemon's end
+event; the duration is measured by the page from the start it saw to the end it saw; the size after
+is one context-meter reading taken right after the end, kept only when it is smaller than the size before
+(a meter that had not caught up leaves it out, it is never looked for later). A page that joined or reconnected
+mid-compaction knows no duration, and a compaction loaded from history (the divider is the same one)
+has none of the figures: it reads <strong>Context compacted · Summary</strong>. A figure that is not known is left
+out, never guessed (<strong>Context compacted from 182k tokens</strong>, <strong>Context compacted to 24k tokens</strong>).
+Failure, stop and "nothing to do" are not part of the conversation, so they sit at the end of the
+transcript, can be dismissed, and clear when the next compaction starts or another conversation opens.</p>
+<p>A reconnect or a switch of conversation resets the status from the snapshot: a compaction still
+running is joined (<strong>Compacting in the background</strong>, no duration), one that ended while the page was
+away is simply over, and the transcript shows its divider.</p>
+<p>On a phone the pill has its own row, so it never crowds the <strong>Subagents</strong> and <strong>Queued</strong> pills; the
+bar goes and the title ellipsizes before anything overlaps. The divider and its summary wrap, <strong>Retry</strong>
+and <strong>Dismiss</strong> are 40px touch targets, and nothing needs hover: tap the ring to pin its card.</p>
+<p>Not offered: stopping a background compaction. The daemon has no method for it (a manual <code>/compact</code>
+cannot be cancelled from the page either), so there is no Stop button for it.</p>
+<p>Where this lives: <code>web/src/lib/compaction.ts</code> (the state machine and the wording, pure),
+<code>web/src/lib/compaction.svelte.ts</code> (the store <code>chat.svelte.ts</code> feeds), <code>web/src/ui/composer/CompactionPill.svelte</code>
+(mounted by <code>Strip.svelte</code>), <code>web/src/ui/composer/UsageReading.svelte</code> (the ring),
+<code>web/src/ui/conversation/LiveLine.svelte</code> (the before-the-next-step line),
+<code>web/src/ui/conversation/CompactionDivider.svelte</code> and <code>CompactionNotice.svelte</code> (mounted by
+<code>Transcript.svelte</code>). <code>compaction_progress</code> is transient (it is never replayed), so the bridge pushes
+it to the page as its own frame (<code>internal/remoteui/api_acp.go</code>, <code>relayCompactionProgress</code>): only the
+lifecycle fields cross (a whitelist, so a field added to the daemon's event reaches the page only on
+purpose), never the partial summary text, and a repeat is dropped. The snapshot the bridge serves loses
+the partial text too (<code>stripSnapshotCompactionText</code>). The other two events arrive in the replay stream;
+the page orders only progress against the newest end, and a daemon restart (a new replay generation)
+resets the status.
+Tests: <code>web/tests/compaction.test.ts</code>, <code>internal/remoteui/api_acp_test.go</code>
+(<code>TestAPIBridgeRelaysCompactionProgress</code>), <code>internal/app/compaction_blocking_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="transcript">Transcript<a class="prose-anchor" href="#transcript" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><strong>Hover actions</strong> on a message: <strong>Copy</strong> (user and assistant messages),
+<strong>Fork from here</strong> (both), and, on the last user message, <strong>Revert</strong>. Revert
+puts that message back in the composer and drops what came after it. Fork from
+here copies the conversation up to that message into a new session and opens
+it.</li><li><strong>Regenerate</strong> sits on the last reply. Beside it the reply shows its model
+and how long the turn took, when the daemon recorded them. The measured output
+speed of the last turn is the tok/s reading in the row under the composer
+(a reply's own tokens over the whole turn, tool calls included, would read
+near 0 on a long agent turn, so the reply does not show one).</li><li><strong>Stopped.</strong> A reply you stopped is marked <em>Stopped</em>.</li><li><strong>Failed turn.</strong> A failure card says <em>Turn failed</em> and <em>Your message is kept.</em>
+<strong>Retry</strong> runs the turn again. <strong>Switch model</strong> opens the model picker.</li><li><strong>Approvals.</strong> When a tool asks for permission, the card offers the scopes
+<strong>This once</strong>, <strong>This session</strong>, <strong>This project</strong> and <strong>Always</strong>, plus <strong>Deny</strong>.
+<strong>Add a note</strong> attaches a short note to your answer. While the daemon's
+home-manager configuration manages sandbox permissions exclusively, the
+<strong>Always</strong> chip is disabled with the reason ("global rules are managed
+exclusively by home-manager") and <code>/sandbox allow &lt;id&gt; global</code> is refused
+before it is sent; see <a href="sandbox.html">sandbox.md</a>.</li><li><strong>Questions from an agent</strong> appear as a card. When the question has a
+deadline, the card counts down ("cancels in 0:47").</li><li><strong>Edit</strong> (the pencil) sits on each of your messages. It puts the message in
+the composer under an <strong>Editing message</strong> bar. Change it and send, and the
+conversation continues from just before that message with your new text. The
+original message and its replies stay in the session's history tree (<code>/tree</code>).
+<strong>Cancel</strong> or Esc leaves the conversation untouched and gives back whatever you
+had half-typed. You can edit any of your messages, but only while no turn is
+running; while one runs the pencil stays greyed out ("Finish the turn to
+edit"). A message with attached images cannot be edited (the button is
+greyed out); use Fork from here for those. Code: <code>web/src/lib/messageedit.svelte.ts</code>,
+<code>editMessage</code> in <code>web/src/lib/turn.ts</code>; tests: <code>web/tests/ui_messageedit.test.ts</code>.</li><li><strong>Notices</strong> are one quiet line each: a cog marks work the harness did on its
+own (for example "subagent completed"), an info mark a system notice. Click
+one to see the text the model received.</li><li><strong>Jump to latest</strong> appears when you have scrolled up. It returns you to the
+end of the transcript. The pill is frosted so the text under it does not show
+through sharply.</li></ul>
+<p>Where this lives: <code>web/src/ui/conversation/MessageActions.svelte</code> (hover actions,
+Revert, Fork, Regenerate and its model/time/speed label),
+<code>web/src/ui/conversation/UserMessage.svelte</code>, <code>web/src/ui/conversation/AssistantMessage.svelte</code>
+(Stopped), <code>web/src/ui/conversation/cards/FailureCard.svelte</code> (Retry, Switch model),
+<code>web/src/ui/conversation/cards/SandboxPrompt.svelte</code> (approval scopes; mounted by
+<code>ui/conversation/cards/ApprovalCard.svelte</code>), <code>web/src/lib/question.ts</code> (the countdown),
+<code>web/src/ui/conversation/Transcript.svelte</code> (Jump to latest). Tests:
+<code>web/tests/ui_conversation.test.ts</code>, <code>web/tests/ui_cards.test.ts</code>.</p>
+<p>A reply's tables keep their columns' own width: a short column never
+squeezes to a couple of characters per line while a long column takes the
+rest — cells wrap at words (the longest word is a column's narrowest point),
+and a table wider than the column scrolls sideways in its wrapper
+(<code>web/src/ui/conversation/Markdown.svelte</code>, pinned by <code>web/tests/layout.test.ts</code>).</p>
+<p>A reply's links are clickable: a written <code>[label](https://...)</code> link and a bare
+<code>https://</code> address (also in bold, lists and table cells), read with the same
+rules as the terminal, and every link opens in a new tab so the chat stays
+where it was (see
+<a href="tui-markdown-rendering.html#links">tui-markdown-rendering.md</a>;
+<code>web/tests/markdownlinks.test.ts</code>).</p>
+</section>
+<section class="prose-section"><h2 id="settings">Settings<a class="prose-anchor" href="#settings" aria-label="Link to this section">#</a></h2>
+<p>Open Settings with the gear in the sidebar footer. It has a list of sections on
+the left.</p>
+<p>Sections: <strong>Appearance</strong>, <strong>Model</strong>, <strong>Conversation</strong>, <strong>Notifications</strong>,
+<strong>Agents &amp; tools</strong>, <strong>Providers</strong>, <strong>MCP servers</strong>, <strong>Plugins</strong>, <strong>Endpoints</strong>, <strong>Devices</strong>,
+<strong>Keyboard shortcuts</strong>, and <strong>About</strong>.</p>
+<p>Where this lives: <code>web/src/ui/settings/SettingsDialog.svelte</code> (the sections),
+<code>web/src/lib/settings.svelte.ts</code>. Tests: <code>web/tests/ui_settings.test.ts</code>,
+<code>web/tests/settings.test.ts</code>.</p>
+<h4 id="the-daemon-backed-rows">The daemon-backed rows<a class="prose-anchor" href="#the-daemon-backed-rows" aria-label="Link to this section">#</a></h4>
+<p>The daemon rows read <code>settings.get</code> when the dialog opens and write
+<code>settings.set</code> the moment a control changes; a refusal puts the previous
+value back and shows the daemon's error under the row.</p>
+<ul class="prose-list--rows"><li><strong>Model</strong>: <strong>Default model</strong> — the provider/model pair new conversations
+start on, with a <strong>Clear</strong> control beside it that sends both keys empty in
+one write; a cleared pair means new conversations follow the daemon's
+<code>config.json</code> provider/model again.</li><li><strong>Conversation</strong>: <strong>Auto-compaction</strong>, <strong>Auto-compact at</strong> — the share of
+the context window at which a background compaction starts, shown as a
+percentage (<code>75%</code> by default, steps of 5 from 10 to 95, hint <em>Share of the
+context window</em>); it sits directly under <strong>Auto-compaction</strong>, is disabled
+while auto-compaction is off, and shows the managed lock when pinned
+(<code>compaction_threshold_percent</code>, see
+<a href="tui-compaction.html#when-automatic-compaction-starts">tui-compaction.md</a>) —
+<strong>Steering messages</strong>,
+<strong>Follow-up messages</strong>, <strong>Detail mode per client</strong> (on: every browser keeps
+its own transcript detail mode, the default; off: all clients share the
+daemon's one <code>chat_detail</code> — the same switch the terminal's <code>/settings</code>
+row writes, and <code>web/src/lib/detail.svelte.ts</code> re-reads it when the row
+flips), and <strong>Diagrams</strong> (off: a <code>```mermaid</code> fence renders as code, see
+<a href="mermaid-web.html">mermaid-web.md</a>).</li><li><strong>Agents &amp; tools</strong>: <strong>Subagent depth</strong>, <strong>Subagent idle</strong> — a text row, a
+Go duration like <code>30m</code>, <code>0</code> or <code>off</code> never suspends (the same value and
+rules as the terminal's row, documented in
+<a href="tui-settings.html#idle-subagents-rlm_idle_timeout">tui-settings.md</a>; the row
+validates the form before the daemon sees it) — <strong>Sandbox</strong> and
+<strong>Request retries</strong>.</li><li><strong>Endpoints</strong>: <strong>Transport</strong> and <strong>Trace sharing</strong> (off, manual,
+automatic — the mode the <code>/traces</code> commands work with,
+<code>internal/app/traces_live.go</code>).</li></ul>
+<p>Rows the browser keeps for itself (theme, text size, backgrounds, motion)
+live in <a href="#appearance">Appearance</a> and never reach the daemon; that split is
+pinned by <code>web/tests/surfaces.test.ts</code> against the surface table in
+<code>internal/surfaces</code>.</p>
+<h4 id="managed-rows-home-manager">Managed rows (home-manager)<a class="prose-anchor" href="#managed-rows-home-manager" aria-label="Link to this section">#</a></h4>
+<p>A preference pinned by home-manager is <strong>managed</strong>: the daemon always answers
+with the configured value and refuses every write to it. <code>settings.get</code>
+carries the locked keys as a sorted <code>managed</code> list (<code>ui.preferences</code>' own
+<code>managed</code> key, relayed by <code>internal/remoteui/api_web.go:readSettings</code>), and
+the dialog renders those rows read-only: a <strong>Managed by home-manager</strong> tag on
+the row, the hint <em>Change it in home-manager, then run /reload or restart the
+daemon</em>, and a control that cannot be flipped. The <strong>Default model</strong>'s
+<strong>Clear</strong> control hides while the provider/model pair is managed. If a change
+is attempted anyway, the row shows the daemon's own sentence —
+<code>preference &quot;traces&quot; is managed by config.json (home-manager); change it there and reload</code> — without asking the daemon to repeat itself
+(<code>web/src/lib/settings.svelte.ts</code>, pinned by <code>web/tests/managedlock.test.ts</code>).</p>
+<p>To un-lock a row, remove it from the home-manager configuration, switch
+again, and run <code>/reload</code> (or restart the daemon): the row answers with the
+user's own saved value again, or the built-in default when they never saved
+one. The value the user saved before the pin is still there — the lock never
+deletes it.</p>
+<p>The <strong>Agents &amp; tools</strong> tab also lists the stored sandbox permissions
+(<code>web/src/ui/settings/SandboxPermissionsSection.svelte</code>), with or without a
+conversation open: the global rules (the daemon's own, including the ones
+home-manager manages) are always listed, and the session- and project-scoped
+grants appear when you open the conversation they belong to. <strong>Remove</strong> works
+on a global rule either way. The list also includes the removals you made —
+each shows when it happened and whether the agent has been told, and offers
+no Remove while the grant is already gone; see
+<a href="sandbox.html">sandbox.md</a> for the managed rules and exclusive mode.</p>
+<p>A minimal pin looks like this in home-manager (<code>nix/home-manager.nix</code>):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent.settings.preferences = {
+  compaction_enabled = true;
+  traces = &quot;manual&quot;;
+};</code></pre></div>
+<p>Every managed key makes the same journey: written into <code>config.json</code>'s
+<code>preferences</code> object at <code>home-manager switch</code>, answered by the daemon from
+the next <code>/reload</code> on, and shown read-only here. The full option list and the
+precedence rules are in <a href="home-manager.html">home-manager.md</a>.</p>
+<h3 id="appearance">Appearance<a class="prose-anchor" href="#appearance" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Profile.</strong> A display name and a profile picture, shown at the foot of the
+sidebar next to the Settings gear. The picture is cropped to a square and
+shrunk to 128px before it is kept, so a large photo is fine (PNG, JPEG, WebP or
+GIF, at most 8 MB). Both are stored in this browser only; they are not sent
+to the daemon or shared between devices. <strong>Remove</strong> brings back the initial,
+and an empty name shows <code>yazi</code> (<code>web/src/lib/profile.svelte.ts</code>,
+<code>web/tests/ui_profile.test.ts</code>).</li><li><strong>Theme</strong> (Light, Dark, System) and <strong>Text size</strong> (Small, Medium, Large).
+Text size scales the conversation's messages and the side threads (Small
+92%, Large 110%); the sidebar, header and composer keep their size. Changing
+either crossfades the page, and the switchers slide to the new choice (both
+skipped with the system's reduced-motion setting). Code: <code>web/src/lib/appearance.ts</code>,
+<code>web/src/lib/viewtransition.ts</code>, <code>web/src/ui/settings/Segmented.svelte</code>; tests:
+<code>web/tests/ui_appearance_motion.test.ts</code>.</li><li><strong>Session cost.</strong> How the composer usage card's "Cost this session" line
+words the session's spend; the terminal reads the same preference and words
+it the same (usage.SessionCost). <strong>Cost</strong> shows the money alone, with the
+plan calls counted at their API prices (<code>$12.34</code>). <strong>Cost + plan</strong> shows
+that same total with <code> (plan)</code> after it (<code>$12.34 (plan)</code>). <strong>Plan</strong> (the
+default) keeps the older wording: <code>plan</code> when every call ran on a
+subscription, <code>$X + plan</code> when some did (X the billed money), and the billed
+money when none did. A session with no plan calls reads the billed money in
+every mode. The row is daemon-backed: it is inert until the daemon answers
+settings.get, and read-only with the managed tag when home-manager owns the
+key (<code>web/src/ui/settings/AppearanceSection.svelte</code>, the rule mirrored as
+<code>sessionCost</code> in <code>web/src/lib/usage.ts</code>; tests:
+<code>web/tests/cost_display.test.ts</code>, <code>web/tests/usage.test.ts</code>).</li><li><strong>New chat background.</strong> The background behind the empty new-chat view.
+Default: <strong>Orbit</strong>. Choices: None, Orbit, Drones, Drift, Custom image.</li><li><strong>Session background.</strong> The background behind an open conversation. Default:
+<strong>None</strong>, so the transcript sits on the plain surface. Choices are the same.</li><li><strong>Custom image.</strong> Upload a PNG, JPEG, WebP or GIF of at most <strong>8 MB</strong>. The
+image is stored in this browser only (IndexedDB). Other browsers and devices
+do not get it. <strong>Remove image</strong> clears it.</li><li><strong>Motion</strong>: <strong>Live</strong> animates the backgrounds. <strong>Still</strong> draws each
+background's still picture even when motion is allowed.</li><li><strong>Intensity</strong>: how strongly the backgrounds show.</li><li><strong>Dim behind text</strong>: how far the session background is dimmed behind the
+transcript.</li></ul>
+<h4 id="orbit-as-the-session-background-the-drones-are-the-subagents">Orbit as the session background: the drones are the subagents<a class="prose-anchor" href="#orbit-as-the-session-background-the-drones-are-the-subagents" aria-label="Link to this section">#</a></h4>
+<p>With <strong>Session background</strong> set to <strong>Orbit</strong>, the drones behind an open
+conversation stand for that conversation's subagents (all of them, at any
+depth).</p>
+<ul class="prose-list--rows"><li>One drone flies for each subagent that is <strong>working</strong>: running, or waiting
+for you to answer a permission request. A parent whose own subagent is still
+working counts as working too.</li><li>When a subagent <strong>starts</strong>, a drone drops out from under the carrier (the
+"mothership"), joins a ring at its nearest point and climbs round it to its
+place.</li><li>When a subagent is <strong>done</strong> (idle, completed or closed), its drone flies on
+round the far side of its ring, comes back in under the carrier and
+disappears there. If the agent is given more work later, a drone launches
+again.</li><li>Drones pass under the carrier one at a time: several launches come out in a
+row, and several returns dock in a row.</li><li>With no subagent working, the scene is the carrier and its rings only.</li><li>At most <strong>8</strong> drones fly at once (the scene has 8 seats, two on each ring).
+If more agents are working, the first 8 in the list fly and the rest wait:
+when a drone has come home, the next waiting agent launches from that seat.</li><li>Opening a conversation, or loading the page, shows the working agents
+already in orbit (they fade in, in place). Only changes after that are
+flown. The roster is read every 2.5 seconds, so a launch or a return starts
+up to that long after the agent changes.</li><li>Changes that happen while the tab is hidden are not replayed. When you come
+back, the drones are simply in place for the agents working now.</li><li><strong>Motion: Still</strong> (and the system's reduced-motion setting): nothing moves.
+The still picture shows one drone in place per working agent and is redrawn
+when that number changes.</li><li>The new-chat background and the Settings swatches always show the stock
+drones. They do not follow any roster.</li></ul>
+<p>Where it sits: the carrier is in the middle of the conversation area, a little
+above half-way up (the composer takes the bottom). The conversation area is the
+column between the sidebar and the right column, so the scene re-centres when
+either of them opens, closes or is resized, and on a phone it is in the middle
+of the screen. The new-chat background is not affected: it stays centred on
+the new-chat composer.</p>
+<p>The scene is behind the conversation. Nothing of it is drawn over the
+transcript, the composer or the header: message bubbles and code blocks cover
+it, and plain text runs over it.</p>
+<p>How strong it is:</p>
+<ul class="prose-list--rows"><li><strong>The carrier, the rings and the stock look</strong> are at one fifth of the
+new-chat strength. <strong>Dim behind text</strong> fades them further under the
+transcript column (at the default, to a little under half). Set it to 0 to
+see them at their full session strength.</li><li><strong>The subagent drones and their trails</strong> are drawn above that dim, so the
+<strong>Dim behind text</strong> setting does not fade them: they carry information and
+have to read. In the dark theme they are at the same one fifth. In the light
+theme they are drawn in dark slate at two fifths, because pale drones vanish
+on a white page. <strong>Intensity</strong> still scales them with everything else.</li><li>Body text stays readable over a drone: its contrast over the strongest part
+of a drone is 8.45 to 1 in light and 9.33 to 1 in dark (7 to 1 is the AAA
+bar). A drone never adds to the carrier or a ring under it.</li></ul>
+<p>Where this lives: <code>web/src/lib/backgrounds/fleet.ts</code> (which agents fly, the
+cap, the seats), <code>web/src/lib/backgrounds/orbit.ts</code> (<code>setFleet</code>, the launch
+and return flights, <code>ORBIT_FLEET_ALPHA</code>),
+<code>web/src/components/backgrounds/Orbit.svelte</code> (reads the roster from
+<code>web/src/lib/live.svelte.ts</code>), <code>web/src/components/BackgroundLayer.svelte</code>
+(the place above the dim; both stay in <code>components/</code>, mounted by <code>ui/Shell.svelte</code>).
+Tests: <code>web/tests/ui_orbit_subagents.test.ts</code>, and the drone text budget in
+<code>web/tests/backgrounds.test.ts</code>.</p>
+<p>Where this lives: <code>web/src/ui/settings/AppearanceSection.svelte</code> (the controls),
+<code>web/src/lib/appearance.ts</code> (the defaults and storage),
+<code>web/src/lib/backgrounds/custom.ts</code> (the custom image, its 8 MB limit and types),
+<code>web/src/components/BackgroundLayer.svelte</code> and <code>web/src/components/backgrounds/</code>
+(the drawings; they stay in <code>components/</code>). Tests: <code>web/tests/backgrounds.test.ts</code>,
+<code>web/tests/ui_settings.test.ts</code>.</p>
+<h3 id="notifications">Notifications<a class="prose-anchor" href="#notifications" aria-label="Link to this section">#</a></h3>
+<p>Where yazi tells you it needs you: <strong>Where</strong> (this browser, the terminal, ntfy,
+Gotify), <strong>What</strong> (which events go to which output) and <strong>When</strong> (only when
+you're away, quiet hours, how often an agent may notify). The page edits the
+daemon's one settings object, so the terminal's <code>/settings</code> shows the same
+values and a change in either shows up in the other without a reload. Only
+the <strong>This browser</strong> permission belongs to the browser. Everything about it,
+including what the browser does over plain HTTP, is in
+<a href="notifications.html#the-web-ui">Notifications</a>.</p>
+<p>Where this lives: <code>web/src/ui/settings/NotificationsSection.svelte</code>,
+<code>web/src/ui/NotifyToasts.svelte</code>, <code>web/src/lib/notify.svelte.ts</code>,
+<code>web/src/lib/notifysettings.svelte.ts</code>. Tests: <code>web/tests/notify*.test.ts</code>,
+<code>web/tests/ui_notifications.test.ts</code>.</p>
+<h3 id="providers">Providers<a class="prose-anchor" href="#providers" aria-label="Link to this section">#</a></h3>
+<p>Sign in to model providers and tool integrations, or add a key. At the top,
+<strong>Custom providers</strong> lists OpenAI-compatible endpoints (a gateway, a proxy, a
+local server such as Ollama): the ones added here, with <strong>Edit</strong> and <strong>Remove</strong>,
+and the ones from <code>config.json</code>, read-only. Each row shows whether a key is
+stored and how many models the daemon found, or why it found none. <strong>Add
+provider</strong> opens a form: Name, ID (filled from the name until you type in it),
+Base URL and an optional API key. Editing a provider so that it points at
+another host removes its stored key (the form says so before you save, and the
+row says so after); add the key again. The ⌘K palette's "add provider" opens
+the same form. What the daemon checks, where it keeps them and which keys it
+sends where: <a href="custom-providers.html">Custom providers</a>.</p>
+<p>Where this lives: <code>web/src/ui/settings/ProvidersSection.svelte</code>,
+<code>web/src/ui/settings/CustomProviders.svelte</code>,
+<code>web/src/ui/settings/CustomProviderForm.svelte</code>,
+<code>web/src/lib/customproviders.ts</code>. Tests: <code>web/tests/ui_custom_providers.test.ts</code>.</p>
+<h3 id="endpoints">Endpoints<a class="prose-anchor" href="#endpoints" aria-label="Link to this section">#</a></h3>
+<p>Endpoints are the machines a conversation's tools run on.</p>
+<ul class="prose-list--rows"><li>The list shows each endpoint's name, its address, its status (for example
+connected or failed) and how many sessions run there.</li><li><strong>Add endpoint</strong> opens a form inline, below the list. Fields: <strong>Name</strong>,
+<strong>SSH target</strong> (<code>user@host</code>), <strong>Port</strong> (optional) and <strong>Identity file</strong>
+(optional, an absolute path to a key file). Add endpoint saves it.</li><li>The <strong>⋯</strong> on a row offers:
+<ul><li><strong>Make default</strong>: new conversations start on this endpoint.</li><li><strong>Cancel connect</strong>: stops a connection attempt that is in progress.</li><li><strong>Dismiss error</strong>: clears a failed attempt's error from the row.</li></ul></li></ul>
+<p>The composer's endpoint chip uses the same list. See
+<a href="endpoints.html">Endpoints</a> for what the phases and errors mean.</p>
+<p>Where this lives: <code>web/src/ui/settings/EndpointsSection.svelte</code> (list, ⋯ menu),
+<code>web/src/ui/settings/EndpointForm.svelte</code> (the inline form),
+<code>web/src/lib/endpointrows.ts</code> (the rows). Tests: <code>web/tests/endpointrows.test.ts</code>,
+<code>web/tests/endpoints.test.ts</code>.</p>
+<h3 id="keyboard-shortcuts">Keyboard shortcuts<a class="prose-anchor" href="#keyboard-shortcuts" aria-label="Link to this section">#</a></h3>
+<p>The shortcuts dialog lists the shortcuts for the composer, the diagram viewer
+and navigation. It opens from Settings or with <code>?</code>. The shortcuts cannot be
+rebound in the web UI yet.</p>
+<p>Where this lives: <code>web/src/ui/settings/ShortcutsDialog.svelte</code>,
+<code>web/src/lib/keys.ts</code>. Tests: <code>web/tests/keys.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Back/forward stays in this tab.</strong> It is kept only in memory for this tab,
+so a reload or another tab starts with an empty history. Another browser or
+device does not see it.</li><li><strong>No clone and no folder browser.</strong> A new chat takes a folder you pick from
+your recent workspaces or type as a path. The page cannot clone a repository
+or browse folders.</li><li><strong>Workspace names are folder names.</strong> They cannot be renamed. Rename the
+conversation, not the workspace.</li><li><strong>Curio card covers curios published since the page loaded.</strong> Older curios are
+in the header globe's list.</li><li><strong>No folder is not an option.</strong> A session needs a folder, so a new chat always
+starts in one.</li><li><strong>Custom images stay in the browser that uploaded them</strong>, and are limited to
+8 MB.</li></ul></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="remote.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Yazi remote</span></a></li><li><a class="rel__item" href="usage.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Usage: plan limits and token totals</span></a></li><li><a class="rel__item" href="agents.html"><span class="rel__cat mono">Working on a project</span><span class="rel__title">Workspace context (/agents.md)</span></a></li><li><a class="rel__item" href="harness-notices.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Harness notices</span></a></li><li><a class="rel__item" href="pasting-images.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Pasting images into the composer</span></a></li><li><a class="rel__item" href="footer-statistics.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Footer statistics</span></a></li><li><a class="rel__item" href="web-commands.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Web chat commands</span></a></li><li><a class="rel__item" href="curios.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Curios</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="endpoints.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Endpoints: running a session on another machine</span></a></li><li><a class="rel__item" href="spec-driven-development.html"><span class="rel__cat mono">Working on a project</span><span class="rel__title">Spec-driven development</span></a></li><li><a class="rel__item" href="tui-compaction.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Compaction in the terminal UI</span></a></li><li><a class="rel__item" href="web-commands.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Web chat commands</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="tui-specs.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Specs in the terminal</span></a><a class="pager__link pager__link--next" href="web-commands.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Web chat commands</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#layout-at-a-glance" data-toc-link><span class="toc__n mono">01</span><span>Layout at a glance</span></a></li><li class="toc__item toc__item--2"><a href="#sidebar" data-toc-link><span class="toc__n mono">02</span><span>Sidebar</span></a></li><li class="toc__item toc__item--3"><a href="#top-row" data-toc-link><span>Top row</span></a></li><li class="toc__item toc__item--3"><a href="#search-and-commands-k--ctrlk" data-toc-link><span>Search and commands (⌘K / Ctrl+K)</span></a></li><li class="toc__item toc__item--3"><a href="#new-chat-usage-and-specs" data-toc-link><span>New chat, Usage and Specs</span></a></li><li class="toc__item toc__item--3"><a href="#workspaces" data-toc-link><span>Workspaces</span></a></li><li class="toc__item toc__item--3"><a href="#row-glyphs" data-toc-link><span>Row glyphs</span></a></li><li class="toc__item toc__item--3"><a href="#footer" data-toc-link><span>Footer</span></a></li><li class="toc__item toc__item--2"><a href="#header" data-toc-link><span class="toc__n mono">03</span><span>Header</span></a></li><li class="toc__item toc__item--3"><a href="#delete" data-toc-link><span>Delete</span></a></li><li class="toc__item toc__item--2"><a href="#new-chat-view" data-toc-link><span class="toc__n mono">04</span><span>New chat view</span></a></li><li class="toc__item toc__item--2"><a href="#composer" data-toc-link><span class="toc__n mono">05</span><span>Composer</span></a></li><li class="toc__item toc__item--3"><a href="#meta-row" data-toc-link><span>Meta row</span></a></li><li class="toc__item toc__item--2"><a href="#activity-strip-and-subagents" data-toc-link><span class="toc__n mono">06</span><span>Activity strip and subagents</span></a></li><li class="toc__item toc__item--3"><a href="#the-subagent-tree" data-toc-link><span>The subagent tree</span></a></li><li class="toc__item toc__item--3"><a href="#the-subagent-panel" data-toc-link><span>The subagent panel</span></a></li><li class="toc__item toc__item--2"><a href="#right-hand-column" data-toc-link><span class="toc__n mono">07</span><span>Right-hand column</span></a></li><li class="toc__item toc__item--3"><a href="#curios" data-toc-link><span>Curios</span></a></li><li class="toc__item toc__item--2"><a href="#specs" data-toc-link><span class="toc__n mono">08</span><span>Specs</span></a></li><li class="toc__item toc__item--2"><a href="#usage" data-toc-link><span class="toc__n mono">09</span><span>Usage</span></a></li><li class="toc__item toc__item--2"><a href="#compaction" data-toc-link><span class="toc__n mono">10</span><span>Compaction</span></a></li><li class="toc__item toc__item--2"><a href="#transcript" data-toc-link><span class="toc__n mono">11</span><span>Transcript</span></a></li><li class="toc__item toc__item--2"><a href="#settings" data-toc-link><span class="toc__n mono">12</span><span>Settings</span></a></li><li class="toc__item toc__item--3"><a href="#appearance" data-toc-link><span>Appearance</span></a></li><li class="toc__item toc__item--3"><a href="#notifications" data-toc-link><span>Notifications</span></a></li><li class="toc__item toc__item--3"><a href="#providers" data-toc-link><span>Providers</span></a></li><li class="toc__item toc__item--3"><a href="#endpoints" data-toc-link><span>Endpoints</span></a></li><li class="toc__item toc__item--3"><a href="#keyboard-shortcuts" data-toc-link><span>Keyboard shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">13</span><span>Limits</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Generative UI: OpenUI blocks — Yazi docs</title>
+<meta name="description" content="An answer can carry a small, interactive interface instead of only text." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html" aria-current="page">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#clients">Web, desktop and remote</a>
+      </nav>
+      <h1 class="docs__title">Generative UI: OpenUI blocks</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#clients">Web, desktop and remote</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>24 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>10</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/openui.md" rel="noopener">docs/openui.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#nothing-is-sent-on-its-own"><span class="toc__n mono">01</span><span>Nothing is sent on its own</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-two-clients-share"><span class="toc__n mono">02</span><span>What the two clients share</span></a></li><li class="toc__item toc__item--2"><a href="#interaction-how-a-value-reaches-the-agent"><span class="toc__n mono">03</span><span>Interaction: how a value reaches the agent</span></a></li><li class="toc__item toc__item--2"><a href="#the-components"><span class="toc__n mono">04</span><span>The components</span></a></li><li class="toc__item toc__item--3"><a href="#layout"><span>Layout</span></a></li><li class="toc__item toc__item--3"><a href="#content"><span>Content</span></a></li><li class="toc__item toc__item--3"><a href="#data"><span>Data</span></a></li><li class="toc__item toc__item--3"><a href="#forms"><span>Forms</span></a></li><li class="toc__item toc__item--3"><a href="#charts"><span>Charts</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-terminal-keys-and-rendering"><span class="toc__n mono">05</span><span>In the terminal: keys and rendering</span></a></li><li class="toc__item toc__item--3"><a href="#working-a-block-with-the-keyboard"><span>Working a block with the keyboard</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-terminal-draws"><span>What the terminal draws</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-the-terminal"><span>What proves the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#bounds"><span class="toc__n mono">06</span><span>Bounds</span></a></li><li class="toc__item toc__item--2"><a href="#on-a-phone-and-from-the-keyboard"><span class="toc__n mono">07</span><span>On a phone, and from the keyboard</span></a></li><li class="toc__item toc__item--2"><a href="#where-this-lives"><span class="toc__n mono">08</span><span>Where this lives</span></a></li><li class="toc__item toc__item--2"><a href="#tests-that-prove-it"><span class="toc__n mono">09</span><span>Tests that prove it</span></a></li><li class="toc__item toc__item--2"><a href="#try-it-without-a-daemon"><span class="toc__n mono">10</span><span>Try it without a daemon</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>An answer can carry a small, interactive interface instead of only text. The agent
+writes a fenced <code>```openui</code> block of OpenUI Lang, and both clients — the web chat
+and the terminal — draw the same block. The block is plain text in the transcript:
+nothing is compiled, nothing is fetched, and the same message still reads correctly
+with JavaScript off.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">openui</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>root = Card([head, plan, go])
+head = TextContent(&quot;Deploy plan: notifications&quot;, &quot;title&quot;)
+plan = Steps([s1, s2])
+s1 = StepsItem(&quot;Specs redesign&quot;, &quot;5baf5a9e · gate green&quot;)
+s2 = StepsItem(&quot;Sandbox status fix&quot;, &quot;e1bbbd32&quot;)
+go = Button(&quot;Ship it&quot;, @ToAssistant(&quot;Ship the notifications release&quot;), &quot;primary&quot;)</code></pre></div>
+<p>Paste that into a message box (or ask "show me the deploy plan as an openui block")
+and both clients render it.</p>
+</div>
+<section class="prose-section"><h2 id="nothing-is-sent-on-its-own">Nothing is sent on its own<a class="prose-anchor" href="#nothing-is-sent-on-its-own" aria-label="Link to this section">#</a></h2>
+<p>This is the rule everything else is built on, in the web chat and in the terminal
+alike:</p>
+<ul class="prose-list--rows"><li><strong>A field, chip, checkbox, radio, switch, slider, date, tab or accordion only
+holds its value locally.</strong> The value lives in the block's own state — in the
+terminal in the transcript entry's own state, in the web chat in the browser,
+under the conversation entry the block belongs to. The agent sees nothing.</li><li><strong>Only a press sends.</strong> The reader presses a send button and that press is the
+message: the button's own text plus one <code>Label: value</code> line per answered field
+when it sits in a <code>Form</code>. Nothing else produces a turn, and no background
+process, timer or repaint sends anything.</li><li><strong><code>@ToComposer(&quot;… {}&quot;)</code> fills, it does not send.</strong> The text lands in the message
+box (web) or the draft (terminal) with the caret at the <code>{}</code> marker, and the
+reader edits and sends it themselves. A button without a literal <code>{}</code> sends its
+text even when written <code>@ToComposer</code>, because the marker is the only signal.
+<code>@ToAssistant</code> with <code>{}</code> follows the same rule.</li><li><strong>A <code>FollowUpBlock</code> is the one other send gesture.</strong> Each suggestion is a button
+whose text <em>is</em> the next message; pressing one sends it verbatim, and a <code>{}</code> in a
+follow-up stays literal because the caret marker belongs to a button's
+<code>@ToComposer</code> only. A <code>ListBlock</code> row with an <code>action</code> behaves like a button; a
+row without one is plain text.</li></ul>
+<p>The web chat proves this with <code>web/tests/openui_tier1_interact.test.ts</code> (no field
+can send) and <code>web/tests/openui_composer.test.ts</code> (the composer fill); the terminal
+proves it with <code>TestNoOpenUIValueLeavesWithoutAPress</code>, <code>TestOpenUIFollowUpSendsItsOwnText</code>,
+<code>TestOpenUIComposerButtonFillsTheDraft</code>, <code>TestOpenUIFollowUpSendsItsTextVerbatim</code> and
+<code>TestOpenUIComposerButtonPrefillsTheDraftAndCaret</code>.</p>
+</section>
+<section class="prose-section"><h2 id="what-the-two-clients-share">What the two clients share<a class="prose-anchor" href="#what-the-two-clients-share" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>Same component names, same positional arguments, same values. A block moved
+between the web and the terminal looks different and reads the same.</li><li><strong>Nothing acts on its own.</strong> See the section above: values stay local until a
+button, follow-up or list action is pressed, and the agent learns the readable
+summary, not a map of internal names.</li><li><strong>Text is text.</strong> An agent-authored string is a text node in both clients: never
+markup, never a link unless the component is a link, never a control character
+(a bidi override or an escape sequence is stripped before it is drawn).</li><li><strong>A long block is cut, not failed.</strong> Every list has a ceiling and says what it
+left out ("60 of 500 tags shown"). A block never fails to parse because it is
+big.</li><li><strong>A component one client cannot draw shows its data as text</strong> rather than
+nothing. In the web the same rule applies to a malformed block: it falls back to
+its own source with the parser's first complaint, and an image the client will
+not load is drawn as its alt text.</li></ul>
+</section>
+<section class="prose-section"><h2 id="interaction-how-a-value-reaches-the-agent">Interaction: how a value reaches the agent<a class="prose-anchor" href="#interaction-how-a-value-reaches-the-agent" aria-label="Link to this section">#</a></h2>
+<ol class="prose-list--rows"><li><p>The reader types in a field, picks a chip, ticks a checkbox or drags a slider.
+That writes <strong>local form state</strong> only. In the terminal the answers live in the
+transcript entry and survive a relayout; in the web chat an answered form
+survives a reload too, because the answers are kept per conversation entry in
+the browser and are cleared when the conversation is deleted.</p></li><li><p>Nothing is sent. The agent sees nothing.</p></li><li><p>The reader presses a button. Inside a <code>Form</code> in the web chat, the button first
+validates the fields (<code>rules</code>) and refuses on a blocker; in the terminal the
+button carries the answers currently on screen. Then it sends its own message
+plus one line per answered field:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Release the plan
+
+Channel: stable
+Platforms: macOS arm64, Linux amd64
+Rollout: 10% first
+Max parallel builds: 4
+Release date: 2026-12-18
+Focus: security, concurrency
+Model: opus</code></pre></div>
+<p>The label comes from the <code>FormControl</code> the field sits in. Empty fields are left
+out, every line is a single line (a newline inside a value is sent as the two
+characters <code>\n</code>, so a value can never forge a second "System: ..." line), and
+the whole summary is capped at 12 lines of 200 characters.
+<code>@ToComposer(&quot;release plan: {}&quot;)</code> fills the message box with exactly that text
+instead of sending it, so the reader can edit before sending.</p></li><li><p><strong>Only a form's own button carries that form's answers.</strong> A follow-up, a list
+row or a button outside a form sends its own text and nothing else, even when
+other fields in the same block hold values. Two fields given the same name:
+the first keeps it and the form says so. Two forms with the same name are kept
+apart.</p></li><li><p>A button whose action carries a <em>different</em> message than its label is not a
+silent instruction: the block shows what the click will send, in small text
+under the button (or under the row for a list item).</p></li><li><p>A <code>FollowUpBlock</code> is a row of buttons that send their own text — pressing one
+<em>is</em> the button press. A <code>ListBlock</code> row with an <code>action</code> behaves like a button;
+a row without one is plain text.</p></li></ol>
+<p>Outside a <code>Form</code>, a choice still only holds its value and the button that follows
+sends only its own text: write the choice into the button — for example
+<code>Button(&quot;Review with opus&quot;, @ToAssistant(&quot;Review with opus&quot;))</code>. Both clients keep
+that rule (the web action target drops the renderer's block-wide field state when
+there is no form name), so a block never invents a second pipeline. The TUI keys
+that work the same controls are in "In the terminal: keys and rendering" below.</p>
+</section>
+<section class="prose-section"><h2 id="the-components">The components<a class="prose-anchor" href="#the-components" aria-label="Link to this section">#</a></h2>
+<p>Names and argument order follow the official OpenUI library
+(<code>@openuidev/react-ui</code>), so a model that knows OpenUI already knows these.
+Arguments are positional: <code>AccordionItem(value, trigger, content)</code> means exactly
+that order, and an optional argument is skipped with <code>null</code>.</p>
+<h3 id="layout">Layout<a class="prose-anchor" href="#layout" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Component</th><th>Arguments</th><th>What it draws</th></tr></thead><tbody><tr><td><code>Card</code></td><td><code>children</code></td><td>the bordered surface holding one answer</td></tr><tr><td><code>Stack</code></td><td><code>children, direction?, gap?</code></td><td>a row or column with a fixed gap</td></tr><tr><td><code>Tabs</code> / <code>TabItem</code></td><td><code>items</code> / <code>value, trigger, content</code></td><td>a tab strip; one pane at a time, first shown</td></tr><tr><td><code>Accordion</code> / <code>AccordionItem</code></td><td><code>items</code> / <code>value, trigger, content</code></td><td>collapsible sections; first open, one at a time</td></tr><tr><td><code>Steps</code> / <code>StepsItem</code></td><td><code>items</code> / <code>title, details</code></td><td>a numbered list of steps</td></tr><tr><td><code>Separator</code></td><td><code>orientation?, decorative?</code></td><td>a rule; <code>decorative</code> hides it from screen readers</td></tr></tbody></table></div>
+<p>The web tab strip is keyboard operable (<code>←</code>/<code>→</code>, <code>Home</code>, <code>End</code>); an accordion head
+is a real button with <code>aria-expanded</code>.</p>
+<h3 id="content">Content<a class="prose-anchor" href="#content" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Component</th><th>Arguments</th><th>What it draws</th></tr></thead><tbody><tr><td><code>TextContent</code></td><td><code>text, size?</code></td><td>a paragraph; <code>title</code> is the card heading</td></tr><tr><td><code>Callout</code></td><td><code>variant, title, description, visible?</code></td><td>a banner: <code>info</code>, <code>warning</code>, <code>error</code>, <code>success</code>, <code>neutral</code></td></tr><tr><td><code>Tag</code> / <code>TagBlock</code></td><td><code>text, icon?, size?, variant?</code> / <code>tags, size?</code></td><td>one badge / a wrapped row of badges</td></tr><tr><td><code>CodeBlock</code></td><td><code>language, codeString</code></td><td>monospace body with a language label and a Copy button</td></tr><tr><td><code>Image</code></td><td><code>alt, src?</code></td><td>one image (alt first, as official has it)</td></tr><tr><td><code>ImageGallery</code></td><td><code>images</code></td><td>a grid of <code>{src, alt?, details?}</code> with captions; a tile opens larger (Escape closes)</td></tr><tr><td><code>Icon</code></td><td><code>name, category?</code></td><td>a named glyph, or its name as text</td></tr></tbody></table></div>
+<p>Images are restricted to <code>http(s)</code> URLs and <code>data:image/&lt;raster&gt;;base64,</code> data.
+Anything else — <code>javascript:</code>, <code>file:</code>, <code>blob:</code>, SVG data URLs — is dropped and
+the alt text is drawn instead.</p>
+<p>An <code>Image</code> or <code>ImageGallery</code> shows the real picture in both clients. Neither
+client contacts the picture's host: the daemon fetches the address with the
+<code>image.fetch</code> method, checks and re-encodes it, and the client draws the PNG it
+gets back. A <code>data:</code> picture in the reply is drawn from its own bytes. Whether
+pictures load is the <strong>Load images in replies</strong> setting:</p>
+<ul><li><strong>Ask</strong> (the default) — a picture from a site you have not allowed shows
+<strong>Load from &amp;lt;site&amp;gt;</strong>. Pressing it adds the site to <strong>Allowed image
+sites</strong> and loads the picture, and every other picture waiting on that site
+loads with it. Later pictures from that site load without asking.</li><li><strong>On</strong> — every picture loads.</li><li><strong>Off</strong> — nothing is fetched. The terminal shows the framed tile; the web
+chat shows the alt text with an <strong>Open</strong> link.</li></ul>
+<p>Loading a picture tells its host that the conversation was opened, and the
+address is written by the model, so a picture can carry data out of the
+conversation in its query string; that is why ask is the default. The
+settings, the privacy note, the daemon's limits (8 MiB downloads, 4096 px a
+side, PNG/JPEG/GIF/WebP) and every test behind them are in
+<a href="reply-pictures.html">Pictures in replies</a>. In the web chat a gallery tile that
+shows its picture opens an enlarged view (Escape or <strong>Close</strong> closes it); a
+picture is fetched only when it comes within 400 px of the visible page, and
+the page's image policy stays <code>img-src &#x27;self&#x27; data:</code>
+(<code>web/src/openui/components/ReplyPicture.svelte</code>,
+<code>web/src/openui/components/ImageGallery.svelte</code>,
+<code>web/tests/openui_images.test.ts</code>). The terminal side is in
+<a href="tui-markdown-rendering.html#pictures-in-replies">Transcript rendering</a>.</p>
+<p><code>TagBlock</code> colours a status word by meaning: <code>pushed</code> is green, <code>blocker</code> red,
+<code>needs review</code> amber. The palette is the same one the terminal uses.</p>
+<h3 id="data">Data<a class="prose-anchor" href="#data" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Component</th><th>Arguments</th><th>What it draws</th></tr></thead><tbody><tr><td><code>Table</code> / <code>Col</code></td><td><code>columns</code> / <code>label, data, type?</code></td><td>a results table (200 rows, then a note)</td></tr><tr><td><code>MetricIndicatorInline</code></td><td><code>value, subtext?, trend?</code></td><td>a headline number, a trend, a caption</td></tr><tr><td><code>MetricIndicatorWithStrikethrough</code></td><td><code>value, subtext?, previousValue?, trend?</code></td><td>the same with the old number struck through</td></tr><tr><td><code>ListBlock</code> / <code>ListItem</code></td><td><code>items, variant?, size?</code> / <code>title, subtitle?, image?, actionLabel?, action?</code></td><td>numbered or image rows; a row with an action is a button</td></tr><tr><td><code>FollowUpBlock</code> / <code>FollowUpItem</code></td><td><code>items</code> / <code>text</code></td><td>suggested next messages; a click sends that text</td></tr></tbody></table></div>
+<p><code>value</code> and <code>previousValue</code> are strings the model has already formatted
+(<code>&quot;1,311&quot;</code>, <code>&quot;424 KB&quot;</code>, <code>&quot;46%&quot;</code>); the client never re-formats a number the agent
+wrote. A trend is <code>{ direction: &quot;up&quot; | &quot;down&quot;, value: 12 }</code> and means percent.</p>
+<h3 id="forms">Forms<a class="prose-anchor" href="#forms" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Component</th><th>Arguments</th><th>Value stored</th></tr></thead><tbody><tr><td><code>Form</code></td><td><code>name, buttons, fields?</code></td><td>the container: 12 fields, 4 buttons</td></tr><tr><td><code>FormControl</code></td><td><code>label, input, hint?</code></td><td>a labelled field; the label is the summary's name</td></tr><tr><td><code>Input</code></td><td><code>name, placeholder?, type?, rules?, value?</code></td><td>text; a <code>password</code> type is drawn as a plain text field</td></tr><tr><td><code>TextArea</code></td><td><code>name, placeholder?, rows?, rules?, value?</code></td><td>text (2–12 rows)</td></tr><tr><td><code>Select</code> / <code>SelectItem</code></td><td><code>name, items, placeholder?, rules?, value?, size?</code> / <code>value, label</code></td><td>the chosen item's value</td></tr><tr><td><code>CheckBoxGroup</code> / <code>CheckBoxItem</code></td><td><code>name, items, rules?, value?</code> / <code>label, description, name, defaultChecked?</code></td><td>a map of item name to checked</td></tr><tr><td><code>RadioGroup</code> / <code>RadioItem</code></td><td><code>name, items, defaultValue?, rules?, value?</code> / <code>label, description, value</code></td><td>the chosen item's value</td></tr><tr><td><code>SwitchGroup</code> / <code>SwitchItem</code></td><td><code>name, items, variant?, value?</code> / <code>label?, description?, name, defaultChecked?</code></td><td>a map of item name to on</td></tr><tr><td><code>Slider</code></td><td><code>name, variant, min, max, step?, defaultValue?, label?, rules?, value?</code></td><td>the number(s) the handles sit on</td></tr><tr><td><code>DatePicker</code></td><td><code>name, mode?, rules?, value?</code></td><td><code>YYYY-MM-DD</code>, or <code>[start, end]</code></td></tr><tr><td><code>Chips</code> / <code>ChipItem</code></td><td><code>name, type?, items?, rules?, defaultValue?</code> / <code>value, label, icon?, disabled?</code></td><td>one value, or the chosen values</td></tr><tr><td><code>OptionCards</code> / <code>OptionCard</code></td><td><code>name, type?, items?, rules?, defaultValue?</code> / <code>value, title, subtitle?, topContent?, disabled?</code></td><td>one value, or the chosen values</td></tr><tr><td><code>Button</code> / <code>Buttons</code></td><td><code>label, action?, variant?</code> / <code>buttons, direction?</code></td><td>the press that sends</td></tr></tbody></table></div>
+<p><code>rules</code> is the same object everywhere: <code>{required: true, email: true, min: 8, maxLength: 100, pattern: &quot;^…&quot;}</code>. In the web chat the client shows the error when a
+form button is pressed ("blocker"); the agent never writes error text. A group
+field's <code>required</code> means "at least one chosen".</p>
+<h3 id="charts">Charts<a class="prose-anchor" href="#charts" aria-label="Link to this section">#</a></h3>
+<p>Seven chart components, with the official names and argument order. The web draws
+SVG, with the value on hover (tap on a phone). The terminal draws blocks and
+braille. Both read the same block, so a chart written for one client works in the
+other.</p>
+<div class="prose-table"><table><thead><tr><th>Component</th><th>Arguments</th><th>What the terminal draws</th></tr></thead><tbody><tr><td><code>BarChart</code></td><td><code>labels, series, variant?, xLabel?, yLabel?, height?, stackGroups?</code></td><td>eighth-block columns over a category axis; at 40 columns or fewer, one row per label</td></tr><tr><td><code>LineChart</code></td><td><code>labels, series, variant?, xLabel?, yLabel?, height?</code></td><td>a braille polyline over a category axis</td></tr><tr><td><code>AreaChart</code></td><td><code>labels, series, variant?, xLabel?, yLabel?, height?</code></td><td>the same line, filled down to the baseline</td></tr><tr><td><code>PieChart</code></td><td><code>labels, values, variant?, appearance?</code></td><td>one labelled percentage bar per slice; the total is in the heading when the chart has one</td></tr><tr><td><code>HorizontalBarChart</code></td><td><code>labels, series, variant?, xLabel?, yLabel?</code></td><td>one row per label: name, bar, value</td></tr><tr><td><code>RadarChart</code></td><td><code>labels, series</code></td><td>a table of axes, with a bar per series on each row</td></tr><tr><td><code>ScatterChart</code></td><td><code>datasets, xLabel?, yLabel?</code></td><td>braille dots over numeric x and y axes</td></tr></tbody></table></div>
+<p><code>PieChart</code> also still accepts the older payload <code>PieChart([Slice(&quot;a&quot;, 1), …])</code>
+where the first argument holds <code>Slice</code> components instead of plain labels.</p>
+<p>The data components are virtual: they only ever appear inside a chart.</p>
+<div class="prose-table"><table><thead><tr><th>Component</th><th>Arguments</th></tr></thead><tbody><tr><td><code>Series</code></td><td><code>category, values</code></td></tr><tr><td><code>Slice</code></td><td><code>category, value</code></td></tr><tr><td><code>ScatterSeries</code></td><td><code>name, points</code></td></tr><tr><td><code>Point</code></td><td><code>x, y, z?</code></td></tr></tbody></table></div>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">openui</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>requests = BarChart([&quot;Mon&quot;,&quot;Tue&quot;,&quot;Wed&quot;,&quot;Thu&quot;,&quot;Fri&quot;,&quot;Sat&quot;,&quot;Sun&quot;], [Series(&quot;requests&quot;, [42,58,35,71,64,22,18])], &quot;grouped&quot;, &quot;day&quot;, &quot;requests&quot;)</code></pre></div>
+<p>A terminal at 80 columns draws that as:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Requests per day · requests                                             BarChart
+90┤
+  ┤                                    ▁▁▁▁
+70┤                                    ████       ▃▃▃▃
+  ┤              ▆▆▆▆                  ████       ████
+50┤   ▂▂▂▂       ████                  ████       ████
+  ┤   ████       ████       ▄▄▄▄       ████       ████
+30┤   ████       ████       ████       ████       ████       ▂▂▂▂
+  ┤   ████       ████       ████       ████       ████       ████       ▆▆▆▆
+10┤   ████       ████       ████       ████       ████       ████       ████
+ 0┼─────────────────────────────────────────────────────────────────────────────
+       Mon        Tue        Wed        Thu        Fri        Sat        Sun
+   day</code></pre></div>
+<p>and at 40 columns, where seven columns per category is too thin to read, it turns
+on its side:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Requests per day · requests     BarChart
+Mon ████████████████████              42
+Tue ███████████████████████████       58
+Wed ████████████████                  35
+Thu █████████████████████████████████ 71
+Fri ██████████████████████████████    64
+Sat ██████████                        22
+Sun ████████                          18</code></pre></div>
+<h4 id="how-each-shape-is-drawn">How each shape is drawn<a class="prose-anchor" href="#how-each-shape-is-drawn" aria-label="Link to this section">#</a></h4>
+<ul class="prose-list--rows"><li><strong>Bars</strong> use the eighth-block ladder <code>▁▂▃▄▅▆▇█</code>, so a 42 and a 44 differ on
+screen. A chart with more than one series groups the bars within a category (or
+stacks them with <code>variant: &quot;stacked&quot;</code>); a legend under the plot names each
+series in its own colour — a single-series cartesian chart is named by the
+heading instead. On the web, <code>stackGroups</code> (web-only) lets series sharing an id
+share a bar in grouped mode, and negative bars hang below the baseline. Dense
+category labels thin out rather than overlap.</li><li><strong>Lines and areas</strong> are braille, 2x4 dots per cell: a 70-column plot is 140 dots
+wide, so a slope stays a slope. A <code>null</code> value breaks the line instead of
+bridging a gap the data does not have. <code>variant: &quot;step&quot;</code> draws axis-aligned
+segments; <code>natural</code> is drawn straight in the terminal, because smoothing is
+below what a cell can show. The web (only) draws <code>natural</code> as a smooth
+Catmull-Rom curve, and an area closes its path on the zero baseline.</li><li><strong>A pie</strong> is percentage bars in the terminal, not a ring: a terminal has no
+corner worth drawing a circle in, and a 2% slice still gets a visible mark.
+Percentages come from the values and always add up to 100. The web draws a
+full pie or donut with one arc per slice; its legend sits below the chart, or
+beside the donut above 380 px, and carries the shares. A slice with more than
+the six palette entries cycles the colours.</li><li><strong>A radar</strong> is a table of axes with a bar per series, scaled to that axis'
+strongest value: it keeps the comparison the radar exists for, which is "which
+series is ahead on which axis". Ten axes are drawn; beyond that the rest are
+named in one note ("10 of 13 shown") and stay out of the table and the CSV too,
+so the picture and the copied data agree. The web draws four rings, one spoke
+per axis and a closed polygon per series.</li><li><strong>A scatter</strong> is braille dots over numeric axes, with the x range's ends and
+midpoint under the plot. <code>z</code> is the bubble size on the web (sized inside a
+bounded range); a cell has no size, so the terminal keeps <code>z</code> in the data and
+does not draw it. A point outside its chart shows its own data as text.</li><li><strong>Colours</strong> in the terminal come from the TUI theme in series order — accent,
+heading, success, warning, error, link, then two syntax colours — so a chart
+inside a quote or a card matches the text around it. On the web, colour follows
+series order in the card — accent, violet, ok, warn, err, accent/ok blend — so
+two charts listing the same series in the same order match. A theme that leaves
+a token unset paints that series in the terminal default.</li></ul>
+<p>Web interaction and web-only props: each chart is inline SVG with the value on
+hover, on tap, and on <code>←</code>/<code>→</code> once the chart is focused (one tab stop per chart;
+<code>Esc</code> closes the tooltip). The tooltip stays inside the card at both edges. A
+chart carries a <strong>Data</strong> toggle and <strong>Copy CSV</strong> button, the web faces of the
+terminal's <code>t</code> and <code>y</code>. <code>height</code> is honoured on the web and clamped to 120–480 px;
+the terminal ignores it. <code>stackGroups</code> and smooth <code>natural</code> lines are web-only.
+The charts add +28.2 kB JS (+9.85 kB gzip) and +5.1 kB CSS (+1.24 kB gzip) and use
+no chart library.</p>
+<h4 id="reading-the-numbers-t-and-y">Reading the numbers: <code>t</code> and <code>y</code><a class="prose-anchor" href="#reading-the-numbers-t-and-y" aria-label="Link to this section">#</a></h4>
+<p>In the terminal, press <code>t</code> on a chart to see its data as a table, and <code>y</code> to copy
+it as CSV (<code>Enter</code> on a focused chart copies the CSV too). In the web, press the
+<strong>Data</strong> toggle and <strong>Copy CSV</strong>. Both are the same rows the drawing used,
+including the values the picture could not show: every category, every series,
+and a pie's computed percentage.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Label,requests
+Mon,42
+Tue,58
+...</code></pre></div>
+<p>The CSV is RFC 4180 with CRLF row endings and the same column names in both
+clients (<code>Label</code>, then one column per series; <code>Slice,Value,Percent</code> for a pie;
+<code>Series,x,y</code> plus <code>z</code> when any point carries one, for a scatter), so a file
+copied in one client is byte-identical to the other's.</p>
+<h4 id="falling-back-to-text">Falling back to text<a class="prose-anchor" href="#falling-back-to-text" aria-label="Link to this section">#</a></h4>
+<p>A chart that cannot be drawn at all shows its data as text instead of an empty
+box. In the terminal that is a pane narrower than 24 columns, a chart whose
+categories cannot each have two columns, a pie whose values add up to zero, a
+radar with fewer than three axes, or a chart with no data at all (which prints
+<code>BarChart: no data</code> and its kind). In the web it is "No data to chart." plus the
+values; a pie with no positive value lists "label value (n%)"; a radar with fewer
+than three axes lists its data. A data component placed outside its chart shows
+its own data as text too.</p>
+<p>In the terminal a wide list-shaped chart is cut with a note ("16 of 60 shown"),
+and on the web labels over the bound are truncated with a note; the full data is
+still in <code>t</code>/<code>y</code> and in the Data table and Copy CSV.</p>
+<h4 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h4>
+<p>The limits are the same in both clients: 60 labels, 6 series, 240 values per
+series, 6 scatter datasets with 240 points per dataset and 500 points per chart,
+24 pie slices, 10 radar axes, and 40 characters (web) or 40 cells (terminal) per
+label. The terminal also clamps a plot to between 24 and 200 columns, and the web
+clamps <code>height</code> to 120–480 px. The web numbers live in <code>LIMITS</code> in
+<code>web/src/openui/tier1.ts</code>; the terminal numbers are the constants in
+<code>internal/tui2/widgets/chart/chart.go</code> (<code>MaxLabels</code>, <code>MaxSeries</code>, <code>MaxValues</code>,
+<code>MaxDatasets</code>, <code>MaxPoints</code>, <code>MaxScatterPoints</code>, <code>MaxSlices</code>, <code>MaxAxes</code>,
+<code>MaxLabelCells</code>, <code>MinWidth</code>, <code>MaxWidth</code>), and <code>TestContractBounds</code> pins both
+tables to each other.</p>
+<p>A label is cleaned before it is drawn, so an escape sequence, a control character
+or a bidi override in agent text paints as a replacement character (or is stripped
+on the web).</p>
+<h4 id="tests-that-prove-the-charts">Tests that prove the charts<a class="prose-anchor" href="#tests-that-prove-the-charts" aria-label="Link to this section">#</a></h4>
+<ul class="prose-list--rows"><li><code>internal/tui2/widgets/chart/chart_test.go</code> — <code>TestRenderGolden</code> freezes every
+kind at 80 and 40 columns.</li><li><code>internal/tui2/widgets/chart/bounds_test.go</code> — <code>TestRenderFitsEveryWidth</code>,
+<code>TestTableBounds</code>, <code>TestLabelBounds</code>, <code>TestContractBounds</code>,
+<code>TestAgentStringsAreInert</code>, <code>FuzzRender</code>.</li><li><code>internal/tui2/widgets/chart/degenerate_test.go</code> — <code>TestAllZeroBars</code>,
+<code>TestSinglePointLine</code>, <code>TestSinglePointScatter</code>, <code>TestNegativeBars</code>,
+<code>TestNegativeLine</code>, <code>TestMissingValues</code>, <code>TestPieZeroTotal</code>,
+<code>TestRadarTooFewAxes</code>, <code>TestNoData</code>, <code>TestTooManyCategoriesFallsBack</code>.</li><li><code>internal/tui2/widgets/chart/braille_test.go</code> — <code>TestDotsCellBits</code>,
+<code>TestDotsFullCell</code>, <code>TestDotsLineHasNoHoles</code>, <code>TestDotsFillBelow</code>,
+<code>TestDotsOutOfRange</code>.</li><li><code>internal/tui2/widgets/chart/table_test.go</code> — <code>TestTableShapes</code>,
+<code>TestTableKeepsGaps</code>, <code>TestCSV</code>, <code>TestCSVPieHasPercent</code>,
+<code>TestFallbackIsDataNotNothing</code>, <code>TestRadarAxisCap</code>.</li><li><code>internal/tui2/widgets/chart/format_test.go</code>,
+<code>internal/tui2/widgets/chart/theme_test.go</code> — percentages, ticks, cell
+formatting and <code>TestDefaultThemeResolvesTokens</code> for the series colours.</li><li><code>internal/tui2/widgets/markdown/openui_parity_test.go</code> —
+<code>TestChartTableViewCarriesTheValues</code>; and
+<code>internal/tui2/widgets/markdown/openui_security_test.go</code> —
+<code>TestOpenUIChartIgnoresNonFiniteValues</code>.</li><li><code>web/tests/openui_charts.test.ts</code> — the chart ceilings read from the shared
+<code>LIMITS</code>, over-bound truncation, label sanitising, finite numbers, percentage
+and tick math, tooltip bounds, series/pie/scatter parsing, bar/line/area/pie/
+horizontal/radar/scatter geometry, CSV, and the text fallbacks.</li><li><code>web/tests/openui_charts_render.test.ts</code> — SSR markup, escaping, legend
+placement, height clamping, the tooltip wiring ("the tooltip is wired for
+hover, tap and the arrow keys, and announced"), <code>Data</code>/Copy CSV buttons, the
+panel parser against the taught chart programs, and the library pointing at
+the real chart components.</li></ul>
+</section>
+<section class="prose-section"><h2 id="in-the-terminal-keys-and-rendering">In the terminal: keys and rendering<a class="prose-anchor" href="#in-the-terminal-keys-and-rendering" aria-label="Link to this section">#</a></h2>
+<p>The terminal draws every component from the same program the web chat draws. The
+full rendering reference — tables, malformed-block recovery, <code>@ToComposer</code>, and
+row layout at narrow widths — is in <code>docs/tui-markdown-rendering.md</code>.</p>
+<h3 id="working-a-block-with-the-keyboard">Working a block with the keyboard<a class="prose-anchor" href="#working-a-block-with-the-keyboard" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><strong><code>Alt+B</code> enters the newest block</strong> (<code>tui.openui.focus</code>, rebindable — see
+<code>docs/keybindings.md</code>); it focuses the block's first control, and a second
+<code>Alt+B</code> leaves. <code>Esc</code> also leaves the block and hands the keyboard back to the
+composer. A click on any control focuses it the same way.</li><li><strong><code>Tab</code> and <code>Shift+Tab</code></strong> move between the controls currently on screen, in
+screen order. A control inside a hidden tab panel or a folded accordion section
+is not in the list, because it is not on screen; working a block can change
+what is on screen and the focus follows it.</li><li><strong>Arrow keys</strong> change the value of a <em>grouped</em> control — tabs, a radio group, a
+select, option cards, a slider, and an accordion (where they fold one section
+and open the next). On every other control they move the focus to the previous
+or next control. A slider moves by its <code>step</code> and clamps to <code>min</code>/<code>max</code>; a
+select, radio group and tab strip wrap around their choices.</li><li><strong><code>Space</code> and <code>Enter</code></strong> run the focused control's own gesture: tick a checkbox,
+flip a switch, choose a chip or a card, open or fold an accordion section,
+press a button, run a follow-up, open an image. In a text field <code>Space</code> types a
+space instead, because the field takes typing.</li><li><strong>Typing</strong> goes into the focused text field, text area or date. A date accepts
+digits and the separators <code>-</code>, <code>/</code> and <code>.</code> only. <code>Backspace</code> and <code>Delete</code> remove
+the last character; nothing moves a caret inside a field, because the field is
+a value, not a document.</li><li><strong><code>t</code> and <code>y</code></strong> on a focused chart: <code>t</code> switches between the plot and its
+numbers, <code>y</code> copies its CSV (<code>Enter</code> on a chart copies the CSV too). <code>y</code> on a
+focused code block copies its source.</li><li><strong>Nothing is sent on its own.</strong> A field only holds its answer in the block;
+the button that follows carries the reader's answers (<code>Label: value</code>, one per
+answered field) and only a press sends or fills the composer. A follow-up sends
+its own text verbatim; the <code>{}</code> caret marker is a button's <code>@ToComposer</code> rule
+and means nothing to a follow-up.</li></ul>
+<p>Per component: tabs switch with the arrows; an accordion opens and folds with
+<code>Enter</code>/<code>Space</code> and the arrows; steps, callouts, tags and plain lists are display
+text with no focusable control; a code block copies its source with <code>y</code>,
+<code>Enter</code>/<code>Space</code> or a click; an image opens its larger view with <code>Enter</code>/<code>Space</code>
+while pictures load (its address in the browser while they are off), loads its
+site with <code>Enter</code>/<code>Space</code> or a click when it asks, and opens its address in the
+browser with <code>o</code> or a click when the address is a web address; a list row with an action, a button and a follow-up all send
+or fill on <code>Enter</code>/<code>Space</code> or click; text fields, text areas and dates take
+typing and <code>Backspace</code>; selects, radio groups and sliders step with the arrows;
+checkboxes, switches, chips and option cards choose with <code>Space</code>/<code>Enter</code>; and
+a chart answers to <code>Tab</code>/<code>Shift+Tab</code> and the arrows to reach and pass it,
+<code>Space</code>/<code>Enter</code> to copy its CSV, <code>t</code> to switch between plot and table, and <code>y</code> to
+copy its CSV.</p>
+<p>The focus and the answers are the entry's own state, keyed by a hash of each
+block's source (FNV-1a, <code>openUIBlockKey</code>), so a repaint, a resize, a relayout or a
+scrolled-away block does not lose them. If a block disappears the focus ends
+there instead of eating the next keystroke. Every key belongs to the block while
+it is focused, except the quit chord (<code>Ctrl+D</code>), which always quits, and the
+<code>app.input.clear</code> binding (<code>Esc</code>), which leaves the block.</p>
+<h3 id="what-the-terminal-draws">What the terminal draws<a class="prose-anchor" href="#what-the-terminal-draws" aria-label="Link to this section">#</a></h3>
+<p>At 40 columns a block still shows every value: a tab strip drops its key legend,
+a table cell wraps, a step's details move under the step, a form's label column
+narrows and a wide label goes on its own row, an image gallery puts one tile per
+row (one row of up to three once its pictures load), a bar chart prints one row per label, and every row is measured in cells so a
+wide glyph cannot spill. No row is ever clipped: an inset panel — a tab's body, an
+accordion's — wraps in the columns it has left after its indent.</p>
+<p>A loaded picture is drawn with the terminal's graphics protocol (kitty, iTerm2 or
+sixel; at most six per screen) over a half-block preview, or as the half-block
+preview alone on other terminals, at most 12 rows tall; the protocol table is in
+<a href="tui-markdown-rendering.html#pictures-in-replies">Transcript rendering</a>. Until it
+loads, while pictures are off, when it fails, or with <code>NO_COLOR</code> set, an image is
+a framed tile: its alt text on the rule, two rows of a colour picked from the
+image's own address, and every cell linked to the address. Unsafe schemes
+(<code>javascript:</code>, <code>file:</code>, <code>blob:</code>, SVG data URLs) never become a link; the alt text
+is shown instead.</p>
+<p>Charts are drawn by <code>internal/tui2/widgets/chart</code>: eighth-block bars, braille
+lines and areas, points for a scatter, percentage bars for a pie and a table for
+a radar. A value the model wrote as <code>null</code> is a gap, never a zero. When the plot
+has a heading row (a title or a y-axis caption) its corner tag names the chart.</p>
+<h3 id="what-proves-the-terminal">What proves the terminal<a class="prose-anchor" href="#what-proves-the-terminal" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/tui2/widgets/markdown/openui_parity_test.go</code> — every component in
+<code>web/src/openui/library.ts</code> has a terminal renderer, one program per component
+renders at 80 and at 40 columns with its text on screen, and each chart's table
+view carries its values.</li><li><code>internal/tui2/app/openui_state_test.go</code> — <code>TestNoOpenUIValueLeavesWithoutAPress</code>,
+<code>TestOpenUITabStripSwitchesWithTheArrowKeys</code>,
+<code>TestOpenUIAccordionOpensAndFoldsWithEnter</code>,
+<code>TestOpenUIFormSendCarriesTheAnswersOnScreen</code>,
+<code>TestOpenUIFormSummaryIsWhatTheScreenShows</code>, <code>TestOpenUIFollowUpSendsItsOwnText</code>,
+<code>TestOpenUIClickTogglesAControl</code>,
+<code>TestOpenUIEscapeLeavesTheBlockAndTheComposerTakesTheKeyboard</code>,
+<code>TestOpenUIQuitStillWorksFromAFocusedBlock</code>,
+<code>TestOpenUIFocusSurvivesARepaint</code>.</li><li><code>internal/tui2/app/openui_composer_test.go</code> — <code>TestOpenUIComposerPrefill</code>,
+<code>TestOpenUIComposerClickKeepsTheDraft</code>,
+<code>TestOpenUIComposerButtonPrefillsTheDraftAndCaret</code>.</li><li><code>internal/tui2/widgets/markdown/openui_security_test.go</code> —
+<code>TestOpenUILabelsCarryNoControlCharacters</code>,
+<code>TestOpenUIFollowUpSendsItsTextVerbatim</code>, <code>TestOpenUIImagesOnlyLinkSafeSchemes</code>,
+<code>TestOpenUIGalleryObjectsKeepUnsafeTilesAsText</code>,
+<code>TestOpenUIBlocksStopAtTheirBounds</code>, <code>TestOpenUIChartIgnoresNonFiniteValues</code>.</li><li><code>internal/tui2/widgets/markdown/openui_test.go</code> — parser repair and fallbacks
+(<code>TestOpenUIMalformedBlocksStillRender</code>, <code>TestOpenUIGarbageBlockFallsBackToRaw</code>,
+<code>TestOpenUIReferenceExpansionIsBounded</code>), the bare block
+(<code>TestOpenUIBareBlock</code>) and the fill button (<code>TestOpenUIComposerButtonFillsTheDraft</code>).</li></ul>
+<p>Captures at 80 and 40 columns of one block holding every component were taken
+from the renderer; the parity test is the regression net that keeps taking them.</p>
+</section>
+<section class="prose-section"><h2 id="bounds">Bounds<a class="prose-anchor" href="#bounds" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Thing</th><th>Ceiling</th></tr></thead><tbody><tr><td>tabs / accordion sections</td><td>12</td></tr><tr><td>children of one card or stack</td><td>50</td></tr><tr><td>steps</td><td>24</td></tr><tr><td>tags</td><td>60</td></tr><tr><td>list rows, follow-ups, gallery images, option cards</td><td>50, 12, 24, 24</td></tr><tr><td>chips / select options</td><td>40 / 200</td></tr><tr><td>table rows / table columns</td><td>200 / 24</td></tr><tr><td>fields / buttons in a form</td><td>12 / 4</td></tr><tr><td>one authored string / one label</td><td>4000 / 200 characters</td></tr><tr><td>code block</td><td>20 000 characters, 400 lines</td></tr><tr><td>summary line / summary lines</td><td>200 characters / 12 lines</td></tr><tr><td>chart labels</td><td>60</td></tr><tr><td>chart series</td><td>6</td></tr><tr><td>values per chart series</td><td>240</td></tr><tr><td>scatter datasets / points per dataset / points per chart</td><td>6 / 240 / 500</td></tr><tr><td>pie slices / radar axes</td><td>24 / 10</td></tr><tr><td>chart label</td><td>40 characters (web) / 40 cells (terminal)</td></tr><tr><td>chart height (web only)</td><td>120–480 px, clamped; ignored in the terminal</td></tr><tr><td>terminal plot width</td><td>24–200 columns; below 24 the data is drawn as text</td></tr></tbody></table></div>
+<p>Numeric inputs are <code>Number.isFinite</code>-checked, enums fall back to a safe member,
+and every string is stripped of control characters and bidi overrides before it
+is drawn. A block nested deeper than 24 levels is drawn as text instead of being
+parsed, so a pathological program cannot exhaust the client. The web
+bounds are the <code>LIMITS</code> object in <code>web/src/openui/tier1.ts</code>; the terminal chart
+bounds are the constants in <code>internal/tui2/widgets/chart/chart.go</code>, pinned to the
+same numbers by <code>TestContractBounds</code>.</p>
+</section>
+<section class="prose-section"><h2 id="on-a-phone-and-from-the-keyboard">On a phone, and from the keyboard<a class="prose-anchor" href="#on-a-phone-and-from-the-keyboard" aria-label="Link to this section">#</a></h2>
+<p>At 390 px wide the card goes to one column, buttons stack, chips and rows reach
+44 px, and the gallery is one image per row. Charts shrink to the card width and
+thin their axis labels instead of overlapping. Nothing depends on hover: every
+hover state has a focus state, and every click target is a real button or a real
+form control, so <code>Tab</code> reaches it and <code>Enter</code>/<code>Space</code> activates it.</p>
+</section>
+<section class="prose-section"><h2 id="where-this-lives">Where this lives<a class="prose-anchor" href="#where-this-lives" aria-label="Link to this section">#</a></h2>
+<ul><li><code>web/src/openui/library.ts</code> — the component definitions the agent is taught.</li><li><code>web/src/openui/components/</code> — one Svelte component per name.</li><li><code>web/src/openui/components/charts/</code> — the web chart components, scenes and
+frame.</li><li><code>web/src/openui/tier1.ts</code> — bounds, text rules and the image source rule.</li><li><code>web/src/openui/formrules.ts</code> — validation and the form summary.</li><li><code>web/src/openui/action.ts</code>, <code>target.ts</code> — what a button press means.</li><li><code>internal/app/openui_prompt.go</code> — the prompt text, kept in step with the library
+by <code>TestOpenUIPromptMatchesTheWebLibrary</code>.</li><li><code>internal/tui2/widgets/markdown/openui*.go</code> — the terminal renderer and its
+control registry.</li><li><code>internal/tui2/app/openui_state.go</code> — the terminal's keyboard and click handler;
+<code>internal/tui2/widgets/chart/</code> — the terminal chart drawing, table and CSV.</li></ul>
+</section>
+<section class="prose-section"><h2 id="tests-that-prove-it">Tests that prove it<a class="prose-anchor" href="#tests-that-prove-it" aria-label="Link to this section">#</a></h2>
+<ul><li><code>web/tests/openui_tier1.test.ts</code> — every component renders from a real block;
+bounds, text escaping, the image source rule.</li><li><code>web/tests/openui_tier1_interact.test.ts</code> — no field can send, no <code>{@html}</code>,
+focus rings, the 480 px block, classes that exist.</li><li><code>web/tests/openui_tier1_partial.test.ts</code> — half-written blocks never throw.</li><li><code>web/tests/openui_tier1_security.test.ts</code> — the K6 review's findings: a
+follow-up never carries form answers, a summary line cannot forge a second
+line, an object action cannot smuggle parameters, deep nesting falls back,
+every limit reaches the DOM, a hidden payload is shown, duplicate names are
+refused and forms are scoped apart.</li><li><code>web/tests/openui_form.test.ts</code>, <code>openui_composer.test.ts</code>,
+<code>openui_render.test.ts</code> — validation, the composer fill, the parser entry.</li><li><code>web/tests/openui_charts.test.ts</code>, <code>openui_charts_render.test.ts</code> — chart
+bounds, geometry, scales, CSV, fallbacks, SSR markup, escaping, tooltip, and
+the Data/Copy CSV buttons (detailed in "Tests that prove the charts").</li><li>Go: <code>TestOpenUIPromptMatchesTheWebLibrary</code> (prompt and library cannot drift);
+<code>internal/tui2/widgets/chart/</code> tests and the terminal renderer's own tests
+(detailed in "Tests that prove the charts" and "What proves the terminal").</li></ul>
+</section>
+<section class="prose-section"><h2 id="try-it-without-a-daemon">Try it without a daemon<a class="prose-anchor" href="#try-it-without-a-daemon" aria-label="Link to this section">#</a></h2>
+<p><code>web/src/openui/preview.html</code> renders the demo block — every component, both
+themes — from <code>demo.ts</code>:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>cd web &amp;&amp; bun run dev --open /src/openui/preview.html</code></pre></div>
+<p>Add <code>?theme=dark</code> for the dark palette and <code>?only=refund</code> for the small refund
+form instead of the tier‑1 tour.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="reply-pictures.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Pictures in replies</span></a></li><li><a class="rel__item" href="tui-markdown-rendering.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Transcript rendering in the TUI</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="reply-pictures.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Pictures in replies</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="notifications.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Notifications</span></a><a class="pager__link pager__link--next" href="curios.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Curios</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#nothing-is-sent-on-its-own" data-toc-link><span class="toc__n mono">01</span><span>Nothing is sent on its own</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-two-clients-share" data-toc-link><span class="toc__n mono">02</span><span>What the two clients share</span></a></li><li class="toc__item toc__item--2"><a href="#interaction-how-a-value-reaches-the-agent" data-toc-link><span class="toc__n mono">03</span><span>Interaction: how a value reaches the agent</span></a></li><li class="toc__item toc__item--2"><a href="#the-components" data-toc-link><span class="toc__n mono">04</span><span>The components</span></a></li><li class="toc__item toc__item--3"><a href="#layout" data-toc-link><span>Layout</span></a></li><li class="toc__item toc__item--3"><a href="#content" data-toc-link><span>Content</span></a></li><li class="toc__item toc__item--3"><a href="#data" data-toc-link><span>Data</span></a></li><li class="toc__item toc__item--3"><a href="#forms" data-toc-link><span>Forms</span></a></li><li class="toc__item toc__item--3"><a href="#charts" data-toc-link><span>Charts</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-terminal-keys-and-rendering" data-toc-link><span class="toc__n mono">05</span><span>In the terminal: keys and rendering</span></a></li><li class="toc__item toc__item--3"><a href="#working-a-block-with-the-keyboard" data-toc-link><span>Working a block with the keyboard</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-terminal-draws" data-toc-link><span>What the terminal draws</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-the-terminal" data-toc-link><span>What proves the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#bounds" data-toc-link><span class="toc__n mono">06</span><span>Bounds</span></a></li><li class="toc__item toc__item--2"><a href="#on-a-phone-and-from-the-keyboard" data-toc-link><span class="toc__n mono">07</span><span>On a phone, and from the keyboard</span></a></li><li class="toc__item toc__item--2"><a href="#where-this-lives" data-toc-link><span class="toc__n mono">08</span><span>Where this lives</span></a></li><li class="toc__item toc__item--2"><a href="#tests-that-prove-it" data-toc-link><span class="toc__n mono">09</span><span>Tests that prove it</span></a></li><li class="toc__item toc__item--2"><a href="#try-it-without-a-daemon" data-toc-link><span class="toc__n mono">10</span><span>Try it without a daemon</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

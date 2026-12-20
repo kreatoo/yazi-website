@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Notifications in the terminal — Yazi docs</title>
+<meta name="description" content="The terminal UI is one of the clients of the daemon&#x27;s notification router (notifications.md explains what is sent, where and when)." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html" aria-current="page">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#terminal">The terminal UI</a>
+      </nav>
+      <h1 class="docs__title">Notifications in the terminal</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#terminal">The terminal UI</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>12 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>6</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/tui-notifications.md" rel="noopener">docs/tui-notifications.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#opening-the-page"><span class="toc__n mono">01</span><span>Opening the page</span></a></li><li class="toc__item toc__item--2"><a href="#managed-by-home-manager"><span class="toc__n mono">02</span><span>Managed by home-manager</span></a></li><li class="toc__item toc__item--3"><a href="#narrow-terminals"><span>Narrow terminals</span></a></li><li class="toc__item toc__item--3"><a href="#ntfy-and-gotify"><span>ntfy and Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#send-test"><span>Send test</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-terminal-shows"><span class="toc__n mono">03</span><span>What the terminal shows</span></a></li><li class="toc__item toc__item--3"><a href="#the-method"><span>The method</span></a></li><li class="toc__item toc__item--3"><a href="#how-it-knows-you-are-looking"><span>How it knows you are looking</span></a></li><li class="toc__item toc__item--3"><a href="#what-it-will-not-do"><span>What it will not do</span></a></li><li class="toc__item toc__item--2"><a href="#presence"><span class="toc__n mono">04</span><span>Presence</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">05</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#where-the-code-and-the-tests-are"><span class="toc__n mono">06</span><span>Where the code and the tests are</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The terminal UI is one of the clients of the daemon's notification router
+(<a href="notifications.html">notifications.md</a> explains what is sent, where and when). It does three things:</p>
+<ol><li>It <strong>reports whether you are looking at it</strong>, so "Only when I'm away" works.</li><li>It <strong>shows the notifications the router addresses to it</strong>, through the terminal's own
+notification escape, or the system's notifier, and stays quiet while you are looking at it.</li><li>It has the <strong>Notifications page</strong> in <code>/settings</code>, which edits the same daemon-stored settings as
+the web UI's Notifications tab.</li></ol>
+</div>
+<section class="prose-section"><h2 id="opening-the-page">Opening the page<a class="prose-anchor" href="#opening-the-page" aria-label="Link to this section">#</a></h2>
+<p><code>/settings</code>, then the first row, <strong>Notifications</strong>; or type <code>/settings notifications</code>. Esc goes back
+to the settings list. While the settings are managed the row says so: its value reads
+<code>open · managed</code>.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>────────────────────────────────────────────────────────────────────────────────
+Settings › Notifications   shared with the web UI
+
+Where
+  Terminal               ● kitty notifications · 1 terminal open
+  ntfy                   on   ntfy.sh · yazi-k7f2q9
+  Gotify                 off
+  This browser           set in each browser
+
+What                     Browser  Terminal  ntfy  Gotify
+  Sandbox prompt         [x]      [x]       [x]    ·      default
+› Agent is blocked       [ ]      [x]       [ ]    ·
+  Agent needs input      [ ]      [ ]       [ ]    ·
+  Agent finished a task  [ ]      [ ]       [ ]    ·
+  Turn finished          [ ]      [ ]       [ ]    ·
+  Turn failed            [ ]      [ ]       [ ]    ·
+  · means that output is off.
+
+When
+  Only when I&#x27;m away     on
+  Quiet hours            off   23:00–08:00
+  Agent notifications    6 an hour per session
+
+
+
+
+  ↑↓ move · ←→ column · Space toggle · Enter edit · t test · Esc back
+────────────────────────────────────────────────────────────────────────────────</code></pre></div>
+<p>The capture uses the test sample's six events, so <code>TestNotificationsCapturesInTheDocsAreCurrent</code>
+(<code>internal/tui2/app/panels/notifications_docs_test.go</code>) can keep it current. Today's daemon lists
+two more, <em>Spec waiting for your review</em> and <em>Usage limits</em>; the longer label widens the label
+column, and the matrix of a fresh install then ends like this (ntfy and Gotify off):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>  Turn failed                   [ ]      [ ]        ·     ·
+  Spec waiting for your review  [ ]      [ ]        ·     ·
+  Usage limits                  [ ]      [ ]        ·     ·      90%, 100%
+  · means that output is off.</code></pre></div>
+<p>The page has the web UI's three sections with the same names:</p>
+<ul class="prose-list--rows"><li><strong>Where</strong> - <em>Terminal</em> (this terminal's method and how many terminals the daemon has heard
+from), <em>ntfy</em>, <em>Gotify</em>, and <em>This browser</em> ("set in each browser": the browser's permission
+belongs to the browser, so it is only a note here).</li><li><strong>What</strong> - one row per event and one column per output. The rows and the columns come from the
+daemon's list (<code>notifications.settings.get</code> -&gt; <code>catalog</code>), in its order, so an event the daemon
+adds later shows up without a terminal update. A <code>·</code> instead of <code>[ ]</code> means that output is off
+under <em>Where</em>: the cell keeps its value but cannot be changed until the output is on. A row may
+carry the daemon's hint after its label: <em>Usage limits</em> reads <code>90%, 100%</code>, the two points
+where it fires (see <a href="usage.html#the-usage-limits-notification">usage.md</a>); on a narrow page the
+hint moves to its own line when the label leaves no room (<code>TestNotificationsShowTheCategoryHint</code>,
+<code>internal/tui2/app/panels/notifications_test.go</code>).</li><li><strong>When</strong> - <em>Only when I'm away</em>, <em>Quiet hours</em> (sandbox prompts still notify), and how many
+notifications an agent may send per session per hour.</li></ul>
+</section>
+<section class="prose-section"><h2 id="managed-by-home-manager">Managed by home-manager<a class="prose-anchor" href="#managed-by-home-manager" aria-label="Link to this section">#</a></h2>
+<p>While <code>preferences.notifications</code> is set in home-manager's <code>settings</code>, the whole
+settings object is config.json's and <code>notifications.settings.put</code> is refused
+(<a href="home-manager.html#managed-settings">home-manager.md</a> has the semantics). The
+page shows it instead of letting you fight the refusal:</p>
+<ul><li>A banner under the title reads <strong>Managed by home-manager in config.json</strong>.</li><li>Every control that would change something answers with the daemon's own
+sentence - <em>notification settings are managed by config.json
+(home-manager); change them there and reload</em> - and sends no patch: Space on
+a toggle or a matrix cell, Enter on an output (the ntfy/Gotify form never
+opens), quiet hours and the per-hour rate included.</li><li><strong>Send test keeps working</strong>: <code>t</code> still sends the real test to the output
+under the cursor; the lock is about writing, not about seeing.</li><li>The hint row drops the editing keys it cannot honour (<code>↑↓ move · t test · Esc back</code>).</li></ul>
+<p>The flag arrives as <code>managed</code> on <code>notifications.settings.get</code>; a daemon from
+before it leaves the page exactly as before. Pinned by
+<code>TestManagedNotificationsBannerPaints</code>, <code>TestManagedNotificationsPageRefusesEveryPatch</code>,
+<code>TestManagedNotificationsPageStillSendsTests</code> and
+<code>TestManagedNotificationsPageHint</code> (<code>internal/tui2/app/panels/notifications_managed_test.go</code>)
+and <code>TestNotificationsPageCarriesTheManagedFlag</code>
+(<code>internal/tui2/app/managed_tui_test.go</code>).</p>
+<div class="prose-table"><table><thead><tr><th>Key</th><th>Does</th></tr></thead><tbody><tr><td>Up / Down</td><td>move between rows</td></tr><tr><td>Left / Right</td><td>in the table, move between columns; on <em>Agent notifications</em>, step the number</td></tr><tr><td>Space</td><td>switch ntfy / Gotify, or the table cell, or the away and quiet-hours rows</td></tr><tr><td>Enter</td><td>on ntfy / Gotify open the form; on <em>Quiet hours</em> type <code>HH:MM-HH:MM</code>; on <em>Agent notifications</em> type a number (1-120); in the table, same as Space</td></tr><tr><td>t</td><td>send a test to the output under the cursor</td></tr><tr><td>Esc</td><td>close a field, then the form, then go back to the settings list</td></tr></tbody></table></div>
+<p>Everything you change is sent to the daemon at once (<code>notifications.settings.put</code>, one patch per
+key press) and the page repaints from the daemon's answer. A refusal ("ntfy needs a topic") is
+shown on the page and nothing changes. A change made in the web UI or another terminal arrives as
+the daemon's <code>notifications.settings</code> event and repaints the open page without a reload.</p>
+<h3 id="narrow-terminals">Narrow terminals<a class="prose-anchor" href="#narrow-terminals" aria-label="Link to this section">#</a></h3>
+<p>Below the width the table needs (65 columns with today's eight event labels; the longest, <em>Spec waiting for your review</em>, sets it) the page does what the web
+page does on a phone: <strong>What</strong> becomes one block per event with its outputs on a line, and Left / Right
+still move between them. Values that do not fit next to their label wrap under it, and the key hint wraps
+onto a second line. Nothing is cut off, down to about 24 columns, so you can use it over SSH from a phone.
+Here is 40 columns, with the cursor on <em>Agent is blocked</em> and the Terminal column:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>────────────────────────────────────────
+Settings › Notifications
+
+Where
+  Terminal
+    ● kitty notifications · 1 terminal
+    open
+  ntfy
+    on ntfy.sh · yazi-k7f2q9 · token
+    stored
+  Gotify                 off
+  This browser
+    set in each browser
+
+What
+  Sandbox prompt  default
+    [x] Browser  [x] Terminal  [x] ntfy
+     ·  Gotify
+› Agent is blocked
+    [ ] Browser  [x] Terminal  [ ] ntfy
+     ·  Gotify
+  Agent needs input
+    [ ] Browser  [ ] Terminal  [ ] ntfy
+     ·  Gotify
+  Agent finished a task
+    [ ] Browser  [ ] Terminal  [ ] ntfy
+     ·  Gotify
+  Turn finished
+    [ ] Browser  [ ] Terminal  [ ] ntfy
+     ·  Gotify
+  Turn failed
+    [ ] Browser  [ ] Terminal  [ ] ntfy
+     ·  Gotify
+  · = that output is off
+
+When
+  Only when I&#x27;m away     on
+  Quiet hours
+    off 23:00–08:00
+  Agent notifications
+    6 an hour per session
+
+  ↑↓ move · ←→ column · Space toggle
+  Enter edit · t test · Esc back
+────────────────────────────────────────</code></pre></div>
+<p>The ntfy form at the same width:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>────────────────────────────────────────
+Settings › Notifications › ntfy
+
+› Server                 https://ntfy.sh
+  Topic                  yazi-k7f2q9
+    Anyone who knows this name can read
+    your notifications
+  Access token
+    stored, never shown
+  Titles only            on
+  Send test              (t)
+
+  ↑↓ move · Enter edit · Space toggle
+  x clear token · t test · Esc back
+────────────────────────────────────────</code></pre></div>
+<p><em>Terminal</em> has no switch of its own, and neither has <em>This browser</em>: the columns of the table decide
+which events use them (the same in the web UI). Space on the row only points you at the table.</p>
+<h3 id="ntfy-and-gotify">ntfy and Gotify<a class="prose-anchor" href="#ntfy-and-gotify" aria-label="Link to this section">#</a></h3>
+<p>Enter on the row opens the form: <em>Server</em>, <em>Topic</em> (ntfy only), <em>Access token</em> / <em>App token</em>, <em>Titles
+only</em> and <em>Send test</em>. Each field is saved when you press Enter on it.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>────────────────────────────────────────────────────────────────────────────────
+Settings › Notifications › ntfy
+
+  Server                 http://192.168.1.5:8080
+  Topic                  yazi
+    Anyone who knows this name can read your notifications
+› Access token           stored, never shown   (x) clear
+  Titles only            on   no message text is sent
+  Send test              (t)
+
+  ! Plain HTTP: the token is sent unencrypted
+
+  Access token: •••••••••▏
+  Enter save · Esc cancel
+────────────────────────────────────────────────────────────────────────────────</code></pre></div>
+<ul><li><strong>A topic is suggested</strong> when none is saved yet: <code>yazi-</code> and 24 random hex characters (from the
+operating system's random source), shown in the <em>Topic</em> row as "not saved yet" with the warning that
+anyone who knows the name can read your notifications. It is not sent until you press Enter on the
+field (which starts with it, so you can change it) or turn ntfy on with Space, which saves the topic
+together with <code>enabled</code>. The page makes one suggestion and keeps it, so what the form showed is what
+gets saved. A topic you have saved is never replaced.</li></ul>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>────────────────────────────────────────────────────────────────────────────────
+Settings › Notifications › ntfy
+
+› Server                 https://ntfy.sh
+  Topic                  yazi-0123456789abcdef01234567   not saved yet
+    Anyone who knows this name can read your notifications
+  Access token           not set (optional)
+  Titles only            on   no message text is sent
+  Send test              (t)
+
+  ↑↓ move · Enter edit · Space toggle · x clear token · t test · Esc back
+────────────────────────────────────────────────────────────────────────────────</code></pre></div>
+<ul class="prose-list--rows"><li>The <strong>token is write-only</strong>. It is typed as dots, sent once, and the page afterwards says only
+"stored, never shown". <code>x</code> on the token row removes it. The page never holds a token after you
+press Enter, and nothing about it is written to the transcript or the status row.</li><li>A server that starts with <code>http://</code> while a token is stored or being typed shows
+<strong>"Plain HTTP: the token is sent unencrypted"</strong>, the same words as the web page.</li></ul>
+<h3 id="send-test">Send test<a class="prose-anchor" href="#send-test" aria-label="Link to this section">#</a></h3>
+<p><code>t</code> on <em>Terminal</em> sends a test notification that targets <strong>this terminal</strong> (the request carries
+this terminal's client id), so it lands here and not in another terminal you have open. A test
+ignores focus, so you see the real escape even while you look at the terminal. The page says what
+happened: sent, skipped (and why: no terminal has reported yet, the output is not set up) or
+failed (with the daemon's safe error). <code>t</code> on ntfy or Gotify sends the real push.</p>
+</section>
+<section class="prose-section"><h2 id="what-the-terminal-shows">What the terminal shows<a class="prose-anchor" href="#what-the-terminal-shows" aria-label="Link to this section">#</a></h2>
+<p>When the daemon's router addresses a notification to this terminal the TUI checks, in order:</p>
+<ol><li>It is for this terminal (<code>target_client_id</code> is this process's client id) and for the terminal
+output.</li><li>It is new: an event id is shown once, an event the stream replays after a reconnect is
+ignored, and one older than five minutes is dropped.</li><li><strong>Are you looking at the terminal?</strong> If so (and it is not a test) it puts one line in the
+status row for eight seconds instead of writing an escape: "Blocked: migration - keep the old
+schema?". If you are away it uses the method below.</li></ol>
+<h3 id="the-method">The method<a class="prose-anchor" href="#the-method" aria-label="Link to this section">#</a></h3>
+<div class="prose-table"><table><thead><tr><th>Terminal</th><th>How it is recognised</th><th>Escape</th></tr></thead><tbody><tr><td>kitty</td><td><code>KITTY_WINDOW_ID</code>, <code>TERM=xterm-kitty</code>, <code>TERM_PROGRAM=kitty</code></td><td>OSC 99</td></tr><tr><td>iTerm2</td><td><code>TERM_PROGRAM=iTerm.app</code>, <code>ITERM_SESSION_ID</code>, <code>LC_TERMINAL=iTerm2</code> (this one travels over ssh)</td><td>OSC 9</td></tr><tr><td>WezTerm</td><td><code>TERM_PROGRAM=WezTerm</code>, <code>WEZTERM_PANE</code></td><td>OSC 9</td></tr><tr><td>Ghostty</td><td><code>TERM_PROGRAM=ghostty</code>, <code>TERM=xterm-ghostty</code>, <code>GHOSTTY_RESOURCES_DIR</code></td><td>OSC 9</td></tr><tr><td>rxvt-unicode, foot, mintty</td><td><code>TERM=rxvt*</code>, <code>TERM=foot*</code>, <code>TERM_PROGRAM=mintty</code></td><td>OSC 777</td></tr><tr><td>anything else, on your own machine</td><td>macOS with <code>osascript</code>, Linux with <code>notify-send</code></td><td>the system notifier</td></tr><tr><td>anything else, over SSH</td><td>-</td><td>none: the line goes into the transcript</td></tr></tbody></table></div>
+<p>Because the escape is just output, it works over SSH: the terminal on your desk shows it. The
+system notifier would notify the <em>remote</em> machine, so it is never used when <code>SSH_CONNECTION</code>,
+<code>SSH_CLIENT</code> or <code>SSH_TTY</code> is set. <code>YAZI_TERMINAL_NOTIFY</code> overrides the choice: <code>osc9</code>, <code>osc777</code>,
+<code>osc99</code>, <code>command</code> (the system notifier), <code>off</code>, or <code>auto</code> (default); use it for a terminal the
+table does not know.</p>
+<p><strong>In tmux</strong> the escape is wrapped in tmux's passthrough (<code>ESC P tmux; ... ESC \</code>), which tmux
+forwards only when you allow it (tmux 3.3 or newer):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>set -g allow-passthrough on
+set -g focus-events on</code></pre></div>
+<p>The second line makes tmux pass focus reports through, which the next section needs. tmux changes
+<code>TERM_PROGRAM</code> and sets <code>TERM</code> to its <code>default-terminal</code>, so the terminal is recognised from its own
+variables (the table's second column). foot and rxvt-unicode set none, so when no variable names the
+terminal, yazi asks tmux once at start which terminal its client runs in
+(<code>tmux display-message -p &#x27;#{client_termname}|#{client_termtype}&#x27;</code>, the terminfo name and the
+terminal's XTVERSION answer, such as <code>foot|foot(1.28.0)</code>). With several clients attached from
+different terminals, tmux answers for the one it considers current.
+GNU screen is not supported. Apple's Terminal and GNOME Terminal have no notification escape
+and use the system notifier when you are local.</p>
+<h3 id="how-it-knows-you-are-looking">How it knows you are looking<a class="prose-anchor" href="#how-it-knows-you-are-looking" aria-label="Link to this section">#</a></h3>
+<p>The terminal asks for <strong>focus reports</strong> (DECSET 1004) when it starts: it then hears when the window
+gains or loses focus. A terminal that does not send them (or tmux without <code>focus-events</code>) is judged
+by keys instead: you are "looking" for 60 seconds after your last key press or paste. The first focus
+report settles it: from then on focus decides, whatever the keys say.</p>
+<h3 id="what-it-will-not-do">What it will not do<a class="prose-anchor" href="#what-it-will-not-do" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li>Nothing from a title or body can reach the terminal as a control character: every string is
+stripped of control characters (including ESC, BEL and the C1 range), bidirectional overrides and
+invalid UTF-8, whitespace collapses, and the title is cut to 120 and the body to 600 characters
+before it is put in an escape. In OSC 777 <code>;</code> becomes <code>,</code> (it is the field separator); an OSC 9
+message that starts with a digit gets a <code>yazi:</code> prefix (some terminals read <code>9;4;</code> as progress).</li><li>The system notifier is started with arguments, never through a shell: the title and body are
+separate arguments (on macOS they are <code>argv</code> items of the script, not part of its text; for <code>notify-send</code> the body is escaped as markup, so <code>&lt;a href&gt;</code> cannot become a link), they
+follow <code>--</code>, the notifier is found once at start-up and run by its absolute path (a later change to
+<code>PATH</code> cannot swap it), the run is cut off after five seconds, and a failure says only that the notifier
+failed, not what it was given.</li></ul>
+</section>
+<section class="prose-section"><h2 id="presence">Presence<a class="prose-anchor" href="#presence" aria-label="Link to this section">#</a></h2>
+<p>The terminal tells the daemon (<code>notifications.presence</code>, kind <code>tui</code>) whether it is active and which
+session it shows: when anything changes (focus, the first key after being away, switching session),
+every 20 seconds as a heartbeat, and <code>active: false</code> when you quit. The id is stable for the
+process (<code>tui-&lt;pid&gt;-&lt;random&gt;</code>). The daemon forgets a terminal after 75 seconds of silence, so a
+crashed one stops counting by itself. A daemon without these methods is asked once, not every 20
+seconds.</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul><li>No notification when no terminal is open; that is what ntfy and Gotify are for
+(<a href="notifications.html">notifications.md</a>).</li><li>A terminal that supports an escape but has notifications switched off in the system still shows
+nothing: the escape cannot know.</li><li>The terminal output is only for events whose router answer is "terminal"; whether an event
+notifies at all is the router's call.</li></ul>
+</section>
+<section class="prose-section"><h2 id="where-the-code-and-the-tests-are">Where the code and the tests are<a class="prose-anchor" href="#where-the-code-and-the-tests-are" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Claim</th><th>Code</th><th>Proof</th></tr></thead><tbody><tr><td>Escape chosen per terminal, tmux, ssh, override</td><td><code>internal/tui2/app/termnotify/termnotify.go</code> (<code>Detect</code>)</td><td><code>TestDetectPerTerminal</code>, <code>TestDetectFallsBackToTheSystemNotifierOnlyLocally</code>, <code>TestDetectOverride</code>, <code>TestDetectInTmuxWrapsTheEscape</code>, <code>TestDetectAsksTmuxForTheClientTerminal</code>, <code>TestParseTmuxClient</code> (<code>internal/tui2/app/tmux_pane.go</code>, <code>queryTmuxClient</code>)</td></tr><tr><td>Sanitising, length caps, exact bytes, tmux wrap</td><td><code>Sanitize</code>, <code>Plan.Encode</code>, <code>TmuxWrap</code></td><td><code>TestSanitize</code>, <code>TestSanitizeCapsLength</code>, <code>TestEncodeNeverCarriesControlCharactersFromTheText</code>, <code>TestEncodeExactBytes</code>, <code>TestEncodeOSC777SemicolonsCannotSplitFields</code>, <code>TestTmuxWrap</code></td></tr><tr><td>Fallback runs with arguments, with a timeout</td><td><code>Plan.Argv</code>, <code>Exec</code></td><td><code>TestArgvNeverBuildsAShellLine</code>, <code>TestExecPassesArgumentsVerbatimWithoutAShell</code>, <code>TestExecTimesOut</code>, <code>TestExecReportsFailureWithoutTheCommandLine</code>, <code>TestNotifySendBodyIsEscapedAsMarkup</code>, <code>TestSystemNotifierIsRunByTheAbsolutePathResolvedOnce</code></td></tr><tr><td>Target, focus gate, test ignores focus, dedupe, stale, ssh</td><td><code>internal/tui2/app/notify_root.go</code></td><td><code>TestTerminalNotificationBackgroundKitty</code>, <code>...PerEmulator</code>, <code>...FocusedShowsANotice</code>, <code>...UsesKeysWhenFocusIsNotReported</code>, <code>TestTerminalTestNotificationIgnoresFocus</code>, <code>...IgnoresOtherTargetsAndOutputs</code>, <code>...DedupesReplaysAndStale</code>, <code>...SanitisesBeforeWriting</code>, <code>...FallsBackToTheSystemNotifier</code>, <code>...NeverRunsTheNotifierOverSSH</code></td></tr><tr><td>Focus reports</td><td><code>internal/tui2/term/key.go</code>, <code>tty_unix.go</code></td><td><code>TestDecoderFocusReports</code>, <code>TestDecoderFocusAmongKeys</code>, <code>TestDecoderFocusSplitAcrossReads</code>, <code>TestFocusReportingModes</code></td></tr><tr><td>Presence</td><td><code>internal/tui2/app/notify_presence.go</code></td><td><code>TestPresenceKeyWindow</code>, <code>TestPresenceFocusOverridesKeys</code>, <code>TestPresenceReportFields</code>, <code>TestPresenceReportsChangesAndHeartbeats</code>, <code>TestPresenceRunLoop</code>, <code>TestPresenceStopSendsGoodbye</code>, <code>TestRootReportsPresenceAndSaysGoodbyeOnClose</code></td></tr><tr><td>The page: keys, patches, catalog rows, masked token, http warning</td><td><code>internal/tui2/app/panels/notifications.go</code>, <code>app/commands_notifications.go</code></td><td><code>TestNotifications*</code> in <code>panels/notifications_test.go</code> and <code>commands_notifications_test.go</code>; nothing clipped from 24 to 120 columns: <code>TestNotificationsNothingIsClippedOnNarrowTerminals</code></td></tr><tr><td>The captures above</td><td>the page's own paint</td><td><code>TestNotificationsCapturesInTheDocsAreCurrent</code></td></tr></tbody></table></div></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="notifications.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Notifications</span></a></li><li><a class="rel__item" href="usage.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Usage: plan limits and token totals</span></a></li><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="notifications.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Notifications</span></a></li><li><a class="rel__item" href="tui-settings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Terminal settings</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="footer-statistics.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Footer statistics</span></a><a class="pager__link pager__link--next" href="tui-specs.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Specs in the terminal</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#opening-the-page" data-toc-link><span class="toc__n mono">01</span><span>Opening the page</span></a></li><li class="toc__item toc__item--2"><a href="#managed-by-home-manager" data-toc-link><span class="toc__n mono">02</span><span>Managed by home-manager</span></a></li><li class="toc__item toc__item--3"><a href="#narrow-terminals" data-toc-link><span>Narrow terminals</span></a></li><li class="toc__item toc__item--3"><a href="#ntfy-and-gotify" data-toc-link><span>ntfy and Gotify</span></a></li><li class="toc__item toc__item--3"><a href="#send-test" data-toc-link><span>Send test</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-terminal-shows" data-toc-link><span class="toc__n mono">03</span><span>What the terminal shows</span></a></li><li class="toc__item toc__item--3"><a href="#the-method" data-toc-link><span>The method</span></a></li><li class="toc__item toc__item--3"><a href="#how-it-knows-you-are-looking" data-toc-link><span>How it knows you are looking</span></a></li><li class="toc__item toc__item--3"><a href="#what-it-will-not-do" data-toc-link><span>What it will not do</span></a></li><li class="toc__item toc__item--2"><a href="#presence" data-toc-link><span class="toc__n mono">04</span><span>Presence</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">05</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#where-the-code-and-the-tests-are" data-toc-link><span class="toc__n mono">06</span><span>Where the code and the tests are</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

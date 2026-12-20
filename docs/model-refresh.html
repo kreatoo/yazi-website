@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Refreshing model lists — Yazi docs</title>
+<meta name="description" content="Yazi asks each model provider for the exact list of models your account can use." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html" aria-current="page">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#models">Models and providers</a>
+      </nav>
+      <h1 class="docs__title">Refreshing model lists</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#models">Models and providers</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>9 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>7</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/model-refresh.md" rel="noopener">docs/model-refresh.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#how-to-run-it"><span class="toc__n mono">01</span><span>How to run it</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-cached-list-is-for"><span class="toc__n mono">02</span><span>What the cached list is for</span></a></li><li class="toc__item toc__item--2"><a href="#when-a-provider-does-not-answer"><span class="toc__n mono">03</span><span>When a provider does not answer</span></a></li><li class="toc__item toc__item--2"><a href="#when-a-live-list-carries-something-yazi-cannot-represent"><span class="toc__n mono">04</span><span>When a live list carries something yazi cannot represent</span></a></li><li class="toc__item toc__item--2"><a href="#new-chatgptcodex-models-without-a-yazi-update"><span class="toc__n mono">05</span><span>New ChatGPT/Codex models without a yazi update</span></a></li><li class="toc__item toc__item--2"><a href="#the-claude-subscriptions-claude-code-identity"><span class="toc__n mono">06</span><span>The Claude subscription&#x27;s Claude Code identity</span></a></li><li class="toc__item toc__item--2"><a href="#where-this-lives"><span class="toc__n mono">07</span><span>Where this lives</span></a></li><li class="toc__item toc__item--3"><a href="#a-note-on-plugins"><span>A note on plugins</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Yazi asks each model provider for the exact list of models your account can use.
+It stores that list, so a daemon start does not have to repeat the question. When
+a provider adds or retires a model — or an old list is simply wrong — you can ask
+again without restarting.</p>
+</div>
+<section class="prose-section"><h2 id="how-to-run-it">How to run it<a class="prose-anchor" href="#how-to-run-it" aria-label="Link to this section">#</a></h2>
+<p>Type one of these in the input bar:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>/refresh all          re-read every provider that has a stored key or login
+/refresh openai       re-read only OpenAI&#x27;s list (any provider name works)</code></pre></div>
+<p>A bare <code>/refresh</code> prints this usage line instead of starting a sweep: refreshing
+every signed-in provider is a round of network calls, so it is something you
+name on purpose.</p>
+<p>The command asks the daemon to talk to the named providers right now. When the
+pass ends, the daemon publishes a models-changed event to every attached client
+(<code>internal/app/acp_live.go</code>, <code>publishModelsChanged</code>), so open lists re-read and
+the model picker shows what changed.</p>
+<p>A provider with no stored credential cannot be refreshed: <code>/refresh &lt;provider&gt;</code>
+is refused by name. Add a key or login for it first (<code>/login &lt;provider&gt;</code>).</p>
+</section>
+<section class="prose-section"><h2 id="what-the-cached-list-is-for">What the cached list is for<a class="prose-anchor" href="#what-the-cached-list-is-for" aria-label="Link to this section">#</a></h2>
+<p>A model list changes on the scale of weeks, so asking every provider on every
+daemon start would be a round of pure network requests — and on an account that
+has a rate limit, a startup pass is how you hit it with no warning. Instead Yazi
+keeps each list it discovered for six hours and answers from that cache:</p>
+<p>The cache is written when a refresh of yours succeeds (<code>/refresh &lt;provider&gt;</code> or
+<code>/refresh all</code>; the write is <code>storeCatalogCache</code> in
+<code>internal/app/catalog_cache.go</code>), by the daemon's fallback discovery pass for
+stored credentials the startup plan did not ask
+(<code>internal/app/catalog_cache.go</code>, <code>refreshProviderCatalog</code>), and by the
+start-up discovery job itself: when a provider answers a start-up request, the
+job in <code>cmd/yazi-runtime/provider_discovery.go</code> publishes the list to clients
+and stores it (<code>app.StoreCatalogCache</code>). A list the daemon fetched once is
+there on the next start, even if that start's own request fails or times out —
+a provider whose start-up answer kept being lost no longer loses its models
+until you run <code>/refresh</code>.</p>
+<ul class="prose-list--rows"><li><strong>At start-up</strong>, while a cached list is still fresh, the daemon does not ask
+that provider; it publishes the cached list and is ready sooner.
+When the cache is older than six hours, the daemon asks again, and a provider
+that does not answer keeps whatever list is already installed.</li><li><strong>When you run <code>/refresh &lt;provider&gt;</code> or <code>/refresh all</code></strong>, the age of the cache does not matter: you asked,
+so it goes to the wire, one provider per stored credential, in parallel. Each
+provider runs at most one refresh at a time: asking again for the same
+provider while one is still running answers right away with the note
+<code>a model-list refresh for this provider is already running</code>
+(<code>TestModelsRefreshMayRunOneRefreshPerProvider</code>), and an <code>--offline</code> request
+is refused because the refresh's only work is that network round trip.</li></ul>
+</section>
+<section class="prose-section"><h2 id="when-a-provider-does-not-answer">When a provider does not answer<a class="prose-anchor" href="#when-a-provider-does-not-answer" aria-label="Link to this section">#</a></h2>
+<p>A failed <code>/refresh &lt;provider&gt;</code> never empties or rewrites your model list. The
+list already installed stands — the older on-disk cache takes over only when
+the live list is empty (regression <code>TestForcedModelsRefreshFailureKeepsTheLiveListWhenACacheExists</code>,
+in <code>internal/app/models_refresh_test.go</code>). A provider that was already refused
+minutes ago is not asked again right away: the failure window applies to a
+<code>/refresh</code> too (<code>TestModelsRefreshRespectsTheCachedFailureWindow</code>), and only a
+new key or login (<code>/login &lt;provider&gt;</code>) shortens it. The command
+reports the provider under <code>failed</code> with a short, safe reason — deliberately:
+a full transport error would carry request URLs, credentials, and headers.</p>
+<p>A failed attempt is also remembered for a few minutes, and the daemon honours
+that memory even when you run <code>/refresh</code> again right away: re-presenting the
+same key inside the window would only spend the credential on the same refusal.
+Your list is untouched by that memory; wait out the window, or sign in again
+with <code>/login &lt;provider&gt;</code> — a fresh key or login is a different credential and is
+asked immediately.</p>
+<p>Not every provider publishes a model list. One with no discovery endpoint is
+reported as failed with "does not publish a model list; the list already shown
+stands"; Yazi's bundled list for it is already the complete answer.</p>
+<p>That same fallback is what protects an expired cache: if a start-up request
+times out or a stored key is refused, the models you already see stay put.</p>
+</section>
+<section class="prose-section"><h2 id="when-a-live-list-carries-something-yazi-cannot-represent">When a live list carries something yazi cannot represent<a class="prose-anchor" href="#when-a-live-list-carries-something-yazi-cannot-represent" aria-label="Link to this section">#</a></h2>
+<p>A provider's list is read as it arrives, one model at a time, so one unexpected
+entry never costs you the rest of the list.</p>
+<p>The ChatGPT/Codex subscription (<code>openai-codex</code>) is the case that made this
+matter. Its backend advertises, per model, the reasoning levels that model
+accepts, and it added a level yazi had no name for (<code>ultra</code>). Because the whole
+list used to be validated as one document, that single model made the entire
+read fail, and the picker fell back to the three Codex models bundled with the
+release - so a plan with newer models showed "nothing later".</p>
+<p>What happens now:</p>
+<ul class="prose-list--rows"><li><strong>A reasoning level yazi does not know is kept when the provider sends it
+verbatim.</strong> The Codex backend takes the level as the value of
+<code>reasoning.effort</code> and sends an unfamiliar value through unchanged, so <code>ultra</code>
+is offered in the picker and a turn at <code>ultra</code> sends <code>&quot;effort&quot;: &quot;ultra&quot;</code>.
+Nothing else changes: a level the model does not advertise is still refused.</li><li><strong>A level that cannot be sent is dropped from that model only</strong>, and the model
+stays selectable at the levels it does publish. The daemon logs it:
+<code>yazi: openai-codex/gpt-6.1-sol: reasoning level &quot;ultra&quot; skipped: ...</code>.</li><li><strong>A model that cannot be represented at all is left out by name</strong>, and its
+siblings are still published:
+<code>yazi: openai-codex/gpt-6.1-sol: model skipped: ...</code>.</li><li><strong>A list where nothing survives is refused</strong>, so the previous list - or the
+bundled one - keeps standing rather than the provider going empty.</li></ul>
+<p>The bundled catalog is unchanged by all of this: it is validated as a whole, so
+a hand-edited catalog that invents a reasoning level is still rejected
+(<code>TestNewRejectsAnUnknownReasoningLevel</code>). The change is about live provider
+lists, where the provider is the authority on what it accepts.</p>
+<p>Where this lives: <code>catalog.ReplaceProvider</code> and <code>newDiscovered</code> in
+<code>internal/catalog/catalog.go</code> (the per-model validation and the log line),
+<code>codex.CatalogProvider</code> in <code>internal/provider/codex/models.go</code> (the entry that
+sets <code>ReasoningLevelsVerbatim</code>), and <code>reasoningFor</code> in
+<code>internal/provider/codex/codex.go</code> (which sends the level unchanged). Proven by
+<code>TestReplaceProviderDropsAnUnknownLevelAndKeepsTheModel</code>,
+<code>TestReplaceProviderSkipsOneUnrepresentableModel</code>,
+<code>TestReplaceProviderRefusesAListWhereNothingSurvives</code> and
+<code>TestReplaceProviderKeepsAVerbatimLevelSelectable</code> in
+<code>internal/catalog/catalog_test.go</code>, and by
+<code>TestModelsKeepsALevelThisBuildHasNoNameFor</code> and
+<code>TestCatalogProviderKeepsAnAdvertisedLevelSelectable</code> in
+<code>internal/provider/codex/codex_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="new-chatgptcodex-models-without-a-yazi-update">New ChatGPT/Codex models without a yazi update<a class="prose-anchor" href="#new-chatgptcodex-models-without-a-yazi-update" aria-label="Link to this section">#</a></h2>
+<p>The ChatGPT/Codex subscription (<code>openai-codex</code>) lists only the models that the
+Codex CLI release yazi claims to be is allowed to use. yazi sends that release
+as the <code>client_version</code> of the model list request and in its User-Agent. A
+release fixed in yazi's code would hide every model Codex released after it,
+as happened with <code>gpt-6.3-astra</code>, until yazi itself was updated.</p>
+<p>So yazi looks the current Codex CLI release up itself:</p>
+<ul><li>once a day it reads the <code>latest</code> release of the <code>@openai/codex</code> package from
+the npm registry (<code>https://registry.npmjs.org/@openai/codex/latest</code>). The
+request carries nothing about you or your account;</li><li>it remembers the answer in <code>codex-client-version.json</code> in the state
+directory, so a restart within the day does not ask again;</li><li>when the lookup fails (no network, registry down, an answer that is not a
+plain <code>X.Y.Z</code> release), it uses the last answer it had, or else the release
+built into yazi. It waits an hour before trying again, so a machine with no
+network does not pay the five-second timeout on every request;</li><li>it never claims an older release than the one built into yazi;</li><li>with <code>--offline</code> it never asks, and uses the built-in release.</li></ul>
+<p>There is nothing to turn on. A model Codex releases shows in the picker
+within a day, after the next model refresh (<code>/refresh</code> makes it immediate once
+the day's lookup has happened). To check which release yazi claims, read
+<code>codex-client-version.json</code>.</p>
+<p>A newer release can bring a model that needs a request shape yazi does not
+send yet. That model fails when you pick it, and the rest of the subscription
+keeps working.</p>
+<p>This is <code>codex.VersionSource</code> in <code>internal/provider/codex/version.go</code>, wired in
+<code>codexProvider</code> (<code>internal/app/codex_signin.go</code>). Proven by
+<code>TestVersionSourceFollowsTheLatestRelease</code>, <code>TestVersionSourceFallsBack</code>,
+<code>TestVersionSourceNeverGoesBelowTheCompiledRelease</code> and
+<code>TestModelsSendsTheConfiguredClientVersion</code> in
+<code>internal/provider/codex/version_test.go</code>, and by
+<code>TestCodexCatalogClaimsTheLatestCodexRelease</code> in
+<code>internal/app/codex_version_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="the-claude-subscriptions-claude-code-identity">The Claude subscription's Claude Code identity<a class="prose-anchor" href="#the-claude-subscriptions-claude-code-identity" aria-label="Link to this section">#</a></h2>
+<p>A Claude Pro or Max plan (signed in with <code>/login anthropic</code>) is usable only from
+Claude Code. A subscription request therefore identifies as Claude Code, with
+the User-Agent <code>claude-cli/&lt;release&gt;</code>. Without that identity Anthropic answers
+429 while the plan still has quota, because the usage is not attributed to the
+plan. Requests made with an Anthropic API key never send this identity.</p>
+<p>The release is kept current the same way as the ChatGPT one above, but
+separately: the two subscriptions change on their own schedules, and neither
+lookup affects the other.</p>
+<ul><li>Once a day yazi reads the <code>latest</code> release of <code>@anthropic-ai/claude-code</code> from
+the npm registry (<code>https://registry.npmjs.org/@anthropic-ai/claude-code/latest</code>).
+The request carries nothing about you or your account.</li><li>The answer is kept in <code>claude-code-version.json</code> in the state directory, so a
+restart within the day does not ask again.</li><li>When the lookup fails, yazi uses the last answer it had, or else the release
+built into yazi, and waits an hour before trying again. It also ignores any
+answer that is not a plain <code>X.Y.Z</code> release.</li><li>It never claims an older release than the one built into yazi.</li><li>With <code>--offline</code> it never asks.</li></ul>
+<p>There is nothing to turn on. To see which release yazi claims, read
+<code>claude-code-version.json</code>.</p>
+<p>Only the release number follows Claude Code. The other Claude Code headers yazi
+sends (<code>anthropic-beta</code>, <code>x-app</code>) stay as they are in the code. If Anthropic
+starts checking those against the release, they need a yazi update.</p>
+<p>This is <code>anthropic.VersionSource</code> in <code>internal/provider/anthropic/version.go</code>,
+used for the User-Agent in <code>internal/provider/anthropic/anthropic.go</code> and
+wired in <code>internal/app/service_new.go</code>, <code>provider_credentials.go</code> and
+<code>provider_host_stream.go</code>. Proven by
+<code>TestClaudeCodeVersionFollowsTheLatestRelease</code>,
+<code>TestClaudeCodeVersionFallsBack</code>,
+<code>TestClaudeCodeVersionNeverGoesBelowTheCompiledRelease</code>,
+<code>TestClaudeCodeVersionIsSafeForConcurrentUse</code> and
+<code>TestSubscriptionUserAgentUsesTheConfiguredRelease</code> in
+<code>internal/provider/anthropic/version_test.go</code>, and by
+<code>TestClaudeSubscriptionClaimsTheLatestClaudeCodeRelease</code> in
+<code>internal/app/claude_code_version_test.go</code>.</p>
+</section>
+<section class="prose-section"><h2 id="where-this-lives">Where this lives<a class="prose-anchor" href="#where-this-lives" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>The command wraps the daemon method <code>models.refresh</code>
+(<code>docs/plugin-api.json</code>, daemon transport, <code>sessions:write</code> scope).</li><li>Handler: <code>internal/app/models_refresh.go</code> (<code>handleModelsRefresh</code>), walking its
+providers through the forced refresh in <code>internal/app/catalog_cache.go</code>
+(<code>refreshProviderCatalogForced</code>).</li><li>The six-hour cache and its start-up use:
+<code>internal/app/catalog_cache.go</code> (<code>CatalogCacheFresh</code>, <code>modelCatalogTTL</code>) and
+<code>cmd/yazi-runtime/provider_discovery.go</code> (<code>runDiscoveryJob</code>).</li><li>Proven by <code>TestForcedModelsRefreshBypassesAFreshCache</code>,
+<code>TestForcedModelsRefreshFailureKeepsThePublishedList</code>,
+<code>TestModelsRefreshReportsAProviderWithNoModelList</code>,
+<code>TestModelsRefreshAllCoversStoredCredentialsOnly</code>, and
+<code>TestFreshCatalogCacheSkipsStartupDiscovery</code> (all in
+<code>internal/app/models_refresh_test.go</code>; a bad
+<code>--offline</code> request is refused by <code>TestModelsRefreshRefusesOffline</code>, a
+concurrent refresh by <code>TestModelsRefreshMayRunOneRefreshPerProvider</code>, and the
+fall-back rule by
+<code>TestForcedModelsRefreshFailureKeepsTheLiveListWhenACacheExists</code>).</li></ul>
+<p><code>/refresh</code> is a terminal-only command in the web chat's classification table
+(<code>internal/commands/commands.go</code>): the wait it implies is a deadline only a
+terminal session can afford today.</p>
+<h3 id="a-note-on-plugins">A note on plugins<a class="prose-anchor" href="#a-note-on-plugins" aria-label="Link to this section">#</a></h3>
+<p>A plugin runs the same refresh through the generated Python facade
+(<code>ctx.models.refresh()</code>), or the raw <code>models.refresh</code> host call. Without a
+provider name it refreshes every provider that holds a stored credential, the
+same sweep as <code>/refresh all</code>. The answer carries <code>refreshed</code>, <code>failed</code>, <code>models</code> (the count the
+provider now lists) and <code>errors</code>; a plugin that wants the models themselves
+reads <code>models.list</code> afterwards.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="model-picker.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Model picker order</span></a></li><li><a class="rel__item" href="opencode-go-responses.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">OpenCode Go models served through the Responses API</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="model-picker.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Model picker order</span></a><a class="pager__link pager__link--next" href="custom-providers.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Custom providers</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#how-to-run-it" data-toc-link><span class="toc__n mono">01</span><span>How to run it</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-cached-list-is-for" data-toc-link><span class="toc__n mono">02</span><span>What the cached list is for</span></a></li><li class="toc__item toc__item--2"><a href="#when-a-provider-does-not-answer" data-toc-link><span class="toc__n mono">03</span><span>When a provider does not answer</span></a></li><li class="toc__item toc__item--2"><a href="#when-a-live-list-carries-something-yazi-cannot-represent" data-toc-link><span class="toc__n mono">04</span><span>When a live list carries something yazi cannot represent</span></a></li><li class="toc__item toc__item--2"><a href="#new-chatgptcodex-models-without-a-yazi-update" data-toc-link><span class="toc__n mono">05</span><span>New ChatGPT/Codex models without a yazi update</span></a></li><li class="toc__item toc__item--2"><a href="#the-claude-subscriptions-claude-code-identity" data-toc-link><span class="toc__n mono">06</span><span>The Claude subscription&#x27;s Claude Code identity</span></a></li><li class="toc__item toc__item--2"><a href="#where-this-lives" data-toc-link><span class="toc__n mono">07</span><span>Where this lives</span></a></li><li class="toc__item toc__item--3"><a href="#a-note-on-plugins" data-toc-link><span>A note on plugins</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

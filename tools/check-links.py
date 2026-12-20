@@ -16,7 +16,9 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ("index.html", "install.html")
+PAGES = ("index.html", "install.html") + tuple(
+    sorted(str(path.relative_to(ROOT)) for path in (ROOT / "docs").glob("*.html"))
+)
 
 # href="..." or src="...", single or double quoted.
 REF = re.compile(r'(?:href|src)\s*=\s*"([^"]+)"', re.I)
@@ -45,10 +47,12 @@ def main() -> int:
             # Split the fragment: "#main" is not a file, "install.html#steps" is.
             target, _, fragment = ref.partition("#")
             if not target:
+                if fragment and f'id="{unquote(fragment)}"' not in path.read_text():
+                    broken.append(f"{page}: #{fragment} has no matching id")
                 continue
 
             checked += 1
-            resolved = (ROOT / unquote(target)).resolve()
+            resolved = ((ROOT / page).parent / unquote(target)).resolve()
 
             # A link may not escape the site root.
             if ROOT not in resolved.parents and resolved != ROOT:
@@ -61,6 +65,7 @@ def main() -> int:
 
             # An anchor must exist in the target document.
             if fragment and resolved.suffix == ".html":
+                fragment = unquote(fragment)
                 body = resolved.read_text()
                 if f'id="{fragment}"' not in body:
                     broken.append(f"{page}: {ref} has no matching id")

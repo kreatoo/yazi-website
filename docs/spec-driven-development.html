@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Spec-driven development — Yazi docs</title>
+<meta name="description" content="The daemon stores specs in agent.db. SQLite is authoritative. Specs are not Markdown files, and Python never opens the database." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html" aria-current="page">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#work">Working on a project</a>
+      </nav>
+      <h1 class="docs__title">Spec-driven development</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#work">Working on a project</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>20 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>8</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/spec-driven-development.md" rel="noopener">docs/spec-driven-development.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-the-user-sees"><span class="toc__n mono">01</span><span>What the user sees</span></a></li><li class="toc__item toc__item--3"><a href="#acting-specreviewapply"><span>Acting: spec.review.apply</span></a></li><li class="toc__item toc__item--3"><a href="#reject-with-a-comment"><span>Reject, with a comment</span></a></li><li class="toc__item toc__item--3"><a href="#approval-required-means-it"><span>Approval-required means it</span></a></li><li class="toc__item toc__item--3"><a href="#push-and-notification"><span>Push and notification</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-agent-is-told-when-you-act"><span>What the agent is told when you act</span></a></li><li class="toc__item toc__item--2"><a href="#the-web-client"><span class="toc__n mono">02</span><span>The web client</span></a></li><li class="toc__item toc__item--2"><a href="#the-terminal-panel-and-the-spec-shortcuts"><span class="toc__n mono">03</span><span>The terminal panel and the /spec shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#lifecycle-statuses"><span class="toc__n mono">04</span><span>Lifecycle statuses</span></a></li><li class="toc__item toc__item--2"><a href="#the-revision-log-and-diffs"><span class="toc__n mono">05</span><span>The revision log and diffs</span></a></li><li class="toc__item toc__item--2"><a href="#agent-workflow"><span class="toc__n mono">06</span><span>Agent workflow</span></a></li><li class="toc__item toc__item--2"><a href="#scope"><span class="toc__n mono">07</span><span>Scope</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-each-claim"><span class="toc__n mono">08</span><span>What proves each claim</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The daemon stores specs in <code>agent.db</code>. SQLite is authoritative. Specs are not
+Markdown files, and Python never opens the database.</p>
+<p>A spec has an objective, requirements, tasks, evidence, a lifecycle status, and a
+monotonically increasing revision. Every successful edit writes an append-only
+revision event in the same transaction. Existing-record mutations require
+<code>expected_revision</code>. On a conflict, reload the spec and review the changes; do
+not blindly retry an old edit.</p>
+<p>There are two parties and the daemon keeps them apart:</p>
+<ul class="prose-list--rows"><li><strong>The agent</strong> proposes: requirements, tasks, evidence, status moves up to
+<code>review</code>. It uses the Python <code>spec</code> facade (the kernel host methods <code>spec.*</code>).</li><li><strong>The user</strong> decides: approves or rejects requirements, approves the spec,
+accepts completion, releases, blocks, cancels or reopens a task, supersedes,
+attaches. The user acts through the daemon methods below, from the web UI and
+the terminal UI. They are not in the kernel host dispatch and not reachable
+from a plugin. The Projects page (<a href="projects.html">docs/projects.md</a>) is where
+both clients show them.</li></ul>
+</div>
+<section class="prose-section"><h2 id="what-the-user-sees">What the user sees<a class="prose-anchor" href="#what-the-user-sees" aria-label="Link to this section">#</a></h2>
+<p>The daemon serves a <em>view model</em>, so a client never derives lifecycle rules or
+revision numbers itself. Both clients call the same methods and show the same
+wording. (The web and terminal screens are described in <code>docs/web-ui.md</code> and the
+TUI doc.)</p>
+<div class="prose-table"><table><thead><tr><th>Method</th><th>What it answers</th></tr></thead><tbody><tr><td><code>specs.list</code></td><td>Every spec (one project, or all) with progress counts, <code>needs_user</code>, the last-seen revision and which sessions are attached. Specs that need the user come first.</td></tr><tr><td><code>spec.view</code></td><td>One spec in full, the items the <strong>agent</strong> changed since the user last looked (<code>changed</code>), and the actions that are legal right now (<code>actions</code>, <code>requirement_actions</code>, <code>task_actions</code>). It never marks anything seen.</td></tr><tr><td><code>spec.revisions</code></td><td>The revision log, newest first, each row worded by the daemon ("The agent edited requirement R5").</td></tr><tr><td><code>spec.diff</code></td><td>Two revisions compared item by item and field by field (<code>before</code>/<code>after</code>). The revision rows in the reply are capped at 200 (the newest; <code>revisions_truncated</code> says so) and read with a SQL <code>LIMIT</code>; <code>evidence_added</code> holds at most 100 records with summaries cut at 300 bytes (<code>evidence_added_truncated</code>). The item diff is never cut.</td></tr><tr><td><code>spec.seen</code></td><td>The user looked at revision N.</td></tr><tr><td><code>spec.review.apply</code></td><td>The one write: a verb plus the revision the user was shown.</td></tr><tr><td><code>projects.list</code></td><td>Every project - one per (endpoint, folder) - with its spec and task counts and last activity, plus an <code>all</code> row.</td></tr><tr><td><code>project.board</code></td><td>One project's task board (or every project's): columns, cards, owners, filters by spec and owner.</td></tr><tr><td><code>project.task</code></td><td>One task's detail: description, dependencies, files, validation, evidence, owner session, and the moves the user may make.</td></tr></tbody></table></div>
+<p><code>specs.list</code> is plural because the agent's host methods already own <code>spec.list</code>
+and <code>spec.get</code>.</p>
+<p><strong>What "needs you" means.</strong> A spec needs the user when its status is <code>review</code>
+(approve requirements and the spec) or <code>verifying</code> (accept completion). A draft
+is the agent still writing. <code>store.SpecNeedsUser</code> is the only definition.</p>
+<p><strong>What "changed since you looked" means.</strong> The daemon stores one last-seen
+revision per spec, shared by every client (the web and the terminal agree).
+<code>spec.seen</code> only moves it forward and tells the clients only when it did. Viewing in one client does not clear the
+marks by itself: a client calls <code>spec.seen</code> when the user is really looking
+(the pane is open, the banner dismissed), and every client is told through the
+<code>spec.changed</code> event. Marks come only from the agent's revisions: your own
+approvals, and attach or detach, never mark. A spec you have never opened has no
+marks.</p>
+<h3 id="acting-specreviewapply">Acting: <code>spec.review.apply</code><a class="prose-anchor" href="#acting-specreviewapply" aria-label="Link to this section">#</a></h3>
+<p>The request carries <code>revision_seen</code>, the revision the client displayed, so the
+user never types a revision. Verbs:</p>
+<div class="prose-table"><table><thead><tr><th>Verb</th><th>Needs</th><th>Effect</th></tr></thead><tbody><tr><td><code>approve_requirement</code></td><td><code>key</code></td><td>requirement <code>approved</code> (a rejected one too: the user may change their mind)</td></tr><tr><td><code>reject_requirement</code></td><td><code>key</code>, <code>comment?</code></td><td>requirement <code>rejected</code> with the comment; the spec stays in <code>review</code></td></tr><tr><td><code>approve_requirements</code></td><td><code>keys[]</code></td><td>approve all of them or none, as one revision</td></tr><tr><td><code>approve_spec</code></td><td></td><td><code>review</code> -&gt; <code>approved</code> (every requirement must be approved)</td></tr><tr><td><code>send_back</code></td><td></td><td><code>draft</code> -&gt; <code>review</code> (opens the review), <code>approved</code>/<code>planned</code> -&gt; <code>review</code> (withdraws the approval)</td></tr><tr><td><code>approve_completion</code></td><td></td><td><code>verifying</code> -&gt; <code>completed</code></td></tr><tr><td><code>release_task</code></td><td><code>task_key</code>, <code>generation_seen</code></td><td>free a stuck claim</td></tr><tr><td><code>block_task</code></td><td><code>task_key</code>, <code>generation_seen</code></td><td>pending/claimed -&gt; blocked, owner kept</td></tr><tr><td><code>unblock_task</code></td><td><code>task_key</code>, <code>generation_seen</code></td><td>blocked -&gt; the status before blocking (pending if unknown)</td></tr><tr><td><code>cancel_task</code></td><td><code>task_key</code>, <code>generation_seen</code></td><td>any but completed/cancelled -&gt; cancelled</td></tr><tr><td><code>reopen_task</code></td><td><code>task_key</code>, <code>generation_seen</code></td><td>cancelled -&gt; pending, owner cleared</td></tr><tr><td><code>supersede</code></td><td><code>by</code></td><td>-&gt; <code>superseded</code>, naming the replacement spec</td></tr><tr><td><code>attach</code> / <code>detach</code></td><td><code>session_id</code>, <code>mode?</code></td><td>attach or detach a session; a mode chosen here is the user's</td></tr></tbody></table></div>
+<p><strong>Stale views are refused, but only when it matters.</strong> If something the verb
+depends on changed after <code>revision_seen</code>, the daemon applies nothing and answers
+with an error <code>spec_conflict</code> whose data is
+<code>{current_revision, changed: [{kind, key}]}</code>. For a requirement verb that means
+an edit, approval or rejection of one of <em>those</em> requirements; for a spec-level
+verb it means any requirement, task, title, objective or status change.
+Evidence and claims by the agent while you read do not refuse "approve R5" or
+"approve spec". The one exception is <code>approve_completion</code>: accepting completion
+is judging the evidence, so evidence added after the revision you saw refuses it
+and the conflict names the new evidence. The
+check and the write are one compare-and-set on the revision, so an edit landing
+in between is re-checked rather than missed. The conflict survives
+<code>command.execute</code> (the receipt keeps the error code and data, and a replay
+returns the same).</p>
+<p>The refusal's <code>message</code> is the one sentence both clients show, word for word:
+"The spec changed while you were reading: R3 was edited. Nothing was approved."
+(verbs that approve end "Nothing was approved.", the others "Nothing was
+changed."; evidence alone reads "The agent added evidence while you were
+reading."; more than five items are cut with "and N more"). Automation gets the
+same error from <code>yazi --mode rpc</code>: the numeric code stays <code>-32000</code>, and the
+daemon's stable code and data arrive in <code>error.data</code>, for example
+<code>{&quot;code&quot;:&quot;spec_conflict&quot;,&quot;current_revision&quot;:5,&quot;changed&quot;:[{&quot;kind&quot;:&quot;requirement&quot;,&quot;key&quot;:&quot;R3&quot;}]}</code>.</p>
+<h3 id="reject-with-a-comment">Reject, with a comment<a class="prose-anchor" href="#reject-with-a-comment" aria-label="Link to this section">#</a></h3>
+<p><code>reject_requirement</code> sets the requirement to <code>rejected</code> and stores the comment.
+The agent is told at once (see "What the agent is told when you act"): the notice
+quotes the comment and says to revise or replace the requirement. Its spec
+context lists the requirement with <code>rejected_by_user</code> and <code>user_comment</code> and
+says the same. Putting the requirement again with a change
+(<code>spec.requirement.put</code>) returns it to <code>proposed</code> and clears the comment;
+putting it again unchanged is refused, so the agent cannot clear a rejection
+without answering it. The spec cannot be approved while any requirement is
+rejected. Rejecting is for a spec in <code>draft</code> or <code>review</code>: approved work is sent
+back with <code>send_back</code> first. The old status <code>satisfied</code> is gone as
+a concept (nothing ever wrote it); a legacy row counts as approved.</p>
+<h3 id="approval-required-means-it">Approval-required means it<a class="prose-anchor" href="#approval-required-means-it" aria-label="Link to this section">#</a></h3>
+<p>Nobody can claim a task of a spec in <code>approval-required</code> mode until the spec is
+<code>approved</code> (or later). <code>spec.task.claim</code> is refused with "spec is <code>review</code>:
+approval-required applies to this spec, so tasks cannot be claimed until the
+user approves the spec", and the agent's spec context says the same before it
+tries. The gate covers the session attached in that mode and, when the <em>user</em>
+chose the mode (<code>attach</code> through <code>spec.review.apply</code> or <code>spec.user</code>), every
+other session too, so a subagent cannot claim around it. A mode the agent chose
+for itself gates only that agent. Advisory mode is unchanged.</p>
+<p>Every attachment the <em>user</em> makes (the <code>attach</code> verb of <code>spec.review.apply</code>, or
+<code>spec.user</code>) is locked, in either mode: the agent cannot change its mode,
+re-attach elsewhere or detach (otherwise the mode would be a request the agent
+could waive). An attachment the agent made itself, including the advisory one a
+claim records, stays the agent's to change. The lock ends when the spec is
+completed, cancelled or superseded, so a session is never stuck on a finished
+spec.</p>
+<h3 id="push-and-notification">Push and notification<a class="prose-anchor" href="#push-and-notification" aria-label="Link to this section">#</a></h3>
+<p>Every committed spec change, from any path (agent host, <code>spec.user</code>, review,
+task claims), is broadcast to every client as <code>spec.changed</code>:
+<code>{spec_id, project_path, title, revision, status, needs_user, reason (created|mutated|seen), by (agent|user|system), kind, seen_revision, attached_sessions}</code>. Clients refetch on it; badges use <code>needs_user</code> directly.
+Events can arrive out of order when two changes commit at once: ignore an event
+whose <code>revision</code> is lower than the one you already hold (a <code>reason:&quot;seen&quot;</code> event
+carries <code>seen_revision</code> and is announced only when that value moved forward).</p>
+<p>A notification category <code>spec_review</code> ("Spec waiting for your review") fires
+when the <strong>agent</strong> moves a spec into <code>review</code>, or edits a requirement of a spec
+already in <code>review</code>. It goes through the notification router like any other
+category and is <strong>off in every output by default</strong>; turn it on per output in the
+notification settings (both clients show it, the daemon sends the catalog). Your
+own actions never notify you. It is raised once per revision, bursts inside two
+minutes after the first are coalesced (entering review always notifies), and it
+is capped at 12 an hour per session tree.</p>
+<h3 id="what-the-agent-is-told-when-you-act">What the agent is told when you act<a class="prose-anchor" href="#what-the-agent-is-told-when-you-act" aria-label="Link to this section">#</a></h3>
+<p>Your actions on a spec reach the agent as a harness notice, so it does not wait
+until its next turn to find out that the spec moved. These notify: the approval
+that leaves every requirement approved, rejecting a requirement, approving the
+spec, sending it back to review, approving completion, releasing a task,
+superseding, attaching, detaching, and changing an evidence item's search state
+(<code>set_evidence_state</code>). The first line of the notice names the action; the rest
+is factual, in the spec's title and revision:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>[all requirements approved]
+Notifications (rev 12): R4 approved, so every requirement is approved.</code></pre></div>
+<p><strong>Approving one requirement of several notifies nobody.</strong> The agent cannot act
+on a partial approval, so one notice per click only cost a wake-up and an
+answer each. It hears once, when your approval completes the set; a rejection
+still reaches it at once, because that is something it must act on. Each
+approval still shows in the spec context on its next turn
+(<code>specAllRequirementsApproved</code> in <code>internal/app/spec_notice.go</code>;
+<code>TestOnlyTheApprovalThatCompletesTheSetNotifies</code> in
+<code>internal/app/spec_notice_test.go</code>).</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>[spec approved]
+Notifications (rev 27). You can claim tasks now.</code></pre></div>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>[requirement rejected]
+Notifications (rev 30): R5 rejected by the user: no retry on timeout. Revise or replace it.</code></pre></div>
+<p>A rejection quotes your comment, sanitised and cut at 300 characters. The other
+tags are <code>[spec sent back to review]</code>,
+<code>[completion approved]</code>, <code>[task released]</code>, <code>[spec superseded]</code>,
+<code>[spec attached]</code>, <code>[spec detached]</code> and <code>[evidence updated]</code>.</p>
+<p><strong>One notice per burst.</strong> Your actions on the same spec that follow each other
+within two seconds are held and sent together once you stop, so rejecting two
+requirements is one wake-up and one answer:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>[spec updated by the user]
+Notifications (rev 29): R1 rejected by the user: too vague, R2 rejected by the user: out of scope.</code></pre></div>
+<p>It lists at most six actions, counting the rest as "and N more", and the whole
+body is bounded at 1200 characters.</p>
+<p><strong>Where it goes.</strong> To every session attached to the spec and to the session that
+created it, once each; an <code>attach</code> or <code>detach</code> also reaches the session it
+names, which a detach has already removed from that list. It is queued as a
+follow-up on that session, the channel a subagent completion notice uses: a busy
+session reads it when its turn ends, an idle one wakes for it. In the transcript
+it is a harness notice, not a message from you: one collapsible line labelled
+with the action (<code>spec approved: Notifications (rev 27). You can claim tasks now.</code>)
+that expands to the text the model received.</p>
+<p><strong>The limits.</strong> Only your actions notify. An agent edit, an automatic status
+change and <code>spec.seen</code> notify nobody, and the agent has no way to produce one,
+because the trigger is the store's classification of the committed revision as
+the user's (<code>specUserAction</code>, <code>internal/app/spec_notice.go</code>). A plugin can only
+do it by holding the install-time <code>unsafe</code> grant, which
+<a href="plugin-platform-plan.html">the plugin platform</a> documents as your own full
+authority: such a plugin can approve a spec outright, so this is that act and not
+a forgery of one. A session whose runtime is not running has no queue to receive
+it and learns of the change from its spec context on its next turn. This is the mirror of the
+<code>spec_review</code> notification above: that one tells you a spec waits, this one
+tells the agent that you acted.</p>
+<p>&lt;!-- BEGIN web client --&gt;</p>
+</section>
+<section class="prose-section"><h2 id="the-web-client">The web client<a class="prose-anchor" href="#the-web-client" aria-label="Link to this section">#</a></h2>
+<p>The browser is a client of the methods above, with the same wording as the
+terminal panel. What you see and do is described in
+<a href="web-ui.html">The web UI</a> and <a href="projects.html">Projects</a>; this section is the
+contract between the page and the daemon.</p>
+<ul class="prose-list--rows"><li><strong>The bridge.</strong> The page cannot call the daemon directly. <code>internal/remoteui</code>
+forwards exactly <code>specs.list</code>, <code>spec.view</code>, <code>spec.revisions</code>, <code>spec.diff</code>,
+<code>spec.seen</code>, <code>spec.review.apply</code> and the Projects reads (<code>projects.list</code>,
+<code>project.board</code>, <code>project.task</code>), each through its own handler that rebuilds
+the request from named, validated fields and refuses any other key. <code>spec.user</code>,
+<code>command.execute</code> and the agent's <code>spec.*</code> host methods are not reachable from
+the page. Proof: <code>TestSpecMethodsAreInTheDispatchTableAndNothingElse</code>,
+<code>TestSpecSeatsRefuseUnknownParams</code>, <code>TestSpecApplyBoundsParamsAndCharacters</code>
+(<code>internal/remoteui/api_specs_test.go</code>).</li><li><strong>Which session.</strong> A call may name the open conversation (<code>session_id</code>, which must
+be a valid id; an empty one is refused, never read as "none"). Then the daemon
+checks the spec belongs to that conversation's project, and the bridge asks first,
+so an out-of-project spec is refused before anything is written. The Projects
+page has no conversation, so it calls without one: the paired browser is the user,
+the same trust as deleting a session. <code>attach</code> and <code>detach</code> always need a session.
+Proof: <code>TestSpecReviewApplyWithASessionChecksTheProjectFirst</code>,
+<code>TestSpecSeatsRefuseEmptyOrInvalidSessionIDs</code>.</li><li><strong>The write runs under a receipt.</strong> <code>spec.review.apply</code> goes through
+<code>command.execute</code> as client <code>web:&lt;device&gt;</code> (the device the bridge authenticated,
+never something the page names) with the page's per-click <code>request_id</code> as the
+command id. A click re-sent after a lost reply is the same command and gets the
+stored answer; a new click is a new command. A failed receipt keeps the daemon's
+error code, and the one structured error the page sees is the <code>spec_conflict</code>
+data, rebuilt field by field. Proof: <code>TestSpecReviewApplyRunsAsAReceiptWithNamedFields</code>,
+<code>TestSpecConflictKeepsCodeAndChangedKeys</code>, <code>TestSpecReceiptFailuresStayNarrow</code>;
+in the page <code>web/tests/specs_store.test.ts</code> ("a retry after a lost reply is the
+same command").</li><li><strong>Each verb takes its own fields.</strong> <code>approve_*</code> cannot carry a mode or a
+comment, <code>attach</code> cannot carry a key, a comment is at most 2000 bytes of text
+without control characters. Proof: <code>TestSpecReviewApplyVerbsTakeOnlyTheirFields</code>.</li><li><strong>The page shows what the daemon allows.</strong> Buttons come from <code>spec.view</code>'s
+<code>actions</code>, <code>requirement_actions</code> and <code>task_actions</code> and are never derived in the
+page. The click carries the revision the pane displayed. Proof:
+<code>web/tests/specs_store.test.ts</code> ("an approve carries the revision the pane
+displays", "a stale click is a conflict"), <code>web/tests/ui_spec_pane.test.ts</code>.</li><li><strong>Seen.</strong> <code>spec.view</code> never marks anything seen. The pane reports it is on screen
+and the page calls <code>spec.seen</code> after a short moment, never from a background
+tab, with the revision on screen then. Marks already showing stay until the pane
+closes or you dismiss the banner. Proof: <code>web/tests/specs_store.test.ts</code> ("seen
+is sent only once the pane reports it is on screen", "a seen is not starved by
+refetches").</li><li><strong>Push.</strong> The daemon's <code>spec.changed</code> reaches every open page as <code>spec_changed</code>
+(rebuilt, bounded, control and bidi characters removed). It updates the badge at
+once and makes the page reread; an older revision than the one held is ignored
+(out-of-order delivery). If the bridge had to drop one (a full queue, a lost
+subscription) it sends a single <code>{&quot;resync&quot;: true}</code> and the page rereads
+everything, as it does when the tab returns to the foreground or the connection
+comes back. Proof: <code>TestSpecChangedIsRelayedToEverySocket</code>,
+<code>TestSpecChangedDroppedOnAFullQueueOwesAResync</code>, <code>TestSpecChangedCleansBidiOverrides</code>;
+<code>web/tests/specs_store.test.ts</code> ("a spec_changed older than the revision already
+held is ignored", "a resync push ... rereads").</li><li><strong>Spec text is data.</strong> Titles, objectives, requirements, comments, evidence and
+history are shown as plain text with control and bidi characters removed. There
+is no HTML or markdown rendering for them. Proof: <code>web/tests/ui_spec_pane.test.ts</code>
+(hostile-title and no-raw-HTML tests).</li><li><strong>Not in the web client:</strong> a control for <code>supersede</code> (use the terminal).
+&lt;!-- END web client --&gt;</li></ul>
+<p>&lt;!-- BEGIN terminal client (TUI) --&gt;</p>
+</section>
+<section class="prose-section"><h2 id="the-terminal-panel-and-the-spec-shortcuts">The terminal panel and the <code>/spec</code> shortcuts<a class="prose-anchor" href="#the-terminal-panel-and-the-spec-shortcuts" aria-label="Link to this section">#</a></h2>
+<p><code>/spec</code>, or the key shown in the footer chip (<code>● spec: review needed · Alt+s</code>), opens the spec panel:
+the project's specs (the ones that need you first), then one spec with the tabs Requirements, Tasks,
+Evidence and History. <code>a</code> approves the requirement under the cursor, <code>x</code> rejects it with a comment,
+<code>A</code> approves every waiting one after listing their keys, <code>S</code> approves the spec or accepts completion,
+<code>d</code> shows the diff, <code>r</code> releases a claim after naming its owner. The panel sends every review through
+<code>spec.review.apply</code> with the revision it displayed, enables a key only when the view's own action lists
+name it, and keeps your place and shows the daemon's message when a click was refused as stale. Keys,
+the chip, narrow terminals and the limits are in <a href="tui-specs.html">tui-specs.md</a>.</p>
+<p>The old verbs are shortcuts over the same call. They no longer need a revision or, usually, an id: the
+client reads the spec (the attached one, else the only one that needs you, else the id or id prefix you
+typed) and sends the revision the daemon last recorded as seen for it, so a shortcut only approves what you
+have looked at; a spec you never opened is refused ("Open the spec first"). A revision you do type is sent
+as the one you saw. <code>spec.user</code>
+still serves scripts and <code>/spec create</code>.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>/spec                                  # open the panel
+/spec list
+/spec show &lt;id&gt;
+/spec create &quot;Safe export&quot; &quot;Export a project without exposing credentials&quot;
+/spec attach [id] [advisory|approval-required]
+/spec detach [id]
+/spec review [id]                      # send an approved spec back to review
+/spec approve requirement [id] &lt;requirement-key&gt;
+/spec approve all [id]
+/spec reject [id] &lt;requirement-key&gt; [comment]
+/spec approve spec [id]
+/spec approve completion [id]
+/spec release [id] &lt;task-key&gt;</code></pre></div>
+<p>The pre-panel forms with explicit revisions (<code>/spec approve requirement &lt;id&gt; &lt;revision&gt; &lt;key&gt;</code>,
+<code>/spec release &lt;id&gt; &lt;revision&gt; &lt;key&gt; &lt;generation&gt;</code>) are still accepted.
+&lt;!-- END terminal client (TUI) --&gt;</p>
+<p>Quote titles or objectives containing spaces. <code>spec.user</code> also carries
+<code>supersede</code> (with <code>superseded_by</code>) and <code>set_evidence_state</code> (<code>evidence_id</code>,
+<code>search_status</code>, <code>superseded_by_evidence</code>, <code>applicability</code>), which tags evidence
+as active, stale or retracted and scopes it to a workspace: it decides what an
+agent's evidence search can see, so it is user-only.</p>
+<p>Approval is not available through the Python <code>spec</code> facade or the kernel host
+API. This is a local daemon trust boundary, not protection against arbitrary
+code running with the daemon user's OS credentials.</p>
+</section>
+<section class="prose-section"><h2 id="lifecycle-statuses">Lifecycle statuses<a class="prose-anchor" href="#lifecycle-statuses" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Status</th><th>Reached by</th><th>Meaning</th></tr></thead><tbody><tr><td><code>draft</code></td><td><code>spec.create</code></td><td>The agent's proposal; nothing is approved.</td></tr><tr><td><code>review</code></td><td>agent or user</td><td>Ready for the user to look at.</td></tr><tr><td><code>approved</code></td><td>user only</td><td>The user accepted this objective, requirement list and task list.</td></tr><tr><td><code>planned</code>, <code>implementing</code>, <code>verifying</code>, <code>blocked</code></td><td>agent</td><td>Work in progress.</td></tr><tr><td><code>completed</code></td><td>user only</td><td>The user accepted completion.</td></tr><tr><td><code>cancelled</code></td><td>agent from <code>draft</code>/<code>review</code>, user from any non-terminal state</td><td>Terminal.</td></tr><tr><td><code>superseded</code></td><td>user only, from <code>approved</code> and later, with a replacement spec id</td><td>Terminal; <code>superseded_by</code> names the live spec.</td></tr></tbody></table></div>
+<p>An agent may cancel its own proposal (<code>draft</code> or <code>review</code>), but cancelling or
+superseding a spec the user approved requires the user: both statuses are
+terminal, so an agent could otherwise destroy approved work irreversibly.</p>
+<p>Withdrawing an approval is the user's decision, so the agent cannot take a spec
+out of <code>approved</code> at all: <code>spec.transition</code> to <code>review</code> from <code>approved</code> is
+refused, and so is every agent edit of an approved spec - the title and objective
+(<code>spec.update</code>), requirements (<code>spec.requirement.put</code>) and tasks
+(<code>spec.task.put</code>). <code>send_back</code> (or <code>spec.user</code> <code>review</code>) sends an approved spec
+back, and once it is in <code>review</code> the agent may edit it again; that edit keeps it
+in <code>review</code>, because a changed list is not the list the user approved. The
+refusal to cancel a spec the user approved reads the append-only revision log
+rather than the current status, so an approved spec that is back in <code>review</code>
+still needs the user to cancel it. Evidence cannot be added to a terminal spec,
+and a cancelled task can be re-opened by putting it again as <code>pending</code>.</p>
+</section>
+<section class="prose-section"><h2 id="the-revision-log-and-diffs">The revision log and diffs<a class="prose-anchor" href="#the-revision-log-and-diffs" aria-label="Link to this section">#</a></h2>
+<p>The log (<code>spec_revisions</code>) used to be write-only. It is now read by
+<code>spec.revisions</code> and <code>spec.diff</code>. Each row also keeps a snapshot of the spec as
+it stood at that revision, which is what lets <code>spec.diff</code> say what a requirement
+said before. Revisions written before this feature have no snapshot: a diff that
+starts there answers <code>precise: false</code>, listing the touched items without their
+fields, and the next change to such a spec records the snapshot it starts from.</p>
+</section>
+<section class="prose-section"><h2 id="agent-workflow">Agent workflow<a class="prose-anchor" href="#agent-workflow" aria-label="Link to this section">#</a></h2>
+<p>The persistent Python kernel provides <code>spec</code>. It supports listing, reading,
+creating, editing, agent-safe transitions, proposed requirements, task claims,
+evidence, and session attachment. See the Python runtime README for examples.
+A requirement the user rejected carries <code>review_comment</code>.</p>
+<p><code>spec.create</code> attaches the new spec to the calling session in <code>advisory</code> mode, in
+the creating transaction, as the agent's own attachment: one revision, not two,
+and the agent can change the mode or detach it while the user can still replace
+it (<code>internal/app/spec_host.go</code> <code>createdSpec</code>, <code>internal/store/specs.go</code>
+<code>CreateSpec</code>). If the session already has a spec attached, the new one is created
+but not attached, and the result says so: <code>attached: false</code> and a <code>note</code> telling
+the agent to detach first.</p>
+<p>Claims include a generation. Completion and release require both the current
+spec revision and the claim generation. Releasing and reclaiming work advances
+the generation, so an earlier worker cannot finish the reassigned claim.
+The user can release a stopped worker's claim (<code>release_task</code>, or
+<code>/spec release</code>); another agent can then claim the pending task with a new
+generation. Evidence records can reference a task, transcript entry, and commit.</p>
+<p>An attached spec adds bounded current context to model requests. The context
+contains stable IDs and the revision, plus current requirements and tasks,
+rejected requirements with the user's comment, and, in approval-required mode
+before approval, the instruction not to claim. Compaction and resume reload
+current database authority rather than treating old transcript text or a Python
+snapshot as the current spec. Use <code>spec.get</code> when the bounded context omits
+details.</p>
+<p>A plugin that holds the <code>unsafe</code> grant reaches these methods the same way it
+reaches <code>spec.user</code> (the plugin host's user-only case); without that grant none
+of them is reachable from a plugin, the kernel, or <code>command.execute</code>. Be clear
+about what that grant buys: an <code>unsafe</code> plugin can approve, reject, supersede
+and detach on the user's behalf, and can advance <code>spec.seen</code> so the user's marks
+clear. <code>approval-required</code> therefore constrains the agent's tool surface, not
+code the agent gets loaded with the full-access grant; the grant is host-only
+(a plugin cannot install or grant it) and must stay that way. The generated
+Python SDK lists these methods but says in each docstring that they are
+user-only. A plugin's own <code>command.execute</code> ids live under <code>plugin:&lt;id&gt;:</code> so
+they can never collide with a browser's.</p>
+</section>
+<section class="prose-section"><h2 id="scope">Scope<a class="prose-anchor" href="#scope" aria-label="Link to this section">#</a></h2>
+<p>This feature does not make Markdown authoritative. Markdown import/export is
+not included. Attachment modes: <code>advisory</code> is workflow intent and blocks
+nothing; <code>approval-required</code> blocks task claims until approval but does not
+automatically prevent every shell or file operation. Existing sessions and data
+are preserved by an additive migration (<code>033_spec_review.sql</code>).</p>
+</section>
+<section class="prose-section"><h2 id="what-proves-each-claim">What proves each claim<a class="prose-anchor" href="#what-proves-each-claim" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Claim</th><th>Test</th></tr></thead><tbody><tr><td>The revision log is readable, with actor and changed items per kind</td><td><code>TestListSpecRevisionsKindsActorsAndPaging</code>, <code>TestSpecRevisionActorAndClassifyRevision</code> (<code>internal/store/spec_log_test.go</code>)</td></tr><tr><td>A diff names before and after per field; a pre-log revision is <code>precise: false</code> and the next change backfills it</td><td><code>TestDiffSpecPreciseFieldChanges</code>, <code>TestDiffSpecLegacyRevisionIsImpreciseAndBackfilled</code></td></tr><tr><td>The diff's revision rows are capped</td><td><code>TestDiffSpecCapsRevisionRows</code> (<code>spec_fixes_test.go</code>)</td></tr><tr><td>Last-seen is monotonic, shared, and announced only on an advance</td><td><code>TestMarkSpecSeenIsMonotonicAndBackfills</code>, <code>TestMarkSpecSeenOnlyAnnouncesAnAdvance</code>, <code>TestSpecSeenExplicitMonotonicAndSharedAcrossClients</code> (<code>internal/app/spec_view_test.go</code>)</td></tr><tr><td>Marks come only from agent revisions after the seen one</td><td><code>TestSpecViewChangedMarksAreAgentRevisionsAfterSeen</code>, <code>TestSpecViewUsersOwnActionMakesNoMarks</code>, <code>TestSpecViewDoesNotMarkSeen</code></td></tr><tr><td>What is legal now is decided by the daemon</td><td><code>TestSpecViewActionsPerState</code>, <code>TestSpecViewActionsAreAllApplicable</code>, <code>TestSpecReviewApplyVerbsOnlyFromTheirLegalStates</code></td></tr><tr><td>Reject keeps the comment, only while reviewable; the agent sees it</td><td><code>TestSpecUserRejectRequirement</code>, <code>TestSpecUserRejectRequirementOnlyWhileReviewable</code> (<code>spec_review_test.go</code>), <code>TestSpecReviewApplyRequirementVerbs</code>, <code>TestRePuttingARejectedRequirementUnchangedIsRefused</code></td></tr><tr><td>Multi-approve is all or nothing, one revision</td><td><code>TestSpecUserApproveRequirementsIsAtomic</code>, <code>TestSpecReviewApplyApproveRequirementsIsAtomic</code></td></tr><tr><td>A stale click is refused with <code>spec_conflict</code> and what changed; unrelated moves do not refuse</td><td><code>TestSpecReviewApplyStaleRevisionConflict</code>, <code>TestSpecReviewApplyIrrelevantRevisionMovesDoNotRefuse</code>, <code>TestSpecReviewApplySpecLevelVerbRefusedOnContentChange</code>, <code>TestSpecReviewApplyConcurrentAgentEditIsRechecked</code></td></tr><tr><td>An incomplete log refuses</td><td><code>TestReviewApplyRefusesWhenTheLogDoesNotCoverTheGap</code> (<code>internal/app/spec_fixes_test.go</code>)</td></tr><tr><td>The conflict survives <code>command.execute</code> and its replay</td><td><code>TestCommandExecuteSpecConflictKeepsCodeAndDataInTheReceipt</code>, <code>TestEncodeCommandFailureShapes</code></td></tr><tr><td>A plugin cannot reach the new methods or burn a browser's command id</td><td><code>TestSpecReviewMethodsAreUserOnly</code>, <code>TestCommandExecuteRefusesSpecReviewMethodsForPlugins</code>, <code>TestCommandExecuteNamespacesAPluginsClientID</code></td></tr><tr><td>Approval-required blocks claims for every session on the spec; the user's lock holds and ends with the spec</td><td><code>TestSpecApprovalRequiredBlocksClaimsUntilApproved</code>, <code>TestApprovalRequiredGatesEverySessionOnTheSpec</code>, <code>TestSpecUserSetAttachmentLock</code>, <code>TestUserSetLockEndsWithTheSpec</code></td></tr><tr><td>An edit that flips status is in the log</td><td><code>TestImplicitStatusFlipIsRecordedInTheLog</code></td></tr><tr><td><code>spec.changed</code> follows every mutation, in the right shape</td><td><code>TestSpecChangedPublishedAfterEveryMutation</code>, <code>TestSpecChangedNotPublishedForRefusedWrites</code>, <code>TestSpecChangedAttachedSessionsArePerSpec</code></td></tr><tr><td>The notification is off by default, agent-caused only, once per revision, coalesced</td><td><code>TestSpecNotifyCategoryIsOffByDefaultEverywhere</code>, <code>TestSpecNotifyFiresWhenTheAgentMovesASpecToReview</code>, <code>TestSpecNotifyNeverForTheUsersOwnActionsOrDrafts</code>, <code>TestSpecNotifyCoalescesBurstsAndEnteringReviewBypassesCooldown</code>, <code>TestSpecNotifyOncePerRevision</code></td></tr><tr><td>Your actions reach the agent as one harness notice, and nothing else does</td><td><code>TestUserApprovalReachesTheAttachedAndCreatingSessions</code>, <code>TestCreatorHearsTheActionAfterItWasDetached</code>, <code>TestAgentEditsAndSeenSendNoNotice</code>, <code>TestUserActionsInOneBurstCoalesceIntoOneNotice</code>, <code>TestRejectNoticeCarriesTheSanitisedComment</code>, <code>TestSpecUserNoticeWording</code> (<code>internal/app/spec_notice_test.go</code>)</td></tr><tr><td><code>spec.create</code> attaches to the creating session, or says why it did not</td><td><code>TestCreateAttachesTheSpecToTheCreatingSession</code>, <code>TestCreateWhileAttachedLeavesTheAttachment</code> (<code>internal/app/spec_notice_test.go</code>), <code>TestCreateSpecAttachesToTheCreatingSession</code> (<code>internal/store/spec_create_attach_test.go</code>)</td></tr><tr><td>The user's attach and detach are user revisions, not system events</td><td><code>TestUserAttachAndDetachAreUserRevisions</code> (<code>internal/store/spec_create_attach_test.go</code>)</td></tr><tr><td>The web <code>/spec</code> is a page, never daemon text</td><td><code>TestSpecCommandIsAWebPage</code> (<code>internal/commands</code>), <code>TestCommandRunRefusesSpec</code></td></tr><tr><td>Completion approval refuses evidence the user never saw</td><td><code>TestSpecReviewApplyApproveCompletionRefusesUnseenEvidence</code></td></tr><tr><td><code>spec.view</code> says when the log cannot account for a change; stale views are bounded</td><td><code>TestSpecViewChangedIncomplete</code>, <code>TestSpecRevisionsBetweenCappedAndGuardBound</code></td></tr><tr><td>Key charset on new keys only</td><td><code>TestNewRequirementAndTaskKeysAreValidated</code></td></tr><tr><td><code>spec.diff</code> bounds rows and evidence</td><td><code>TestDiffSpecReadsOnlyTheNewestRows</code>, <code>TestDiffSpecBoundsEvidence</code></td></tr><tr><td>The conflict message is one verb-aware sentence</td><td><code>TestSpecConflictMessageIsOneVerbAwareSentence</code></td></tr><tr><td><code>yazi --mode rpc</code> keeps the daemon's error code and data</td><td><code>TestRPCErrorKeepsTheDaemonsCodeAndData</code> (<code>cmd/yazi-runtime/automation_error_test.go</code>)</td></tr><tr><td>A rejected requirement can be rejected again; <code>spec.view</code> has no <code>changed_by</code></td><td><code>TestSpecViewActionsPerState</code>, <code>TestSpecReviewApplyRequirementVerbs</code>, <code>TestSpecViewChangedMarksAreAgentRevisionsAfterSeen</code></td></tr><tr><td>Refusals name the real obstacle</td><td><code>TestVerbRefusalNamesTheRealObstacle</code></td></tr><tr><td>Only the user's own attachments are locked, advisory ones included</td><td><code>TestAgentsOwnAttachmentStaysTheAgents</code>, <code>TestSpecUserSetAttachmentLock</code></td></tr><tr><td>Infrastructure failures are not "bad request"</td><td><code>TestSpecStoreErrorKeepsInfrastructureFailuresInternal</code>, <code>TestIsDriverErrorRecognisesTheRealDriver</code></td></tr></tbody></table></div></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="projects.html"><span class="rel__cat mono">Working on a project</span><span class="rel__title">Projects</span></a></li><li><a class="rel__item" href="plugin-platform-plan.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Plugin platform plan</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li><li><a class="rel__item" href="tui-specs.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Specs in the terminal</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="tui-specs.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Specs in the terminal</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="acp.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">ACP agents</span></a><a class="pager__link pager__link--next" href="projects.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Projects</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-the-user-sees" data-toc-link><span class="toc__n mono">01</span><span>What the user sees</span></a></li><li class="toc__item toc__item--3"><a href="#acting-specreviewapply" data-toc-link><span>Acting: spec.review.apply</span></a></li><li class="toc__item toc__item--3"><a href="#reject-with-a-comment" data-toc-link><span>Reject, with a comment</span></a></li><li class="toc__item toc__item--3"><a href="#approval-required-means-it" data-toc-link><span>Approval-required means it</span></a></li><li class="toc__item toc__item--3"><a href="#push-and-notification" data-toc-link><span>Push and notification</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-agent-is-told-when-you-act" data-toc-link><span>What the agent is told when you act</span></a></li><li class="toc__item toc__item--2"><a href="#the-web-client" data-toc-link><span class="toc__n mono">02</span><span>The web client</span></a></li><li class="toc__item toc__item--2"><a href="#the-terminal-panel-and-the-spec-shortcuts" data-toc-link><span class="toc__n mono">03</span><span>The terminal panel and the /spec shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#lifecycle-statuses" data-toc-link><span class="toc__n mono">04</span><span>Lifecycle statuses</span></a></li><li class="toc__item toc__item--2"><a href="#the-revision-log-and-diffs" data-toc-link><span class="toc__n mono">05</span><span>The revision log and diffs</span></a></li><li class="toc__item toc__item--2"><a href="#agent-workflow" data-toc-link><span class="toc__n mono">06</span><span>Agent workflow</span></a></li><li class="toc__item toc__item--2"><a href="#scope" data-toc-link><span class="toc__n mono">07</span><span>Scope</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-each-claim" data-toc-link><span class="toc__n mono">08</span><span>What proves each claim</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

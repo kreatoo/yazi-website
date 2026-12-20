@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Plugins — Yazi docs</title>
+<meta name="description" content="Yazi plugins are out-of-process extensions over a versioned JSON Lines protocol." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html" aria-current="page">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#plugins">Plugins</a>
+      </nav>
+      <h1 class="docs__title">Plugins</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#plugins">Plugins</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>10 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>10</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/plugins.md" rel="noopener">docs/plugins.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#quick-start"><span class="toc__n mono">01</span><span>Quick start</span></a></li><li class="toc__item toc__item--3"><a href="#managing-plugins"><span>Managing plugins</span></a></li><li class="toc__item toc__item--3"><a href="#clients"><span>Clients</span></a></li><li class="toc__item toc__item--3"><a href="#your-own-pages"><span>Your own pages</span></a></li><li class="toc__item toc__item--3"><a href="#your-own-components"><span>Your own components</span></a></li><li class="toc__item toc__item--3"><a href="#streaming-panels"><span>Streaming panels</span></a></li><li class="toc__item toc__item--3"><a href="#pointer"><span>Pointer</span></a></li><li class="toc__item toc__item--2"><a href="#what-a-plugin-can-do"><span class="toc__n mono">02</span><span>What a plugin can do</span></a></li><li class="toc__item toc__item--2"><a href="#manifest"><span class="toc__n mono">03</span><span>Manifest</span></a></li><li class="toc__item toc__item--2"><a href="#permissions-and-trust"><span class="toc__n mono">04</span><span>Permissions and trust</span></a></li><li class="toc__item toc__item--2"><a href="#python-authoring"><span class="toc__n mono">05</span><span>Python authoring</span></a></li><li class="toc__item toc__item--2"><a href="#providers"><span class="toc__n mono">06</span><span>Providers</span></a></li><li class="toc__item toc__item--2"><a href="#registry-and-updates"><span class="toc__n mono">07</span><span>Registry and updates</span></a></li><li class="toc__item toc__item--2"><a href="#debugging"><span class="toc__n mono">08</span><span>Debugging</span></a></li><li class="toc__item toc__item--2"><a href="#current-limits"><span class="toc__n mono">09</span><span>Current limits</span></a></li><li class="toc__item toc__item--2"><a href="#related-documentation"><span class="toc__n mono">10</span><span>Related documentation</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Yazi plugins are out-of-process extensions over a versioned JSON Lines protocol.
+They can add tools and slash commands, observe or rewrite hooks, render
+declarative UI, expose model providers, and call the host capability surface
+through generated Python facades or <code>api.call</code>.</p>
+<p>Python is the first-class authoring language. The wire protocol is
+language-neutral, and existing <code>exec</code> plugins still work. This page is the
+current user and author guide; the generated method registry is the normative
+API reference.</p>
+<ul><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-install.html">Install, trust, and environments</a></li><li><a href="plugin-python-sdk.html">Python SDK</a></li><li><a href="plugin-platform-plan.html">Design and protocol specification</a></li><li><a href="https://src.krea.to/kreato/yazi/src/branch/main/examples/plugins/guardrails" rel="noopener">Guardrails example</a></li></ul>
+</div>
+<section class="prose-section"><h2 id="quick-start">Quick start<a class="prose-anchor" href="#quick-start" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">bash</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># Create a minimal Python package with one tool and one test suite.
+yazi plugin init hello --dir /tmp/plugins
+
+cd /tmp/plugins/hello
+python3.11 -m unittest discover -s tests -v
+
+# Install, inspect, and enable it. The generated plugin requests no scopes.
+yazi plugin install . --yes
+yazi plugin status hello
+yazi plugin enable hello</code></pre></div>
+<p>Restart the daemon or use the runtime reload path after changing the installed
+set. The in-session <code>/plugins</code> panel exposes the same install, enable, grant,
+revoke, and remove operations as the CLI and daemon RPCs.</p>
+<p>A tree may also carry a picture and ask for the whole viewport:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>tree = {
+    &quot;kind&quot;: &quot;card&quot;,
+    &quot;title&quot;: &quot;Viewport&quot;,
+    &quot;fullscreen&quot;: True,          # root card only; the panel fills the terminal
+    &quot;children&quot;: [
+        {&quot;kind&quot;: &quot;image&quot;, &quot;image&quot;: {&quot;data&quot;: base64_png, &quot;rows&quot;: 0, &quot;alt&quot;: &quot;no picture&quot;}}
+    ],
+    &quot;actions&quot;: [{&quot;id&quot;: &quot;redraw&quot;, &quot;label&quot;: &quot;Redraw&quot;}],
+    &quot;buttons&quot;: [{&quot;label&quot;: &quot;Redraw&quot;, &quot;action&quot;: &quot;redraw&quot;}],
+}</code></pre></div>
+<p><code>image</code> is a leaf. <code>rows</code> reserves a cell height, or 0 to fill the rest of a
+<strong>fullscreen</strong> panel (a centred card must give an explicit height, and the host
+rejects <code>rows: 0</code> without <code>fullscreen</code>). The picture is scaled to fit and
+letterboxed, and is drawn as truecolour half blocks so it works on any terminal
+the TUI already runs on. Payloads are bounded (base64 PNG, 2 MiB decoded each,
+two per tree, 4 M pixels after decoding) and counted apart from the 64 KiB text
+budget. This is how a plugin can stream real pixels — a rendered viewport, a
+plot, a diagram — without a graphics protocol.</p>
+<h3 id="managing-plugins">Managing plugins<a class="prose-anchor" href="#managing-plugins" aria-label="Link to this section">#</a></h3>
+<p>Settings → Plugins in the web client (<code>/plugins</code>), or <code>/plugins</code> in the TUI, installs,
+enables, grants and removes. The web client reloads after each change. <code>/reload</code> picks
+up changes made anywhere else. If a session is working, the reload waits and runs when
+it finishes. A plugin that fails to start shows its error in the list and does not
+stop the others.</p>
+<h3 id="clients">Clients<a class="prose-anchor" href="#clients" aria-label="Link to this section">#</a></h3>
+<p>The web client and the TUI render the same trees, including images, live frames,
+pointer gestures and fullscreen. On the web a form's values reach the handler as <code>fields</code>, a drag fires one action
+per 8 pixels, and an image's <code>rows</code> become about 18 pixels each.</p>
+<p><code>ui.notify</code> and <code>ui.status</code> with a session land in that session's transcript.
+Without a session the web shows them as a short-lived notice.</p>
+<h3 id="your-own-pages">Your own pages<a class="prose-anchor" href="#your-own-pages" aria-label="Link to this section">#</a></h3>
+<p>A plugin can ship HTML, CSS and JS and show it in the web client. Name the
+directory in the manifest, then show a file from it with a <code>web</code> node:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">toml</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>web = &quot;web&quot;</code></pre></div>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>await ctx.host.call(&quot;ui.render&quot;, {&quot;session_id&quot;: ctx.session_id, &quot;tree&quot;: ui.card(&quot;Board&quot;, [
+    ui.web(&quot;index.html&quot;, rows=24, data={&quot;cards&quot;: cards}, fallback=&quot;Open this in the web UI.&quot;),
+])})</code></pre></div>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">html</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>&lt;script src=&quot;__yazi.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  yazi.onData((data) =&gt; draw(data.cards));          // on load and with each live frame
+  yazi.action(&quot;move&quot;, { card: 3, to: &quot;done&quot; });     // your @plugin.ui_action, resolves to its result
+  yazi.close();
+  yazi.theme;                                       // &quot;light&quot; or &quot;dark&quot;
+&lt;/script&gt;</code></pre></div>
+<p>The handler reads what the page sent as <code>ctx.fields</code>. The TUI prints <code>fallback</code>.</p>
+<p>The page runs in a sandboxed frame with an opaque origin. It cannot read the web
+client's storage, reach its socket, or call the daemon, and the only thing it can
+do through the host is run actions of its own plugin. Its content security policy
+also limits it to files of its own plugin, so bundle your scripts and fetch outside
+data in the plugin process. Files in the web directory are readable by anyone
+holding the page's URL, so keep secrets out of them.</p>
+<h3 id="your-own-components">Your own components<a class="prose-anchor" href="#your-own-components" aria-label="Link to this section">#</a></h3>
+<p>The ten node kinds above are the ones the host implements. A tree may also use a
+kind the host has never heard of, with its parameters in <code>props</code>:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{&quot;kind&quot;: &quot;card&quot;, &quot;title&quot;: &quot;Board&quot;, &quot;children&quot;: [
+    {&quot;kind&quot;: &quot;sparkline&quot;, &quot;title&quot;: &quot;Load&quot;, &quot;props&quot;: {&quot;points&quot;: [1, 2, 3], &quot;unit&quot;: &quot;ms&quot;}},
+]}</code></pre></div>
+<p>The host validates the shape and passes it through; it has no opinion about a
+kind it does not implement. What still applies is every bound that protects a
+client:</p>
+<div class="prose-table"><table><thead><tr><th>Bound</th><th>Value</th></tr></thead><tbody><tr><td>node kind</td><td>a safe identifier (<code>[A-Za-z][A-Za-z0-9_-]*</code>, 64 bytes)</td></tr><tr><td><code>props</code></td><td>a JSON object, 8 KiB per node</td></tr><tr><td>distinct shipped kinds per tree</td><td>16</td></tr><tr><td>nodes / depth / text / tree bytes</td><td>128 / 8 / 16 KiB / 64 KiB</td></tr></tbody></table></div>
+<p>A client that knows the kind renders it. One that does not shows a bounded
+fallback — the kind name, the title, the text, and the props as JSON — so the
+panel stays readable and the author can see that this client does not draw the
+component. The terminal always shows that fallback; the web client shows it in a
+dashed box and can render the kind itself once a release ships a renderer for it.</p>
+<p>The same rule applies to a form field's <code>kind</code>: an unknown one is accepted and
+falls back to a text input.</p>
+<h3 id="streaming-panels">Streaming panels<a class="prose-anchor" href="#streaming-panels" aria-label="Link to this section">#</a></h3>
+<p><code>&quot;live&quot;: true</code> on a root card turns a render into a frame of a running panel:</p>
+<ul><li>A live frame <strong>replaces the panel the same plugin already owns</strong> instead of
+stacking a new modal, so twenty frames a second do not flood the stack.</li><li>A live frame <strong>never opens a panel by itself</strong>. The first render is a normal
+one; if the player closes the panel, later frames are dropped silently.</li><li><strong>A button press keeps a live panel open</strong> (the next frame repaints it),
+where a one-shot dialog closes first as before.</li><li>When a live panel is dismissed the host calls <code>ui.action</code> with the reserved
+id <strong><code>ui.closed</code></strong>, so a plugin can stop producing frames. Register a handler
+for it: the SDK rejects an action id the plugin never declared, and the host
+swallows that error, so an unregistered <code>ui.closed</code> is a silent no-op rather
+than a notification.</li></ul>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>@plugin.ui_action(&quot;ui.closed&quot;)
+async def closed(ctx, action_id):
+    stop_streaming()
+    return {&quot;ok&quot;: True}</code></pre></div>
+<h3 id="pointer">Pointer<a class="prose-anchor" href="#pointer" aria-label="Link to this section">#</a></h3>
+<p>A live panel can take the mouse by declaring a gesture map on the root card:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>&quot;pointer&quot;: {
+  &quot;drag_left&quot;: &quot;look.left&quot;,
+  &quot;drag_right&quot;: &quot;look.right&quot;,
+  &quot;click&quot;: &quot;fire&quot;,
+  &quot;wheel_up&quot;: &quot;zoom.in&quot;,
+  &quot;wheel_down&quot;: &quot;zoom.out&quot;
+}</code></pre></div>
+<p>Every id in the map must also appear in <code>actions</code>. Gestures inside the panel
+arrive as ordinary actions, so a plugin needs no new host method:</p>
+<ul><li>a horizontal drag emits one action per cell of travel, capped at eight per
+event, so a fast flick cannot queue a whole screen of turns; vertical motion
+is tracked only so a straight-down drag is not mistaken for a click;</li><li>a click that never moved emits <code>click</code>, and clicking a footer button presses
+that button;</li><li>a press anywhere on the panel starts the gesture, picture or not;</li><li>the wheel emits <code>wheel_up</code> / <code>wheel_down</code>.</li></ul>
+<p>Without a map — or for a gesture outside the panel — the mouse keeps its old
+behaviour: selecting and copying transcript text.</p>
+<p>Installed Python plugins are self-contained: the installer writes a launcher,
+copies the matching SDK into <code>&lt;plugin&gt;/.yazi-sdk/</code>, and provisions a private
+venv unless <code>--no-venv</code> is used. Dependency installation is the only install
+step that runs third-party code or needs the network; <code>--no-deps</code> and
+<code>--offline</code> make that explicit.</p>
+</section>
+<section class="prose-section"><h2 id="what-a-plugin-can-do">What a plugin can do<a class="prose-anchor" href="#what-a-plugin-can-do" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Capability</th><th>Surface</th></tr></thead><tbody><tr><td>Model tools</td><td><code>@plugin.tool(...)</code>; registered per session and visible to the model</td></tr><tr><td>Slash commands</td><td><code>@plugin.command(...)</code>; discovered through <code>commands.list</code></td></tr><tr><td>Lifecycle and policy hooks</td><td><code>@plugin.hook(...)</code>; <code>session.*</code>, <code>tool.*</code>, <code>provider.*</code>, <code>compaction.*</code></td></tr><tr><td>Events</td><td><code>@plugin.on_event(...)</code> plus <code>ctx.events.subscribe(...)</code></td></tr><tr><td>Declarative UI</td><td><code>ui.render</code> trees: card, stack, text, table, form, input, button, actions, image, web, and any kind you ship</td></tr><tr><td>Prompts</td><td><code>ctx.ui.confirm/select/input/editor</code></td></tr><tr><td>Durable state</td><td><code>ctx.store</code> (plugin-namespaced, atomic) and <code>ctx.state</code></td></tr><tr><td>Providers</td><td>Native streaming or a host-mediated proxy with opaque credentials</td></tr><tr><td>Host API</td><td>Typed facades generated for daemon, host, and custom methods</td></tr><tr><td>Artifacts</td><td>Bounded single-request or multi-chunk uploads</td></tr></tbody></table></div>
+<p>Plugins do not import Yazi internals or open the daemon database. They are
+clients of a capability bus, and the host validates methods, parameters,
+scopes, cancellation, and audit policy.</p>
+</section>
+<section class="prose-section"><h2 id="manifest">Manifest<a class="prose-anchor" href="#manifest" aria-label="Link to this section">#</a></h2>
+<p>The installer reads <code>yazi-plugin.toml</code>, then <code>yazi-plugin.json</code>, then a strict
+exec <code>plugin.json</code>. A typical Python manifest:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">toml</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>id = &quot;guardrails&quot;
+name = &quot;Guardrails&quot;
+version = &quot;0.1.0&quot;
+description = &quot;Scan for secrets and gate destructive commands.&quot;
+runtime = &quot;python&quot;
+entrypoint = &quot;guardrails.plugin:plugin&quot;
+protocol = 2
+
+permissions = [
+  &quot;sessions:read&quot;,
+  &quot;tools:invoke&quot;,
+  &quot;ui:prompt&quot;,
+  &quot;ui:render&quot;,
+  &quot;store:read&quot;,
+  &quot;store:write&quot;,
+]
+
+[python]
+requires = &quot;&gt;=3.11&quot;
+
+[limits]
+timeout_ms = 30000
+shutdown_ms = 2000</code></pre></div>
+<p>An <code>exec</code> manifest uses <code>command</code> and optional <code>args</code> instead of
+<code>entrypoint</code>. Unknown keys, duplicate or unknown permissions, unsafe IDs, path
+traversal, and invalid entrypoints fail before any plugin code runs. See
+<a href="plugin-install.html">plugin-install.md</a> for the full install and environment
+contract.</p>
+</section>
+<section class="prose-section"><h2 id="permissions-and-trust">Permissions and trust<a class="prose-anchor" href="#permissions-and-trust" aria-label="Link to this section">#</a></h2>
+<p><code>permissions</code> is a request; <code>grants</code> is the user's decision. The runtime
+enforces the intersection:</p>
+<ul><li><strong>Sandboxed</strong> (default): the plugin runs under the configured OS sandbox and
+can call only methods covered by granted scopes.</li><li><strong>Trusted</strong> (<code>--trust</code>): disables the OS sandbox and grants the full manifest
+request, including <code>unsafe</code> if requested.</li><li><strong>Admin</strong> (<code>admin</code>): permits admin-class methods such as global runtime
+changes.</li><li><strong>Unsafe</strong> (<code>unsafe</code>): explicit full access. It bypasses individual
+plugin-safe/admin scopes and unlocks user-only methods. It is never granted by
+<code>--yes</code>.</li></ul>
+<p>Credential-shaped values are redacted even for full-access plugins. Plugins
+receive opaque secret handles rather than raw keys and can ask the user through
+UI prompts; they cannot impersonate an approval.</p>
+</section>
+<section class="prose-section"><h2 id="python-authoring">Python authoring<a class="prose-anchor" href="#python-authoring" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>from yazi_plugin import Plugin, ToolResult
+
+plugin = Plugin(
+    id=&quot;hello&quot;,
+    permissions=[&quot;tools:invoke&quot;, &quot;ui:prompt&quot;],
+)
+
+@plugin.tool(&quot;hello&quot;, description=&quot;Say hello&quot;)
+async def hello(ctx, args):
+    await ctx.ui.notify(&quot;hello from a plugin&quot;)
+    return ToolResult(content=&quot;hello&quot;)</code></pre></div>
+<p>Install the SDK for local development and tests:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">bash</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>python3.11 -m pip install -e sdk/python</code></pre></div>
+<p>The installed plugin does not depend on that editable install; it runs against
+the SDK copied by the installer. See <a href="plugin-python-sdk.html">plugin-python-sdk.md</a>
+for hooks, providers, artifacts, testing, and the full facade list.</p>
+</section>
+<section class="prose-section"><h2 id="providers">Providers<a class="prose-anchor" href="#providers" aria-label="Link to this section">#</a></h2>
+<p>A plugin can expose a model provider in either mode:</p>
+<ul class="prose-list--rows"><li><strong>Native</strong> providers implement <code>provider.open/next/cancel</code> and stream
+normalized events.</li><li><strong>Proxy</strong> providers declare a bounded upstream; the host makes the request
+with the user's stored credential, so the plugin never receives a key or
+authorization header.</li></ul>
+<p>The host addresses a provider as <code>plugin:&lt;plugin-id&gt;:&lt;provider-name&gt;</code> and
+enforces the manifest's provider credential metadata, stream limits, and
+<code>providers:invoke</code> grant. Provider descriptors are currently marked
+<code>experimental</code> in the API registry.</p>
+</section>
+<section class="prose-section"><h2 id="registry-and-updates">Registry and updates<a class="prose-anchor" href="#registry-and-updates" aria-label="Link to this section">#</a></h2>
+<p>The registry and signing path is local and network-free. An update may fetch a
+registered git source or the source recorded at install time:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">bash</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi plugin search [query] [--registry FILE]
+yazi plugin sign [--registry FILE] [--entry NAME] [--generate-key]
+yazi plugin verify [id] [--registry FILE] [--key FILE]
+yazi plugin update [id|--all] [--check] [--locked] [--rollback]
+yazi plugin init NAME [--dir PARENT]</code></pre></div>
+<p><code>registry.json</code> is a bounded local index; <code>lock.json</code> pins versions, resolved
+commits, digests, and signatures. Ed25519 keys live under the state directory by
+default. Updates snapshot one previous tree for <code>--rollback</code>, and <code>--locked</code>
+refuses to overwrite local edits. A hosted registry service is not part of this
+repository yet.</p>
+</section>
+<section class="prose-section"><h2 id="debugging">Debugging<a class="prose-anchor" href="#debugging" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">bash</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi plugin list --json
+yazi plugin status &lt;id&gt; --json
+yazi plugin verify &lt;id&gt;</code></pre></div>
+<p>Inside a plugin, <code>ctx.log.info(...)</code> writes structured JSON to stderr and
+<code>ctx.api.describe()</code> returns the live method registry. Tests can use
+<code>yazi_plugin.testing.FakeHost</code> to invoke tools, run hooks, and assert host calls
+without starting a daemon.</p>
+</section>
+<section class="prose-section"><h2 id="current-limits">Current limits<a class="prose-anchor" href="#current-limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>The registry is local only; there is no hosted search or publishing service.</li><li>Project-local <code>.yazi/plugins</code> installation is not implemented.</li><li>Installed-set changes are applied by a reload, not a restart. The install
+RPCs report <code>restart_required</code> because they only write the ledger; call
+<code>runtime.reload</code> (or <code>/reload</code>) to publish the new set.</li><li>A reload swaps the plugin generation without waiting for busy sessions. Each
+host-to-plugin call takes a lease on the generation that owns it, and the
+replaced generation is retired in the background once its leases drain
+(bounded at two minutes). Sessions keep working across a reload; they are
+never truncated by one.</li><li>Settings, providers, MCP connections, and the knowledge index still wait for
+active work, because a running turn reads them without a lock. Only the
+plugin half of a reload is ungated.</li><li>The registry/search/sign/update commands are CLI operations, not daemon RPCs.</li><li>A local wheel cache for fully offline dependency installation is still future
+work; <code>--offline</code> refuses to fetch rather than silently installing a partial
+environment.</li><li>Per-plugin memory caps are not enforced yet.</li></ul>
+</section>
+<section class="prose-section"><h2 id="related-documentation">Related documentation<a class="prose-anchor" href="#related-documentation" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="plugin-install.html">Plugin install and trust</a></li><li><a href="plugin-python-sdk.html">Python SDK</a></li><li><a href="plugin-api.html">Generated API registry</a></li><li><a href="plugin-platform-plan.html">Design and protocol specification</a></li><li><a href="current-architecture.html">Current architecture</a></li></ul></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="plugin-api.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin API reference</span></a></li><li><a class="rel__item" href="plugin-install.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin install, trust, and environments</span></a></li><li><a class="rel__item" href="plugin-python-sdk.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Python plugin SDK</span></a></li><li><a class="rel__item" href="plugin-platform-plan.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Plugin platform plan</span></a></li><li><a class="rel__item" href="current-architecture.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Current architecture and compatibility contract</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="plugin-api.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin API reference</span></a></li><li><a class="rel__item" href="plugin-install.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin install, trust, and environments</span></a></li><li><a class="rel__item" href="plugin-python-sdk.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Python plugin SDK</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="runtime-reload.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Runtime reload: the daemon side</span></a><a class="pager__link pager__link--next" href="plugin-install.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Plugin install, trust, and environments</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#quick-start" data-toc-link><span class="toc__n mono">01</span><span>Quick start</span></a></li><li class="toc__item toc__item--3"><a href="#managing-plugins" data-toc-link><span>Managing plugins</span></a></li><li class="toc__item toc__item--3"><a href="#clients" data-toc-link><span>Clients</span></a></li><li class="toc__item toc__item--3"><a href="#your-own-pages" data-toc-link><span>Your own pages</span></a></li><li class="toc__item toc__item--3"><a href="#your-own-components" data-toc-link><span>Your own components</span></a></li><li class="toc__item toc__item--3"><a href="#streaming-panels" data-toc-link><span>Streaming panels</span></a></li><li class="toc__item toc__item--3"><a href="#pointer" data-toc-link><span>Pointer</span></a></li><li class="toc__item toc__item--2"><a href="#what-a-plugin-can-do" data-toc-link><span class="toc__n mono">02</span><span>What a plugin can do</span></a></li><li class="toc__item toc__item--2"><a href="#manifest" data-toc-link><span class="toc__n mono">03</span><span>Manifest</span></a></li><li class="toc__item toc__item--2"><a href="#permissions-and-trust" data-toc-link><span class="toc__n mono">04</span><span>Permissions and trust</span></a></li><li class="toc__item toc__item--2"><a href="#python-authoring" data-toc-link><span class="toc__n mono">05</span><span>Python authoring</span></a></li><li class="toc__item toc__item--2"><a href="#providers" data-toc-link><span class="toc__n mono">06</span><span>Providers</span></a></li><li class="toc__item toc__item--2"><a href="#registry-and-updates" data-toc-link><span class="toc__n mono">07</span><span>Registry and updates</span></a></li><li class="toc__item toc__item--2"><a href="#debugging" data-toc-link><span class="toc__n mono">08</span><span>Debugging</span></a></li><li class="toc__item toc__item--2"><a href="#current-limits" data-toc-link><span class="toc__n mono">09</span><span>Current limits</span></a></li><li class="toc__item toc__item--2"><a href="#related-documentation" data-toc-link><span class="toc__n mono">10</span><span>Related documentation</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

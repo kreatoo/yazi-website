@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Pasting images into the composer — Yazi docs</title>
+<meta name="description" content="The TUI composer accepts images pasted from the clipboard and attaches them to the draft." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html" aria-current="page">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#terminal">The terminal UI</a>
+      </nav>
+      <h1 class="docs__title">Pasting images into the composer</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#terminal">The terminal UI</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>15 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>9</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/pasting-images.md" rel="noopener">docs/pasting-images.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#how-to-paste"><span class="toc__n mono">01</span><span>How to paste</span></a></li><li class="toc__item toc__item--2"><a href="#deleting-a-token-undo-and-what-a-send-keeps"><span class="toc__n mono">02</span><span>Deleting a token, undo, and what a send keeps</span></a></li><li class="toc__item toc__item--2"><a href="#shared-between-the-terminal-and-the-web-ui"><span class="toc__n mono">03</span><span>Shared between the terminal and the web UI</span></a></li><li class="toc__item toc__item--2"><a href="#a-pasted-image-path-and-how-to-keep-it-as-text"><span class="toc__n mono">04</span><span>A pasted image path, and how to keep it as text</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-clipboard-can-hold"><span class="toc__n mono">05</span><span>What the clipboard can hold</span></a></li><li class="toc__item toc__item--2"><a href="#when-a-paste-fails-you-see-why"><span class="toc__n mono">06</span><span>When a paste fails, you see why</span></a></li><li class="toc__item toc__item--2"><a href="#when-the-sessions-model-cannot-take-images"><span class="toc__n mono">07</span><span>When the session&#x27;s model cannot take images</span></a></li><li class="toc__item toc__item--2"><a href="#images-already-in-the-conversation"><span class="toc__n mono">08</span><span>Images already in the conversation</span></a></li><li class="toc__item toc__item--2"><a href="#troubleshooting-checklist"><span class="toc__n mono">09</span><span>Troubleshooting checklist</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The TUI composer accepts images pasted from the clipboard and attaches them
+to the draft. This page covers what works, what the limits are, and what the
+notice under the composer means when a paste does not land.</p>
+</div>
+<section class="prose-section"><h2 id="how-to-paste">How to paste<a class="prose-anchor" href="#how-to-paste" aria-label="Link to this section">#</a></h2>
+<p>Press the paste-image chord — <strong>Alt+V</strong> or <strong>Ctrl+V</strong> by default (Option+V or Ctrl+V on macOS) (<code>app.clipboard.pasteImage</code>,
+rebindable in <code>keybindings.json</code>, see <a href="keybindings.html">Keybindings</a>). The
+composer inserts an <code>[image #1]</code> placeholder where the caret is; the image
+travels with the draft when you send the message, and Escape-parking, editing a
+queued draft and retrying a failed send all keep the image bound to its token.</p>
+<p>Pasting <em>text</em> into the composer (Ctrl+Shift+V in most terminals, or the
+terminal's own paste menu) is a bracketed paste and inserts text as usual.
+One special case: if the pasted text is exactly one absolute path (or a
+<code>~/...</code> path) to an existing image file, it becomes an image attachment
+instead of text — see "File references" below.</p>
+<p>The paste-image chord is also the text fallback: when the clipboard holds no
+image but holds text, the chord inserts that text into the composer instead
+of reporting "no image on the clipboard". You see the no-image notice only
+when the clipboard holds neither an image nor readable text — and a clipboard
+that <em>does</em> name an image the paste cannot use (a format yazi cannot read, one
+over the size limit, or a file manager's copy of a file that is not an image)
+reports that failure instead, even when the same clipboard also carries text.
+Use the terminal's own paste (Ctrl+Shift+V, or the paste menu) for the text on
+such a clipboard.</p>
+</section>
+<section class="prose-section"><h2 id="deleting-a-token-undo-and-what-a-send-keeps">Deleting a token, undo, and what a send keeps<a class="prose-anchor" href="#deleting-a-token-undo-and-what-a-send-keeps" aria-label="Link to this section">#</a></h2>
+<p>Deleting an <code>[image #N]</code> token from the draft — with Backspace or Delete, a
+selection plus delete or typed replacement, or a kill such as Ctrl+U — does
+not throw the image away. The attachment becomes <em>detached</em>: it is kept in
+the composer's memory, it is not sent with the draft, and (in the web UI) its
+chip is hidden. Undo (<strong>Ctrl+Z</strong>, and redo with Ctrl+Shift+Z) or retyping the
+literal <code>[image #N]</code> brings the same image back, chip included.</p>
+<p>A send is the only point where detached images are discarded for good. When
+the message goes out, the images its text still references are sent as usual
+and stay in session memory, so copying an <code>[image #N]</code> token out of the sent
+message and pasting it later reattaches that image. The images the sent text
+no longer references — the ones you detached by deleting their tokens — are
+gone: retyping that token afterwards is not a placeholder any more (in the
+terminal the retyped token asks the session's image cache once — see the next
+section — and is removed whole when the cache does not know it either), and
+the image has to be pasted again. Clearing the composer or starting a new
+draft after the send does not bring them back either.</p>
+<p>Placeholder numbers are never reused while the old image could still be
+restored: after <code>[image #1]</code> is detached or discarded, the next paste becomes
+<code>[image #2]</code>, never a new <code>[image #1]</code>.</p>
+<p>This behaviour is pinned by the tests in
+<code>internal/tui2/app/composer/image_detach_test.go</code> and
+<code>internal/tui2/app/image_detach_test.go</code> (the attach/detach/re-attach state
+lives in <code>internal/tui2/app/composer/image.go</code> and
+<code>internal/tui2/app/composer/submit.go</code>; <code>Decide</code> records which payloads the
+draft had detached and <code>Sent</code> discards exactly those on a successful send, so
+a failed send and <code>Restore</code> keep them).</p>
+</section>
+<section class="prose-section"><h2 id="shared-between-the-terminal-and-the-web-ui">Shared between the terminal and the web UI<a class="prose-anchor" href="#shared-between-the-terminal-and-the-web-ui" aria-label="Link to this section">#</a></h2>
+<p>A session has one shared image cache on the daemon, so an <code>[image #N]</code>
+token means the same image in every composer of that session. The mechanics
+and the limits (how many images, how much memory, what a daemon restart
+keeps) are on <a href="image-cache.html">Image cache</a>; this section is what changes in
+the terminal.</p>
+<p><strong>Pasting into the terminal works on the web's numbers.</strong> When you paste an
+image, the terminal asks the session's cache to store it and the placeholder
+carries the number the daemon allocated. If you cut the draft text with its
+token and paste it into the web composer, the web resolves the same token to
+the same image, and the other way round: a token cut out of the web composer
+and pasted here becomes a real attachment.</p>
+<p><strong>A token you paste or type without a payload is fetched, not deleted.</strong> The
+first time the draft carries an <code>[image #N]</code> the terminal has no image for,
+it asks the session's cache. When the cache knows the number, the image
+attaches and the notice names it as usual; when the cache answers that the
+number is not in the session (you typed the number yourself, or the image
+was already discarded), the token is removed whole — the way an unknown
+token always was — and the footer says why. That answer is the only one that
+removes your text.</p>
+<p>Anything short of it keeps the token: if the read fails because the daemon
+is busy or the connection dropped, the token stays in the draft and the
+terminal tries the number once more on your next edit, or once the
+connection is back. If that retry fails too, the token stays in the draft
+and is sent as the text it is. A terminal attached to a daemon too old to
+have the cache never gets an answer either: the token stays in the draft as
+text, and pasted images are numbered locally.</p>
+<p>That fallback is not a failure and says nothing: a daemon without the cache
+treats every paste the way it always did. A daemon that <em>has</em> the cache and
+refuses the put is different — the image still attaches, but the number is one
+this terminal allocated, and the notice says so (<em>Attached [image #N] with a
+local number: the session cache refused it: …</em>). The number is only meaningful
+in this composer: another client of the session resolves the same <code>[image #N]</code>
+through the session's cache, to a different image.</p>
+<p><strong>A send discards what you detached.</strong> When you delete a token and the
+message goes out, that image is dropped from the session's cache so it does
+not linger for the other clients. Images the sent text still references stay
+in the cache, so a token copied out of the sent message resolves in any
+composer of the session. Only images this terminal put into the cache or
+fetched from it are ever discarded — a terminal without the cache never
+touches it.</p>
+</section>
+<section class="prose-section"><h2 id="a-pasted-image-path-and-how-to-keep-it-as-text">A pasted image path, and how to keep it as text<a class="prose-anchor" href="#a-pasted-image-path-and-how-to-keep-it-as-text" aria-label="Link to this section">#</a></h2>
+<p>A paste that is exactly one absolute path (or a <code>~/...</code> path) to an existing
+image file becomes an attachment.</p>
+<p><strong>A clipboard image the terminal hands over as a temp-file path attaches
+anywhere.</strong> On macOS the system clipboard's image is not an image flavour on
+the pasteboard; the terminal (or the shell) writes the picture to a temporary
+file and pastes that path, which arrives as a bracketed paste of something
+like <code>/var/folders/1p/.../T/.../pasted-image-20261116-172802-E7D4766E.png</code>.
+A path inside the system temp directory (<code>os.TempDir()</code>), including the
+<code>/private/var/...</code> spelling macOS also uses for it and the
+<code>/var/folders/&lt;x&gt;/&lt;y&gt;/T/...</code> shape macOS writes when <code>TMPDIR</code> names a
+different folder, is attached wherever the caret is: into an empty draft, into
+typed text, or beside another <code>[image #N]</code> token. The token is inserted at the
+caret, so the text you had already typed around it is kept.</p>
+<p><strong>Every other image path converts only when the paste is the whole draft</strong>:
+the draft is empty, or it consists of exactly that path. Into a draft that
+already carries text such a path is pasted as text, because there it reads as
+part of what you are writing (a path inside a shell command, say).</p>
+<p>A temp path pasted into a non-empty draft still converts, so there is no draft
+state that keeps it as text. When you copied the path <strong>as text</strong> and want it
+to stay text, paste it with the paste chord instead (<strong>Alt+V</strong>, or <strong>Ctrl+V</strong>):
+the chord reads the clipboard's text and inserts it verbatim — no image
+conversion, no notice — wherever the caret is
+(<code>TestPasteImageChordPastesATempImagePathAsTextIntoANonEmptyDraft</code> in
+<code>internal/tui2/app/paste_image_test.go</code>). When the clipboard holds the image
+itself — the terminal-temp-file case above — there is no way to paste the temp
+path as text, and that is fine: the path names a file the terminal created for
+the paste and deletes shortly afterwards, so the image is what you want and
+the path is noise.</p>
+<p>A paste that is the whole draft replaces what the draft held. Pasting a path
+you had already typed attaches the image and leaves the <code>[image #N]</code> token in
+place of the path text, so the message does not carry the path beside the
+attachment; pasting a path that turns out not to be a file leaves the text as
+it is instead of appending a second copy of it. A temp path pasted into a
+draft that already carries text was never written to the draft, so when its
+read fails the path text goes in at the caret rather than the paste vanishing
+behind the failure notice. A file that is there but will not load — a
+permission error, a truncated download, a format the decoder refuses — shows
+<em>Paste failed: &lt;reason&gt;</em> and keeps the path text at the caret
+(<code>TestPasteOfAnUnreadableTempPathKeepsTheTextAtTheCaret</code>); a path that names
+no file at all stays text with no failure notice
+(<code>TestPasteOfATempImagePathThatNamesNoFileStaysTextAtTheCaret</code>); a path on a
+mount that never answers shows the timeout notice below.</p>
+<p>Text you type while the path is being classified is kept: the conversion runs
+as a read off the paint loop, and when its answer lands only the pasted path's
+own text is removed, so a draft that gained typing in the meantime is otherwise
+left as it is (<code>attachedMsg.pasted</code> in <code>internal/tui2/app/root.go</code>).</p>
+<p>The classification of a pasted path — the read that decides whether it names an
+image, and the stat that tells a missing path from an unreadable file — is
+bounded at <strong>five seconds</strong>. A path on a mount that never answers (a hung
+network share) ends the paste as text, with the notice <em>Paste failed: &lt;path&gt;
+did not answer within 5s; pasted as text</em>: the paste cannot attach an image it
+could not read, and it must not look like it did nothing at all
+(<code>pastePathTimeout</code> in <code>internal/tui2/app/root_key.go</code>).</p>
+<p>When the conversion happens, the notice under the composer says so. For a path
+outside the temp directory it also says how to keep the text — the composer
+has no undo for an attachment, so the way back is to paste into a non-empty
+draft (type a character, paste, delete it). For a temp path that advice is not
+true and the path itself is noise, so the notice is the plain
+<em>Attached [image #N]</em> instead. (<code>pasteIsWholeDraft</code>, <code>pasteIsTempImagePath</code>,
+<code>pastePathAttachNote</code> and <code>imagePathNotice</code> in
+<code>internal/tui2/app/root_key.go</code>; pinned by
+<code>TestPasteOfAnImagePathIntoANonEmptyDraftStaysText</code>,
+<code>TestPasteOfAnImagePathIntoAnEmptyDraftAttachesWithANotice</code>,
+<code>TestPasteOfAnImagePathOverTheSameDraftAttaches</code>,
+<code>TestPasteOfATempImagePathIntoANonEmptyDraftAttachesAtTheCaret</code>,
+<code>TestPasteOfATempImagePathThatNamesNoFileStaysTextAtTheCaret</code>,
+<code>TestPasteOfAnUnreadableTempPathKeepsTheTextAtTheCaret</code>,
+<code>TestPasteImageChordPastesATempImagePathAsTextIntoANonEmptyDraft</code>,
+<code>TestPastedTempImagePathConversionNoticeIsGeneric</code>,
+<code>TestPastedTempPathConversionKeepsTextTypedDuringTheRead</code> and
+<code>TestPasteIsTempImagePath</code> in <code>internal/tui2/app/paste_image_test.go</code>.)</p>
+</section>
+<section class="prose-section"><h2 id="what-the-clipboard-can-hold">What the clipboard can hold<a class="prose-anchor" href="#what-the-clipboard-can-hold" aria-label="Link to this section">#</a></h2>
+<p><code>internal/tui2/clipboard</code> reads the clipboard in this order and stops at the
+first image it can use:</p>
+<ul class="prose-list--rows"><li><p><strong>Pixels.</strong> On Linux the clipboard is read with <code>wl-paste</code> (from
+<code>wl-clipboard</code>) when the session is Wayland, with <code>xclip</code> otherwise; both
+are tried, because Xwayland keeps image data on the X clipboard. On macOS
+<code>pngpaste</code> is used when installed, with a built-in <code>osascript</code> fallback that
+needs nothing extra.</p></li><li><p><strong>Finder copies on macOS.</strong> Cmd+C on a file in Finder (or
+<code>set the clipboard to POSIX file &quot;...&quot;</code>) puts a file URL on the pasteboard,
+not pixels. yazi asks osascript for the file's POSIX path — first the
+legacy <code>«class furl»</code> flavour, then the <code>public.file-url</code> flavour through
+<code>NSPasteboardTypeFileURL</code> — and attaches the file through the same
+regular-file, size and format checks as any other paste. This does not
+depend on the type listing answering: if the listing fails, the file probe
+still runs, and the error says the listing failed rather than claiming an
+empty clipboard.</p></li><li><p><strong>File references.</strong> A file manager's <em>Copy</em> of an image file puts a
+<code>text/uri-list</code> (or GNOME's <code>x-special/gnome-copied-files</code>) on the
+clipboard, not pixels. yazi resolves the <code>file://</code> URLs against the
+filesystem and attaches the first image file it finds; a missing file is
+skipped, since the source may have been deleted after the copy. A plain
+text clipboard that holds a single path to an image file works the same
+way — but only on Linux: macOS never consults a plain text clipboard, so
+a path copied as text attaches as an image there only via a Finder copy
+(the file-URL probe above).</p>
+<p>A plain-text path that names something other than an image — a directory,
+a <code>.txt</code>, any non-image file — is pasted as text: the chord inserts the
+clipboard's contents instead of reporting a paste failure, which is what
+pasting text means
+(<code>TestReadPlainTextPathThatIsNotAnImageStaysANoImage</code>). A file manager's
+<em>Copy</em> of a non-image file is different: it names files you explicitly
+chose, so it reports a clear error instead of silently becoming text
+(<code>TestReadAFileManagerCopyOfANonImageStillReportsIt</code>).</p></li></ul>
+<p>Formats: PNG, JPEG, GIF and WebP attach as-is. TIFF and BMP (macOS
+screenshots arrive as TIFF) are decoded and re-encoded to PNG before the
+attachment is created. The claimed MIME type is never trusted: the bytes are
+identified by magic, so an owner that mislabels its data still pastes, and an
+owner that offers an image type without listing it is still found by reading
+the helper's default target.</p>
+<p>Limits: a payload over <strong>50 MB</strong> is refused with a notice; the same limit
+applies to files named by a reference, and a TIFF or BMP payload whose header
+declares a canvas over <strong>64 megapixels</strong> is refused before it is decoded —
+those headers can claim a canvas far larger than the bytes behind them, and a
+decode allocates width × height × 4. That bound is the one the daemon applies
+to an image it decodes itself (<code>clipboardImageMaxPixels</code> in
+<code>internal/tui2/clipboard</code>, <code>TestTranscodeRefusesAHeaderOverThePixelLimit</code>); the
+same limit (<code>ImageFromPath</code> and
+<code>clipboardImageFromBytes</code> in <code>internal/tui2/clipboard</code>, enforced by
+<code>TestReadReportsAnOversizeImage</code>). Only <strong>regular files</strong> are read: a named
+pipe, device or socket named by the clipboard is refused on the opened file's
+mode, so a FIFO cannot hang the paste and <code>/dev/zero</code> cannot be read forever
+(<code>TestImageFromPathRefusesAFifoPromptly</code>,
+<code>TestImageFromPathRefusesDeviceFiles</code>); the read itself is capped at the same
+50 MB even if the file grows while it is being read, and it honours the
+paste's deadline (<code>TestImageFromPathHonoursACancelledContext</code>). Reading a
+clipboard type is bounded at 3 seconds and listing types at 1 second, and one
+paste is bounded overall at about 15 seconds across every helper call it makes
+— a Linux paste can issue a dozen calls, each with its own budget, so the
+overall bound keeps a clipboard owner that answers slowly (not just one that
+hangs) from stretching a paste to the better part of a minute
+(<code>TestReadIsBoundedOverall</code>). The text fallback has its own limits: a text
+payload over <strong>1 MB</strong> is refused, and a text read buffers at most that much
+(<code>TestTextReadIsBufferedAtTheTextLimit</code>). A hung clipboard owner still cannot
+freeze the editor. The attachment must also survive the daemon's image
+validation and the selected model: if the current model cannot take images,
+the router falls back to the configured image-capable model, and the payload
+still has to decode as one of the formats above
+(<code>internal/imageroute/route.go</code>, <code>model.ImageContent.Validate</code>).</p>
+</section>
+<section class="prose-section"><h2 id="when-a-paste-fails-you-see-why">When a paste fails, you see why<a class="prose-anchor" href="#when-a-paste-fails-you-see-why" aria-label="Link to this section">#</a></h2>
+<p>Every failure is reported as a notice under the composer ("Paste failed: …",
+handled by <code>attachedMsg</code> in <code>internal/tui2/app/root.go</code>); nothing is
+swallowed. The messages name the reason:</p>
+<ul><li><em>no clipboard tool found; install wl-clipboard or xclip on Linux, or
+pngpaste on macOS</em> — no helper was found in <code>PATH</code> at all.</li><li><em>no image on the clipboard (the clipboard offers: …)</em> — the helpers ran;
+the clipboard holds something that is neither a usable image nor readable
+text (a URL, or files that are not images). The offered MIME types are
+listed so you can tell what the source app actually copied. When the
+clipboard holds plain text, the chord pastes that text instead of showing
+this notice.</li><li><em>no image on the clipboard (the clipboard is empty)</em> — the pasteboard
+answered its type listing and named nothing.</li><li><em>no image on the clipboard (the clipboard contents could not be listed:
+…)</em> — the listing helper itself failed; its own error is kept, so a broken
+osascript coercion is not mistaken for an empty clipboard.</li><li><em>clipboard image is 51 MB, over the 50 MB paste limit</em>.</li><li><em>clipboard image is image/x-…, which yazi cannot read</em> — an image format
+outside the list above.</li><li><em>clipboard file could not be pasted: …</em> — a file manager's copy named a
+file that exists and is not an image yazi can read (a plain-text path that
+is not an image is pasted as text instead).</li><li><em>reading the clipboard with wl-paste failed: …</em> (or <em>timed out</em>) — the
+helper answered with an error; its own message is kept.</li></ul>
+</section>
+<section class="prose-section"><h2 id="when-the-sessions-model-cannot-take-images">When the session's model cannot take images<a class="prose-anchor" href="#when-the-sessions-model-cannot-take-images" aria-label="Link to this section">#</a></h2>
+<p>A model without image input cannot receive a pasted screenshot. The send is
+refused before anything happens to the session: the prompt is not stored, no
+turn starts, and the composer gets the exact draft back, image tokens
+included, so you can either pick an image-capable model with <code>/models</code> or
+delete the image token and send the text alone. The refusal names both options
+(see <a href="model-picker.html#sending-an-image">Sending an image</a>); when an
+image-capable fallback model is configured for the session, the turn runs on
+that model instead and nothing is refused.</p>
+<p>The refusal is decided at the prompt seam, before admission appends anything
+(<code>refuseImagesBeforeStore</code> in <code>internal/app/session_settings.go</code>; pinned by
+<code>TestImagePromptRefusedBeforeAnythingIsAppended</code>,
+<code>TestTextPromptPassesTheImageGate</code> and <code>TestImagePromptOnImageModelIsAdmitted</code>
+in <code>internal/app/prompt_image_gate_test.go</code>), and the router keeps the same
+refusal as a backstop for requests built anywhere else
+(<code>internal/imageroute/route.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="images-already-in-the-conversation">Images already in the conversation<a class="prose-anchor" href="#images-already-in-the-conversation" aria-label="Link to this section">#</a></h2>
+<p>History is treated differently from the message being sent. A screenshot
+pasted in an earlier turn stays in the transcript, but when the session's
+current model cannot display images, the router replaces that stored image
+with a text placeholder — <code>[image omitted: this model does not display images]</code> — in the request it builds, and the turn goes out carrying only what
+the new message actually says. One pasted image in the conversation therefore
+never wedges later turns: the session keeps working on a text-only model, and
+the stored entry keeps its image, so switching back to an image-capable model
+shows it again. The rule mirrors the older one for undecodable stored images,
+which are replaced with
+<code>[invalid image omitted: corrupt or incomplete data]</code> the same way, without
+touching the durable record.</p>
+<p>The split is between the current turn's input and everything an assistant
+reply has already closed. Images in the message being sent still refuse (or
+route to the fallback); images an earlier turn stored are omitted with the
+placeholder. <code>Route</code> and <code>inputStart</code> in <code>internal/imageroute/route.go</code> draw
+the line; <code>TestHistoryImageWithTextInputSendsOnNonImageModel</code>,
+<code>TestInputImageRefusesOnNonImageModel</code> and
+<code>TestToolLoopContinuesWithHistoryImageOmitted</code> in
+<code>internal/imageroute/route_test.go</code> pin all three cases.</p>
+</section>
+<section class="prose-section"><h2 id="troubleshooting-checklist">Troubleshooting checklist<a class="prose-anchor" href="#troubleshooting-checklist" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>Linux: install <code>wl-clipboard</code> (Wayland) and/or <code>xclip</code> (X11, and the
+fallback under Wayland). The paste notice tells you when neither is in
+<code>PATH</code>.</li><li>macOS: <code>pngpaste</code> (<code>brew install pngpaste</code>) covers every image format
+directly; without it the built-in <code>osascript</code> path still handles PNG, TIFF
+and Finder file copies.</li><li>"Nothing happens" for a specific app: check what it copies. Some apps put
+only a URL on the clipboard; a remote <code>https://</code> URL is not downloaded —
+save the file and paste or type its local path instead.</li><li>The 50 MB limit and the 3-second read timeout are fixed; there is no
+configuration to raise them.</li></ul>
+<p>The behaviour on this page is pinned by the tests in
+<code>internal/tui2/clipboard/clipboard_test.go</code> and
+<code>internal/tui2/app/paste_image_test.go</code> (fake <code>#!/bin/sh</code> clipboard helpers on
+a private <code>PATH</code>; the pasted-path conversion in the app tests), and the chord
+default lives in <code>internal/tui2/keymap/keymap.go</code>.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="keybindings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Keybindings</span></a></li><li><a class="rel__item" href="image-cache.html"><span class="rel__cat mono">Working on a project</span><span class="rel__title">The session-shared image cache</span></a></li><li><a class="rel__item" href="model-picker.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Model picker order</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="model-picker.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Model picker order</span></a></li><li><a class="rel__item" href="remote.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Yazi remote</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="file-mentions.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">The @ file menu</span></a><a class="pager__link pager__link--next" href="tui-queue-and-selection.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Waiting messages, the activity line, and selecting text</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#how-to-paste" data-toc-link><span class="toc__n mono">01</span><span>How to paste</span></a></li><li class="toc__item toc__item--2"><a href="#deleting-a-token-undo-and-what-a-send-keeps" data-toc-link><span class="toc__n mono">02</span><span>Deleting a token, undo, and what a send keeps</span></a></li><li class="toc__item toc__item--2"><a href="#shared-between-the-terminal-and-the-web-ui" data-toc-link><span class="toc__n mono">03</span><span>Shared between the terminal and the web UI</span></a></li><li class="toc__item toc__item--2"><a href="#a-pasted-image-path-and-how-to-keep-it-as-text" data-toc-link><span class="toc__n mono">04</span><span>A pasted image path, and how to keep it as text</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-clipboard-can-hold" data-toc-link><span class="toc__n mono">05</span><span>What the clipboard can hold</span></a></li><li class="toc__item toc__item--2"><a href="#when-a-paste-fails-you-see-why" data-toc-link><span class="toc__n mono">06</span><span>When a paste fails, you see why</span></a></li><li class="toc__item toc__item--2"><a href="#when-the-sessions-model-cannot-take-images" data-toc-link><span class="toc__n mono">07</span><span>When the session&#x27;s model cannot take images</span></a></li><li class="toc__item toc__item--2"><a href="#images-already-in-the-conversation" data-toc-link><span class="toc__n mono">08</span><span>Images already in the conversation</span></a></li><li class="toc__item toc__item--2"><a href="#troubleshooting-checklist" data-toc-link><span class="toc__n mono">09</span><span>Troubleshooting checklist</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

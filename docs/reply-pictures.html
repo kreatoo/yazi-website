@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Pictures in replies — Yazi docs</title>
+<meta name="description" content="An answer can show a picture." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html" aria-current="page">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#clients">Web, desktop and remote</a>
+      </nav>
+      <h1 class="docs__title">Pictures in replies</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#clients">Web, desktop and remote</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>9 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>8</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/reply-pictures.md" rel="noopener">docs/reply-pictures.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#try-it"><span class="toc__n mono">01</span><span>Try it</span></a></li><li class="toc__item toc__item--2"><a href="#the-two-settings"><span class="toc__n mono">02</span><span>The two settings</span></a></li><li class="toc__item toc__item--2"><a href="#privacy-why-ask-is-the-default"><span class="toc__n mono">03</span><span>Privacy: why &quot;ask&quot; is the default</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-daemon-does-to-a-picture"><span class="toc__n mono">04</span><span>What the daemon does to a picture</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-terminal"><span class="toc__n mono">05</span><span>In the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-web-chat"><span class="toc__n mono">06</span><span>In the web chat</span></a></li><li class="toc__item toc__item--2"><a href="#managed-by-home-manager"><span class="toc__n mono">07</span><span>Managed by home-manager</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">08</span><span>Limits</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>An answer can show a picture. When the agent puts an OpenUI <code>Image</code> or
+<code>ImageGallery</code> in a reply (see <a href="openui.html">Generative UI blocks</a>), the terminal
+and the web chat can draw the real picture instead of a placeholder tile. The
+daemon downloads the picture, checks it and hands the client a clean PNG; the
+client never loads the address itself.</p>
+<p>Loading a picture tells the site that hosts it that someone opened the
+conversation, so by default yazi asks first, once per site.</p>
+</div>
+<section class="prose-section"><h2 id="try-it">Try it<a class="prose-anchor" href="#try-it" aria-label="Link to this section">#</a></h2>
+<p>Ask the agent:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Show these two pictures as an OpenUI ImageGallery:
+https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png
+https://www.gstatic.com/webp/gallery/1.jpg</code></pre></div>
+<p>The reply carries a block like this one:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">openui</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>root = Card([gallery])
+gallery = ImageGallery([dice, river])
+dice = {src: &quot;https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png&quot;, alt: &quot;Dice&quot;}
+river = {src: &quot;https://www.gstatic.com/webp/gallery/1.jpg&quot;, alt: &quot;River&quot;}</code></pre></div>
+<p>With the default setting each tile first says <strong>Load from
+upload.wikimedia.org</strong> (or <strong>Load from www.gstatic.com</strong>). Press it (in the
+terminal: focus the tile with <code>Alt+B</code> and <code>Tab</code>, then <code>Enter</code> or <code>Space</code>, or
+click it). The site is added to your allowed sites and the picture loads.
+Every other picture that was waiting on the same site loads with it
+(<code>fetchAllowedSite</code> in <code>internal/tui2/app/root_pictures.go</code>; <code>approve</code> in
+<code>web/src/openui/imagefetch.ts</code>). The next time a reply
+shows a picture from that site, it loads without asking.</p>
+</section>
+<section class="prose-section"><h2 id="the-two-settings">The two settings<a class="prose-anchor" href="#the-two-settings" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Setting</th><th>Key</th><th>Values</th><th>Default</th></tr></thead><tbody><tr><td>Load images in replies</td><td><code>load_images_in_replies</code></td><td><code>ask</code>, <code>on</code>, <code>off</code></td><td><code>ask</code></td></tr><tr><td>Allowed image sites</td><td><code>image_hosts</code></td><td>comma-separated sites</td><td>empty</td></tr></tbody></table></div>
+<p>Both are daemon preferences, so the terminal and the web chat share them
+(<code>internal/uiprefs/schema.go</code> <code>Defaults</code> and <code>Validate</code>, pinned by
+<code>TestLoadImagesInRepliesPreferenceValidates</code> and
+<code>TestImageHostsPreferenceValidates</code> in <code>internal/uiprefs/schema_test.go</code>).
+Any other value, <code>auto</code> included, is refused.</p>
+<ul class="prose-list--rows"><li><strong>Ask</strong> (the default): a picture loads only when its site is in the allowed
+list. Any other picture shows a <strong>Load from &amp;lt;site&amp;gt;</strong> button. The daemon
+answers "needs approval" before it looks up or connects to anything
+(<code>handleImageFetch</code> in <code>internal/app/image_fetch.go</code>,
+<code>TestImageFetchAskNeedsApprovalWithoutNetwork</code>). Pressing the button allows
+the site and fetches the picture in one step (<code>allowImageHost</code>,
+<code>TestImageFetchApproveAllowsTheSiteAndFetches</code>). Approvals made at the same
+time each add their site, once, and a <strong>Clear</strong> waits for an approval in
+progress instead of interleaving with it
+(<code>TestImageFetchConcurrentApprovalsAppendOnce</code>,
+<code>TestImageHostsWriteWaitsForAnApproval</code>).</li><li><strong>On</strong>: every site loads without asking (<code>TestImageFetchOnLoadsEverySite</code>).
+The address checks below still apply.</li><li><strong>Off</strong>: nothing is fetched. The terminal keeps the framed placeholder tile
+and the web chat shows the alt text with an <strong>Open</strong> link. The daemon
+refuses every fetch, <code>data:</code> pictures included, with <code>image loading is off</code>
+(<code>TestImageFetchOffRefusesEverything</code>).</li></ul>
+<p><strong>Where to change them.</strong> In the terminal, <code>/settings</code> has a <strong>Load images in
+replies</strong> row (Ask / On / Off) and an <strong>Allowed image sites</strong> row
+(<code>internal/tui2/app/commands_settings.go</code>; <code>TestSettingsCarriesALoadImagesRow</code>,
+<code>TestAllowedImageSitesRow</code> in <code>internal/tui2/app/picture_test.go</code>). In the web
+chat they are under Settings › Conversation (<code>web/src/ui/settings/SettingsDialog.svelte</code>;
+<code>web/tests/load_images_setting.test.ts</code>). The sites row shows <code>None</code>, <code>1 site</code>
+or <code>N sites</code>, and <strong>Clear</strong> empties the list at once, with no confirmation.
+Pictures that are already drawn stay; new ones ask again. A change to the mode
+applies at once in a running terminal (<code>TestLoadImagesAppliesLive</code>).</p>
+<p><strong>What counts as a site.</strong> A site is the address's host in lowercase, with
+international names in punycode, IPv6 addresses in brackets, and <code>:port</code> only
+when the port is not the default one for <code>http</code> or <code>https</code> (<code>HostKey</code> in
+<code>internal/imagefetch/hostkey.go</code>, <code>TestHostKey</code>). Allowing <code>i.example.com</code>
+does not allow <code>cdn.example.com</code>: the address's own host must match exactly
+(<code>uiprefs.ImageHostAllowed</code> in <code>internal/uiprefs/image_hosts.go</code>). The list
+holds at most 200 sites and 4096 characters (<code>MaxImageHosts</code>,
+<code>MaxImageHostsLen</code>).</p>
+<p><strong>Redirects in ask mode.</strong> A picture often redirects to a CDN. In ask mode
+every redirect must land on the address's own site, a site with the same
+registrable domain (<code>cdn.example.com</code> for <code>i.example.com</code>, by the public
+suffix list; <code>a.github.io</code> and <code>b.github.io</code> are different), or a site in the
+allowed list. Anything else is refused with "the image redirected to a site
+you have not allowed" before the new host is looked up
+(<code>WithSiteCheck</code> and <code>SameRegistrableDomain</code> in <code>internal/imagefetch</code>;
+<code>TestImageFetchAskChecksRedirectsAgainstTheList</code>,
+<code>TestSiteCheckRefusesARedirectBeforeTheTargetIsResolved</code>,
+<code>TestCachedRedirectsAreHeldToTheSiteCheck</code>, <code>TestSameRegistrableDomain</code>).
+In on mode redirects are not held to the list.</p>
+<p><strong>Pictures inside the reply.</strong> A <code>data:image/…;base64,</code> picture has no site
+and loads in ask mode as well as on (<code>TestImageFetchDataURLsLoadInAsk</code>). The
+web chat draws one directly, since the page already has the bytes
+(<code>pictureSource</code> in <code>web/src/openui/imagefetch.ts</code>). Off draws it as the tile
+in both clients.</p>
+</section>
+<section class="prose-section"><h2 id="privacy-why-ask-is-the-default">Privacy: why "ask" is the default<a class="prose-anchor" href="#privacy-why-ask-is-the-default" aria-label="Link to this section">#</a></h2>
+<p>When a picture loads, the daemon's machine connects to the picture's host.
+That host, and the DNS servers that resolve its name, learn that the
+conversation was opened, when, and from which network address. The daemon
+sends no cookies, no credentials and no <code>Referer</code>, so they learn nothing
+else from yazi (<code>TestRequestsCarryNoCookieRefererOrAuthorization</code>).</p>
+<p>The address itself is chosen by the model. A web page, a file or a tool
+result the agent read can carry an instruction that makes it write an image
+address with your conversation's data in the query string. Loading that
+address would send the data to whoever owns the host. Ask mode stops this:
+nothing loads from a site you have not allowed, and the approval is a press
+you make on a picture you can see. Keep that in mind before you allow a site
+anyone can publish under, and before you switch to on.</p>
+</section>
+<section class="prose-section"><h2 id="what-the-daemon-does-to-a-picture">What the daemon does to a picture<a class="prose-anchor" href="#what-the-daemon-does-to-a-picture" aria-label="Link to this section">#</a></h2>
+<p>The daemon method is <code>image.fetch</code>. It is user-only: a plugin cannot call it,
+and its parameters are not written to the audit log, because an image address
+can carry a token (<code>scripts/generate-plugin-api.py</code>,
+<code>TestImageFetchIsUserOnlyAndUnlogged</code> in <code>internal/app/image_fetch_test.go</code>).
+The web chat reaches it through one bridge entry
+(<code>internal/remoteui/api_imagefetch.go</code>, <code>TestBridgeImageFetchIsAnExplicitEntry</code>).</p>
+<div class="prose-table"><table><thead><tr><th>Rule</th><th>Limit</th><th>Proof</th></tr></thead><tbody><tr><td>Addresses</td><td><code>http</code>, <code>https</code>, or <code>data:image/png</code>, <code>jpeg</code>, <code>gif</code>, <code>webp</code> with <code>;base64</code>; at most 8192 bytes</td><td><code>checkTarget</code>, <code>parseDataURL</code>; <code>TestRefusesURLsThatAreNotHTTPOrImageData</code>, <code>TestDataURLs</code></td></tr><tr><td>Refused outright</td><td>user name or password in the address, a zone id, a fragment, a bad port</td><td><code>TestRefusesCredentialsZoneIDsFragmentsAndBadPorts</code></td></tr><tr><td>Private networks</td><td>loopback, private, link-local and other non-public addresses are never contacted, whether written as a number or reached through a name; the address checked is the address dialled, so DNS rebinding does not get through; listing <code>localhost</code> as a site does not change this</td><td><code>guardedTransport</code> in <code>guard.go</code>; <code>TestRefusesPrivateLiteralAddresses</code>, <code>TestRefusesNamesThatResolveToPrivateAddresses</code>, <code>TestDNSRebindingNeverDialsThePrivateAnswer</code>, <code>TestMixedAnswersDialOnlyThePublicAddress</code></td></tr><tr><td>Redirects</td><td>at most 5, each one checked again</td><td><code>TestRedirectsAreRecheckedAndCapped</code></td></tr><tr><td>Proxy</td><td>proxy environment variables are ignored</td><td><code>TestProxyEnvironmentIsIgnored</code></td></tr><tr><td>Download size</td><td>8 MiB</td><td><code>MaxBodyBytes</code>; <code>TestOversizeBodiesAreRefused</code></td></tr><tr><td>Time</td><td>10 s each to connect, finish TLS and receive the response headers; 20 s for the whole fetch</td><td><code>requestTimeout</code>, <code>totalTimeout</code> in <code>imagefetch.go</code>; <code>TestUpstreamFailuresAreUnavailable</code></td></tr><tr><td>Formats</td><td>PNG, JPEG, GIF (first frame), WebP (still only; animated WebP is refused), animated PNG (its default image); the format is read from the bytes, not the <code>Content-Type</code></td><td><code>sniff</code> in <code>decode.go</code>; <code>TestFetchesEveryAcceptedFormatIgnoringContentType</code>, <code>TestMagicLiesAreRefused</code>, <code>TestAnimatedGIFAnswersItsFirstFrame</code>, <code>TestAnimatedPNGAnswersTheDefaultImage</code>, <code>TestAnimatedWebPIsRefused</code></td></tr><tr><td>Source size</td><td>at most 4096 px a side and 16,000,000 pixels, checked from the header before decoding</td><td><code>MaxSourceSide</code>, <code>MaxSourcePixels</code>; <code>TestDecompressionBombsAreRefusedFromTheHeader</code></td></tr><tr><td>Answer</td><td>a new PNG of the decoded pixels only (no metadata), fitted into the box the client asked for (at most 2048 px a side), at most 2 MiB</td><td><code>render</code> in <code>decode.go</code>; <code>TestAnswerIsASanitisedReencode</code>, <code>TestPictureIsFittedIntoTheBox</code>, <code>TestOutputPNGIsCapped</code></td></tr><tr><td>Cache</td><td>in memory only: 32 pictures / 64 MiB, plus the downloaded bytes for one minute so another size of the same picture is not a second download; failures are not cached</td><td><code>cache.go</code>; <code>TestRepeatFetchesAreServedFromTheCache</code>, <code>TestCacheEvictsByEntriesAndBytes</code>, <code>TestNewBoxSizesReuseTheDownloadedBody</code>, <code>TestDownloadedBodiesExpire</code>, <code>TestFailuresAreNotCached</code></td></tr><tr><td>Load on the daemon</td><td>at most 6 downloads and 8 fetches in progress at once, for all clients together</td><td><code>fetchSlots</code>, <code>workSlots</code>; <code>TestDownloadsAreCappedDaemonWide</code>, <code>TestBodiesWaitingForADecodeAreBounded</code></td></tr><tr><td>Errors</td><td>name the scheme, the host or the limit, never the address</td><td><code>TestImageFetchRefusalsAreBadRequestsWithoutTheURL</code></td></tr></tbody></table></div>
+<p>A picture that fails for any reason is drawn as its alt-text tile. Nothing is
+retried on its own.</p>
+</section>
+<section class="prose-section"><h2 id="in-the-terminal">In the terminal<a class="prose-anchor" href="#in-the-terminal" aria-label="Link to this section">#</a></h2>
+<p>The terminal draws a loaded picture with the terminal's graphics protocol
+when it has one and as coloured half blocks when it does not. Which protocol,
+the larger view and the keys are described in
+<a href="tui-markdown-rendering.html#pictures-in-replies">Transcript rendering</a>. In
+short: kitty, iTerm2 and sixel draw real pixels, at most six pictures a
+screen; <code>NO_COLOR</code> keeps the framed tile; a picture is at most 12 rows tall;
+<code>Enter</code> opens a larger view, <code>Esc</code> closes it and <code>o</code> opens the address in the
+browser. Inside tmux (<code>allow-passthrough on</code>) kitty and iTerm2 pictures are
+placed only in fullscreen mode and once tmux has said where the pane is; the
+inline mode shows the half-block preview.</p>
+</section>
+<section class="prose-section"><h2 id="in-the-web-chat">In the web chat<a class="prose-anchor" href="#in-the-web-chat" aria-label="Link to this section">#</a></h2>
+<p>The page's Content-Security-Policy allows images only from the page itself
+and <code>data:</code> addresses (<code>img-src &#x27;self&#x27; data:</code>, <code>internal/remoteui/remote.go</code>),
+so the browser never contacts a picture's host. The page asks the daemon
+through <code>image.fetch</code> and draws the PNG it gets back
+(<code>web/src/openui/components/ReplyPicture.svelte</code>,
+<code>web/src/openui/imagefetch.ts</code>). The test
+<code>the CSP stays strict: no remote image source is admitted anywhere</code> in
+<code>web/tests/openui_images.test.ts</code> pins this.</p>
+<ul class="prose-list--rows"><li>A picture is fetched only once it is within 400 px of the visible part of
+the page; at most 3 fetches run at once per page and 24 answers are kept
+for re-renders (<code>MAX_IN_FLIGHT</code>, <code>CACHE_ENTRIES</code>).</li><li>A picture that asks shows <strong>Load from &amp;lt;site&amp;gt;</strong> and an <strong>Open</strong> link.
+Off and failed pictures show the alt text, with <strong>Open</strong> when the address
+is <code>http</code> or <code>https</code>; an address the page will not load at all
+(<code>safeImageSrc</code> in <code>web/src/openui/tier1.ts</code>) shows the alt text alone.</li><li>A gallery tile that shows its picture is a button that opens an enlarged
+view; Escape or <strong>Close</strong> closes it. A tile without a picture cannot be
+enlarged.</li></ul>
+<p>These are pinned by <code>web/tests/openui_images.test.ts</code>.</p>
+<p><strong>Changes made elsewhere apply at once.</strong> When a site is allowed or the mode
+changes in the terminal (or in another browser), the daemon tells every open
+page that the preferences changed, and the page reads them again. A picture
+that was showing <strong>Load from &amp;lt;site&amp;gt;</strong> for a site that is now allowed
+fetches again by itself, once, without asking; turning the mode to <strong>On</strong>
+does the same for every waiting picture. Clearing the allowed sites draws
+nothing away: pictures already shown stay. Nothing is written back in
+response, so two clients never bounce the change between them
+(<code>newlyAllowedSites</code> and <code>allowSites</code> in <code>web/src/openui/imagefetch.ts</code>,
+<code>refresh</code> in <code>web/src/lib/settings.svelte.ts</code>; pinned by
+<code>web/tests/preferences_live.test.ts</code>).
+The daemon sends that notice after an approval that added a site
+(<code>allowImageHost</code> in <code>internal/app/image_fetch.go</code>) and after any write of
+<code>load_images_in_replies</code> or <code>image_hosts</code>; approving a site that is already
+allowed sends nothing (<code>TestPreferenceWritesBroadcastPreferencesChanged</code>).</p>
+</section>
+<section class="prose-section"><h2 id="managed-by-home-manager">Managed by home-manager<a class="prose-anchor" href="#managed-by-home-manager" aria-label="Link to this section">#</a></h2>
+<p>Both keys can be pinned with home-manager
+(<code>settings.preferences.load_images_in_replies</code> and
+<code>settings.preferences.image_hosts</code>, see
+<a href="home-manager.html#pictures-in-replies">Home Manager</a>). While the allowed sites
+are managed, the daemon refuses to add one ("the allowed image sites are
+managed", <code>TestImageFetchManagedHosts</code>), so neither client offers <strong>Load
+from</strong>: the terminal shows the plain tile, whose <code>Enter</code> and click open the
+address in the browser (<code>TestManagedSitesShowThePlainTile</code>), and the web chat
+shows the alt text with <strong>Open</strong>.</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>Only OpenUI <code>Image</code> and <code>ImageGallery</code> pictures load. A Markdown image
+(<code>![alt](https://…)</code>) in a reply is unchanged: the web chat's policy blocks
+a remote one and shows its alt text (<code>renderImage</code> in
+<code>web/src/lib/markdownimage.ts</code>), and the terminal shows the address as a
+link (<code>internal/tui2/widgets/markdown/inline.go</code>).</li><li>Nothing a picture does reaches the agent. Loading, the larger view, <code>o</code> and
+a click are all local.</li><li>The terminal sends a <code>data:</code> picture to the daemon to decode, so it is
+held to the daemon's formats and its 8192-byte address limit; an AVIF or BMP
+<code>data:</code> picture is a tile there, while the web chat draws it directly. The
+web chat, in turn, takes no image address longer than 4000 characters
+(<code>safeImageSrc</code> in <code>web/src/openui/tier1.ts</code>), so a longer <code>data:</code> picture
+or <code>http(s)</code> address shows only its alt text there.</li><li>Real-terminal checks are still pending: the protocol behaviour is proven
+against recorded escape sequences, not yet on screen in kitty, iTerm2,
+WezTerm, a sixel terminal or tmux.</li></ul></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="openui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Generative UI: OpenUI blocks</span></a></li><li><a class="rel__item" href="tui-markdown-rendering.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Transcript rendering in the TUI</span></a></li><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li><li><a class="rel__item" href="openui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Generative UI: OpenUI blocks</span></a></li><li><a class="rel__item" href="plugin-api.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin API reference</span></a></li><li><a class="rel__item" href="remote.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Yazi remote</span></a></li><li><a class="rel__item" href="tui-markdown-rendering.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Transcript rendering in the TUI</span></a></li><li><a class="rel__item" href="tui-settings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Terminal settings</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="curios.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Curios</span></a><a class="pager__link pager__link--next" href="model-picker.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Model picker order</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#try-it" data-toc-link><span class="toc__n mono">01</span><span>Try it</span></a></li><li class="toc__item toc__item--2"><a href="#the-two-settings" data-toc-link><span class="toc__n mono">02</span><span>The two settings</span></a></li><li class="toc__item toc__item--2"><a href="#privacy-why-ask-is-the-default" data-toc-link><span class="toc__n mono">03</span><span>Privacy: why &quot;ask&quot; is the default</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-daemon-does-to-a-picture" data-toc-link><span class="toc__n mono">04</span><span>What the daemon does to a picture</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-terminal" data-toc-link><span class="toc__n mono">05</span><span>In the terminal</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-web-chat" data-toc-link><span class="toc__n mono">06</span><span>In the web chat</span></a></li><li class="toc__item toc__item--2"><a href="#managed-by-home-manager" data-toc-link><span class="toc__n mono">07</span><span>Managed by home-manager</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">08</span><span>Limits</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

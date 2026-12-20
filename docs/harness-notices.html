@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Harness notices — Yazi docs</title>
+<meta name="description" content="When the harness moves a session forward on its own, it does not type into the composer." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html" aria-current="page">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#internals">Internals</a>
+      </nav>
+      <h1 class="docs__title">Harness notices</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#internals">Internals</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>11 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>6</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/harness-notices.md" rel="noopener">docs/harness-notices.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-you-see"><span class="toc__n mono">01</span><span>What you see</span></a></li><li class="toc__item toc__item--2"><a href="#while-a-notice-waits-in-the-queue"><span class="toc__n mono">02</span><span>While a notice waits in the queue</span></a></li><li class="toc__item toc__item--2"><a href="#where-they-live"><span class="toc__n mono">03</span><span>Where they live</span></a></li><li class="toc__item toc__item--2"><a href="#who-wrote-a-user-channel-row"><span class="toc__n mono">04</span><span>Who wrote a user-channel row</span></a></li><li class="toc__item toc__item--2"><a href="#keeping-a-detail-mode-per-client"><span class="toc__n mono">05</span><span>Keeping a detail mode per client</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">06</span><span>Limits</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>When the harness moves a session forward on its own, it does not type into the
+composer. A subagent that finished, a background process that exited, a goal
+that continues, a message another agent sent, a heartbeat that fired: these
+are prompts the harness queues so the model keeps working, but none of them is
+something you wrote. They are stored as <em>harness notices</em> and render
+differently from your own messages in every client.</p>
+<p>The daemon creates notices through two calls in internal/session/session.go:
+<code>SubmitNotice</code> for harness text (wakes, goal continuations, sandbox and spec
+notices) and <code>SubmitNoticeMessage</code> for a prompt relayed on someone else's
+behalf — an agent message (<code>agent.send</code>), a heartbeat beat and any other
+scheduled job. A heartbeat
+still runs the whole prompt path (input hook, credential and permission
+checks); only its stored entry is a notice, and the notice's headline names
+the beat and its schedule (<code>every 5m</code>, or <code>at &lt;time&gt;</code> for a one-shot), so
+there is no separate "♥ Heartbeat prompt" marker any more.</p>
+</div>
+<section class="prose-section"><h2 id="what-you-see">What you see<a class="prose-anchor" href="#what-you-see" aria-label="Link to this section">#</a></h2>
+<p>A notice renders as one compact, dimmed row that names its source, for
+example:</p>
+<p>⚙ harness · subagent completed: w-paste-n finished
+⚙ harness · agent message from img-daemon: tests pass on the branch
+⚙ harness · heartbeat: nightly check · every 30m</p>
+<p>The headline is the notice's tag plus its own first line. In the terminal
+transcript, how much body you see under the headline follows the detail mode
+you cycle with the expand key (app.tools.expand, Ctrl+O by default):</p>
+<ul><li>Collapsed: the headline alone.</li><li>Details: the headline, plus a "… N more lines" row when the body says more
+than the headline covers. Clicking the notice expands that one notice to the
+full text the model received, exactly as it was submitted — blank lines and
+indentation included; clicking again folds it back. A notice whose body the
+headline already says in full shows no fold row and is not clickable.</li><li>Expanded: the full body of every notice, without the fold row.</li></ul>
+<p>Switching modes re-lays out the notices already on screen, not only new ones.
+Nothing is lost in any mode — the full prompt is always one click away in
+Details mode, and the model always receives the text unchanged.</p>
+<p>Your own messages keep their usual chat bubble. A harness notice is never
+painted as one, so you can always tell what you typed from what the harness
+queued on your behalf. Notices also stay out of the surfaces that list your
+words: they never name a session, and they never appear in the fork and rewind
+pickers or the composer's prompt recall.</p>
+</section>
+<section class="prose-section"><h2 id="while-a-notice-waits-in-the-queue">While a notice waits in the queue<a class="prose-anchor" href="#while-a-notice-waits-in-the-queue" aria-label="Link to this section">#</a></h2>
+<p>A notice queued while a turn is running waits in the session's queue like a
+message you send mid-turn, and the queue panel shows it the same way the
+transcript will: one dimmed row with the cog, <code>⚙ harness · &lt;label&gt;</code>, never as
+text you typed. For example, a heartbeat beat queued behind a long turn reads</p>
+<p>1  ⚙ harness · heartbeat: nightly check · every 30m</p>
+<p>The daemon sends the notice's origin and label with each queued row
+(<code>origin</code> and <code>label</code> on the queue item; both are absent on a row you typed),
+so the panel never guesses from the text. You can still edit or remove the
+row; an edited notice becomes your own message, as described below. The
+web chat's edit box is multi-line and keeps the text exactly as queued: line
+breaks and indents survive, Enter saves, a shifted Enter adds a line (on a
+phone Enter adds a line and <strong>Save</strong> saves), and saving without a change sends
+nothing (<code>queueEditKey</code> and <code>queueEditOutcome</code> in <code>web/src/lib/queueview.ts</code>).</p>
+<p>The label is the one the stored notice gets when the row is delivered, so the
+queue and the transcript name a notice the same way. The daemon attaches it
+everywhere a queue row leaves it: the <code>queue_changed</code> event, the session
+snapshot, a queue edit's answer, and the snapshot of a session whose runtime
+has not started yet, which rebuilds the rows from the saved queue
+(<code>queued.item</code> and <code>QueueItemFromStored</code> in <code>internal/session/queue.go</code>;
+pinned by <code>TestQueuedNoticeRowsCarryOriginAndLabel</code> and
+<code>TestQueueItemFromStoredLabelsNoticeRows</code> in <code>internal/session</code>, and
+<code>TestColdSnapshotQueueCarriesNoticeOrigin</code> in <code>internal/app</code>). The terminal
+receives the same two fields on its queue rows (<code>QueueItem</code> in
+<code>internal/tui2/host/client.go</code>, <code>TestDaemonQueueCarriesNoticeOrigin</code>).</p>
+<p>In the terminal this is the dimmed queue block above the prompt: a notice row
+reads <code>⚙ harness · &lt;label&gt;</code> where a row you typed reads <code>Follow-up: &lt;text&gt;</code>,
+and a row without a label shows the first line of the notice. A queue edit's
+answer keeps the two fields, so changing one row never turns the notices into
+your own rows. Browsing to a notice with <code>Alt+Up</code> loads its text into the
+editor as before (<code>queuedNoticeLabel</code> and <code>queueLines</code> in
+<code>internal/tui2/app/queue.go</code>; pinned by <code>TestQueuedHarnessNoticeReadsAsHarness</code>
+and <code>TestQueueMutateReplyKeepsNoticeOrigin</code>).</p>
+<p>In the web chat this is the queue panel above the composer
+(<code>web/src/ui/composer/QueuePanel.svelte</code>, <code>queueRowView</code> in
+<code>web/src/lib/queueview.ts</code>; pinned by <code>web/tests/queue_harness.test.ts</code>). A row
+with an origin the page does not know yet is still painted as harness work,
+and a row without a label shows the notice's bracketed tag or first line.</p>
+</section>
+<section class="prose-section"><h2 id="where-they-live">Where they live<a class="prose-anchor" href="#where-they-live" aria-label="Link to this section">#</a></h2>
+<p>A notice is stored with the turn it starts as a <code>custom_message</code> entry
+(<code>customType</code> <code>system_notice</code>), tagged with its origin and its compact label,
+so the terminal and the web chat can paint it without guessing from the text.
+The origins are:</p>
+<div class="prose-table"><table><thead><tr><th>origin</th><th>what queued it</th><th>label</th></tr></thead><tbody><tr><td><code>automatic_wake</code></td><td>a subagent or background process completion</td><td><code>subagent completed: w-paste-n finished</code></td></tr><tr><td><code>agent_message</code></td><td>a message from another agent (<code>agent.send</code>)</td><td><code>agent message from &lt;sender&gt;: &lt;line&gt;</code></td></tr><tr><td><code>heartbeat</code></td><td>a heartbeat beat</td><td><code>heartbeat: &lt;label&gt; · every 30m</code></td></tr><tr><td><code>scheduled</code></td><td>another scheduled job (<code>jobs.add</code>)</td><td><code>scheduled: &lt;line&gt; · every 1h</code></td></tr><tr><td><code>harness</code></td><td>everything else the harness queues</td><td>the bracketed tag plus its first line</td></tr></tbody></table></div>
+<p>Agent messages queued back to back still combine into one turn, as before;
+the combined notice names every sender (<code>agent messages from a, b: …</code>, at
+most three names and a <code>+N</code>). A notice combines only with a notice of the
+same origin, never with a message you typed. An agent message keeps its
+delivery metadata (the <code>yazi_agent_message_id</code> and <code>yazi_agent_message</code>
+details) in the notice payload's <code>metadata</code> field.</p>
+<p>The model receives exactly what it did when these prompts were user
+messages: a user turn with the same text and the same message metadata. Only
+the stored entry and how the clients paint it changed. A notice queued before
+a daemon restart keeps its origin and label after it. A queued notice you edit
+or replace before it is delivered becomes your own message: it is stored as a
+user message, without the agent's headline or delivery details.</p>
+<p>Clients paint every daemon-stored notice as harness output, whatever its
+origin — an origin a newer daemon adds still paints as a harness row, never as
+a chat bubble.</p>
+<p>The label quotes the notice's own first line, with every agent- or
+user-chosen name — a subagent's name, an agent message's sender, a heartbeat's
+label — capped and stripped of control and bidi-override characters, so a
+hostile name cannot spend the headline's budget or fake harness wording.
+Sessions recorded by older builds have no such tag; those clients recognise
+the known wake openings — <code>[subagent completed]</code>,
+<code>[background process completed]</code>, <code>[background processes completed]</code> and the
+combined form — and paint them the same way.</p>
+</section>
+<section class="prose-section"><h2 id="who-wrote-a-user-channel-row">Who wrote a user-channel row<a class="prose-anchor" href="#who-wrote-a-user-channel-row" aria-label="Link to this section">#</a></h2>
+<p>Current builds store what the harness queues as notices, but some model
+input is still a user message: a heartbeat whose prompt a hook gave content
+parts (a notice carries text only), and the wakes, relayed agent messages
+(<code>[agent message from …]</code>) and beats that builds before notices stored in the
+user channel. The daemon decides once who wrote each user-channel row, and
+both clients read that answer:</p>
+<ul class="prose-list--rows"><li><code>tree.projection</code> gives every user-channel row an <code>origin</code>: <code>user</code> (you
+typed it), <code>agent</code> (a relayed agent message) or <code>harness</code> (a wake, notice or
+beat). A stored notice (<code>custom_message</code> of type <code>system_notice</code>, whatever
+its own notice origin) is <code>harness</code>. Other rows have no <code>origin</code>, and a
+client that gets a user message without one (an older daemon) treats it as
+yours.</li><li><code>session.history</code> lists only the <code>user</code> rows, so the <code>/fork</code> pickers and the
+web's Fork… and History tree… never offer a relay or a notice. The clients
+show the rows they get and do not filter them again.</li></ul>
+<p>The daemon reads a stored user message in this order:</p>
+<ol class="prose-list--rows"><li>A relay id in the metadata (<code>yazi_agent_message_id</code>) means <code>agent</code>.</li><li>An explicit <code>yazi_origin</code> metadata value is taken as stored. The daemon
+stamps <code>user</code> on every prompt a client sends through <code>session.prompt</code>, and
+<code>harness</code> on a heartbeat or scheduled prompt that has to stay a user
+message; a plugin's prompt is not stamped, and a prompt stored as a notice
+needs no stamp.</li><li>A row with neither — one an older build stored — is judged by its first
+line: a known harness tag (<code>store.HarnessNoticePrefixes</code>, the same list that
+keeps a notice from naming a session) means <code>harness</code>, or <code>agent</code> for the
+relay tags; anything else is <code>user</code>.</li></ol>
+<p>So a message you type today that opens with <code>[system notice]</code> stays yours
+everywhere. The queue honours the same stamp: a typed prompt that opens with a
+wake tag such as <code>[subagent completed]</code> is stored as your message — never
+turned into a system notice, merged with a real wake or another typed prompt,
+or coalesced by restart recovery — and editing or replacing a queued prompt
+you typed keeps its stamp. Editing or replacing a queued <em>notice</em> drops the
+notice's metadata instead (see above): the result is a plain user message.
+The tests are <code>TestTypedWakeTagStaysAUserMessage</code>,
+<code>TestTypedWakeTagIsNeverMergedWithAWake</code>, <code>TestQueueEditKeepsTheTypedOrigin</code>
+and <code>TestRecoveryDoesNotCoalesceTypedWakeTags</code> in internal/session. The same
+text in a session recorded before the stamp existed cannot be told apart from
+a real notice and is treated as one.</p>
+<p>The code is <code>store.UserMessageOrigin</code> (<code>internal/store/user_channel_origin.go</code>),
+<code>TreeEntries</code> (<code>internal/store/treeops.go</code>), <code>historyRows</code>
+(<code>internal/app/session_history.go</code>) and <code>promptOrigin</code>
+(<code>internal/app/user_channel_origin.go</code>). The tests are
+<code>TestTreeEntriesMarkTheOriginOfUserChannelRows</code> (internal/store),
+<code>TestSessionHistoryListsOnlyTheUsersOwnMessages</code>,
+<code>TestTreeProjectionMarksTheOriginOfUserChannelRows</code> and
+<code>TestSessionPromptStampsTheOrigin</code> (internal/app), and
+<code>TestUserChannelRowsFromTheDaemonStayOutOfTreeUserAndFork</code> (internal/tui2/app).</p>
+</section>
+<section class="prose-section"><h2 id="keeping-a-detail-mode-per-client">Keeping a detail mode per client<a class="prose-anchor" href="#keeping-a-detail-mode-per-client" aria-label="Link to this section">#</a></h2>
+<p>Each client owns its transcript detail mode by default
+(<strong>chat_detail_per_client</strong>, a boolean UI preference whose default is
+<code>true</code>): a terminal at <code>all</code> stays <code>all</code> across launches, while the phone in
+your hand keeps its own <code>overview</code>, and neither client's change reaches the
+other. The web page keeps its mode in <code>localStorage</code>; the terminal keeps
+its mode as its own <strong><code>tui_chat_detail</code></strong> UI preference (<code>overview</code>,
+<code>details</code> or <code>all</code>, <code>details</code> by default), which every terminal mode change
+— <code>Ctrl+O</code> and the <code>/settings</code> Chat detail row — writes and which the launch
+applies in place of the shared value. Neither client reads or writes the
+shared <code>chat_detail</code> value while the switch is on, so a browser collapsing
+its transcript can no longer collapse a terminal, and a terminal cycling its
+mode can no longer collapse a browser.</p>
+<p>To go back to one shared mode for every client, turn the switch off — a row
+in the terminal's settings panel (<code>/settings</code>), or one write from any client
+(the web chat has no row for it yet; it picks the preference up from the same
+settings read):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>settings.set {&quot;values&quot;: {&quot;chat_detail_per_client&quot;: false}}   # web chat
+ui.preferences {&quot;name&quot;: &quot;chat_detail_per_client&quot;, &quot;value&quot;: false}   # terminal API</code></pre></div>
+<p>With it <code>false</code>, the shared switch behaves exactly as it always has: the
+terminal launch applies the stored <code>chat_detail</code> value, the Chat detail row
+writes it, and the web chat adopts it on load and writes its changes through
+<code>settings.set</code>. The preference is read and written through the ordinary
+settings path — <code>settings.get</code> and <code>settings.set</code> from the web chat,
+<code>ui.preferences</code> from the terminal — and is validated as a boolean, like
+<code>tui_chat_detail</code>'s three-value enum beside it. A client that cannot read the
+switch (a failed read, an answer without the key) stays per-client: the
+default is the default, not something a botched read can quietly undo.
+A terminal starts per-client before its preferences arrive, so a <code>Ctrl+O</code> in
+the first moments after launch is already this terminal's own
+(<code>TestRootStartsPerClient</code>); the web page does the same while its settings read
+is in flight.</p>
+<p>Upgrading from a version without the switch: the old shared <code>chat_detail</code> value
+is <strong>not</strong> carried into the per-client modes. Each terminal starts at
+<code>details</code> and each browser at whatever its own <code>localStorage</code> already held,
+then keeps whatever you set from there. That is deliberate — the shared value
+was usually the last browser's collapse, which is what made terminals open
+collapsed — but it means a terminal user who had chosen <code>overview</code> or <code>all</code>
+sets it once more with <code>Ctrl+O</code>.</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>Outside the per-client switch above, the transcript's detail mode is the
+only global switch, and it governs notices together with everything else on
+the transcript; there is no notice-specific setting. Outside Collapsed and
+Expanded mode, expanding one notice is per-notice, not global.</li><li>A message you type that opens with one of the wake prefixes is still your
+message and keeps its chat bubble, in every client and across restores: the
+trusted harness style is reserved for rows the daemon stored as notices
+(a <code>custom_message</code> payload), and nothing else is restyled. A wake an older
+build persisted in the user channel restores as a user entry in the
+transcript; the tree's [user] filter and the fork pickers still leave it
+out (see "Who wrote a user-channel row").</li><li>Agent messages, heartbeat beats and scheduled jobs queued by an older build
+are stored as user messages and keep restoring as such (with the same
+exception for the tree and fork pickers); only prompts queued by a build
+with notices are notices.</li><li>A subagent's task — the prompt its parent passed to <code>agent.spawn</code> — is the
+child session's own first user message, not a notice: it is what the child
+is for, and the child's fork, rewind and tree pickers anchor on it. Prompts
+that arrive through <code>session.prompt</code> from a client (the terminal, the web
+chat, the CLI, an ACP client, a plugin) are user messages too: the daemon
+cannot tell those apart from typing.</li></ul>
+<p>The behaviour is pinned by <code>TestHarnessNotice*</code> in
+<code>internal/tui2/app/transcript</code> and <code>notice.test.ts</code> in <code>web/tests</code>; the
+storage half is <code>harnessNoticeLabel</code>/<code>harnessNoticeOrigin</code> in
+<code>internal/session/queue.go</code> and <code>noticeLabel</code>/<code>noticeOrigin</code> in
+<code>internal/session/notice.go</code>, exercised by
+<code>TestAutomaticWakeNoticeCarriesOriginAndLabel</code> and the tests in
+<code>internal/session/relayed_notice_test.go</code>.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="remote.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Yazi remote</span></a></li><li><a class="rel__item" href="tui-completion.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Slash-command completion in the TUI</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="current-architecture.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Current architecture and compatibility contract</span></a><a class="pager__link pager__link--next" href="transport-plan.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Client transports and the command contract</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-you-see" data-toc-link><span class="toc__n mono">01</span><span>What you see</span></a></li><li class="toc__item toc__item--2"><a href="#while-a-notice-waits-in-the-queue" data-toc-link><span class="toc__n mono">02</span><span>While a notice waits in the queue</span></a></li><li class="toc__item toc__item--2"><a href="#where-they-live" data-toc-link><span class="toc__n mono">03</span><span>Where they live</span></a></li><li class="toc__item toc__item--2"><a href="#who-wrote-a-user-channel-row" data-toc-link><span class="toc__n mono">04</span><span>Who wrote a user-channel row</span></a></li><li class="toc__item toc__item--2"><a href="#keeping-a-detail-mode-per-client" data-toc-link><span class="toc__n mono">05</span><span>Keeping a detail mode per client</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">06</span><span>Limits</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

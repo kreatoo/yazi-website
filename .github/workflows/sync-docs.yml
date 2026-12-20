@@ -1,0 +1,85 @@
+name: Sync docs from Yazi
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-docs
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch the Yazi repository
+        run: git clone --depth 1 https://src.krea.to/kreato/yazi.git "$RUNNER_TEMP/yazi"
+
+      - name: Copy the docs
+        run: python3 tools/sync-docs.py "$RUNNER_TEMP/yazi"
+
+      - name: Check whether any doc changed
+        id: diff
+        run: |
+          if git status --porcelain -- content/docs ':!content/docs/SOURCE' | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "commit=$(cut -c1-8 content/docs/SOURCE)" >> "$GITHUB_OUTPUT"
+          else
+            git checkout -- content/docs/SOURCE
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild the pages
+        id: build
+        if: steps.diff.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          python3 tools/build.py 2>&1 | tee "$RUNNER_TEMP/build.log"
+          python3 tools/check-links.py 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Write the pull request body
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          {
+            echo "Docs synced from kreato/yazi at \`${{ steps.diff.outputs.commit }}\`."
+            echo
+            echo '```'
+            git status --short -- content/docs ':!content/docs/SOURCE'
+            echo '```'
+            if [ "${{ steps.build.outcome }}" != "success" ]; then
+              echo
+              echo "**The build failed.** A new doc probably needs a place in \`CATEGORIES\` in \`tools/pages_docs.py\`. Add it, run \`python3 tools/build.py\` and push to this branch."
+              echo
+              echo '```'
+              tail -n 20 "$RUNNER_TEMP/build.log"
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/body.md"
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync-docs
+          delete-branch: true
+          commit-message: Sync docs from Yazi at ${{ steps.diff.outputs.commit }}
+          title: Sync docs from Yazi
+          body-path: ${{ runner.temp }}/body.md
+          add-paths: |
+            content/docs
+            docs
+
+      - name: Fail when the build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1

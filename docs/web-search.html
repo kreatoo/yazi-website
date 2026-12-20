@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Web search — Yazi docs</title>
+<meta name="description" content="The agent in a yazi session can search the web. From inside the kernel it calls" />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html" aria-current="page">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#work">Working on a project</a>
+      </nav>
+      <h1 class="docs__title">Web search</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#work">Working on a project</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>18 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>11</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/web-search.md" rel="noopener">docs/web-search.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-the-agent-gets-back"><span class="toc__n mono">01</span><span>What the agent gets back</span></a></li><li class="toc__item toc__item--2"><a href="#the-four-backends"><span class="toc__n mono">02</span><span>The four backends</span></a></li><li class="toc__item toc__item--2"><a href="#which-backend-answers"><span class="toc__n mono">03</span><span>Which backend answers</span></a></li><li class="toc__item toc__item--2"><a href="#what-each-backend-can-honour"><span class="toc__n mono">04</span><span>What each backend can honour</span></a></li><li class="toc__item toc__item--2"><a href="#pointing-yazi-at-a-searxng-instance"><span class="toc__n mono">05</span><span>Pointing yazi at a SearXNG instance</span></a></li><li class="toc__item toc__item--2"><a href="#reading-a-page"><span class="toc__n mono">06</span><span>Reading a page</span></a></li><li class="toc__item toc__item--2"><a href="#why-your-own-instance-and-not-a-public-one"><span class="toc__n mono">07</span><span>Why your own instance, and not a public one</span></a></li><li class="toc__item toc__item--2"><a href="#anubis-challenges"><span class="toc__n mono">08</span><span>Anubis challenges</span></a></li><li class="toc__item toc__item--2"><a href="#what-a-search-costs"><span class="toc__n mono">09</span><span>What a search costs</span></a></li><li class="toc__item toc__item--2"><a href="#results-are-untrusted"><span class="toc__n mono">10</span><span>Results are untrusted</span></a></li><li class="toc__item toc__item--2"><a href="#checking-it-works"><span class="toc__n mono">11</span><span>Checking it works</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The agent in a yazi session can search the web. From inside the kernel it calls</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>hits = await websearch(&quot;sqlite fts5 bm25 ranking&quot;, limit=5)
+for hit in hits:
+    print(hit.title, hit.url)</code></pre></div>
+<p><code>websearch</code> is <code>WebsearchFacade</code> in
+<code>runtime/python/src/yazi_kernel/websearch.py</code>. The call crosses to the daemon as a
+<code>websearch.search</code> host request, which <code>handleWebsearch</code> in
+<code>internal/app/websearch_host.go</code> serves; the same handler carries
+<code>websearch.contents</code>, <code>websearch.find_similar</code> and <code>websearch.answer</code>. The agent
+learns the surface exists from the <code>websearchPromptSection</code> string in that file,
+which <code>systemPrompt</code> in <code>internal/app/service_new.go</code> appends to the system
+prompt; without it the agent reaches for <code>curl</code> and a scraper instead.</p>
+</div>
+<section class="prose-section"><h2 id="what-the-agent-gets-back">What the agent gets back<a class="prose-anchor" href="#what-the-agent-gets-back" aria-label="Link to this section">#</a></h2>
+<p>Each hit is a <code>SearchResult</code> with <code>id</code>, <code>title</code>, <code>url</code>, <code>snippet</code>, <code>published</code>,
+<code>author</code> and <code>score</code>, plus <code>text</code>, <code>highlights</code> and <code>summary</code> when the backend
+can supply them. The response is a <code>SearchResponse</code> that adds <code>backend</code>,
+<code>provider</code>, <code>cost_usd</code> and <code>request_id</code>, so a relay that chose the upstream for
+you still names it. Both classes are in <code>websearch.py</code> (<code>SearchResult.from_host</code>,
+<code>SearchResponse.from_host</code>); the Go shapes they decode are <code>search.Result</code> and
+<code>search.Response</code> in <code>internal/search/search.go</code>.</p>
+<p>A field a backend cannot fill stays empty rather than being guessed, and a
+response is iterable and indexable over its results, so <code>hits[0].url</code> and
+<code>len(hits)</code> work (<code>__iter__</code>, <code>__getitem__</code> and <code>__len__</code> in <code>websearch.py</code>).</p>
+</section>
+<section class="prose-section"><h2 id="the-four-backends">The four backends<a class="prose-anchor" href="#the-four-backends" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>backend</th><th>what it needs</th><th>where the value goes</th></tr></thead><tbody><tr><td>exa</td><td>an Exa API key</td><td><code>/login</code>'s Integrations tab, row <code>Exa (web search) · api key</code></td></tr><tr><td>serper</td><td>a Serper API key</td><td>the same tab, <code>Serper (web search) · api key</code></td></tr><tr><td>treg</td><td>a treg token</td><td>the same tab, <code>treg (tool relay) · api key</code></td></tr><tr><td>searxng</td><td>the base URL of a SearXNG instance</td><td><code>integrations.searxng_url</code> in the config file, or <code>YAZI_SEARXNG_URL</code></td></tr></tbody></table></div>
+<p>The three key rows are built by <code>Commands.login</code> in
+<code>internal/tui2/app/commands_login.go</code>; the keys themselves are read back by
+<code>websearchBackend</code> in <code>internal/app/websearch_host.go</code>, which looks up the
+credential under the same name the row uses.</p>
+<p>These keys are for tools, not models. <code>auth.metadata</code> marks their rows
+<code>integration</code>, and the web chat's model menu leaves them out, so a stored Exa,
+Serper or treg key does not show up there as a provider with "models
+unavailable" (<code>parseConfigured</code> in <code>web/src/lib/modelmenu.ts</code>).</p>
+<p>The backends differ in more than credentials:</p>
+<ul class="prose-list--rows"><li><strong>exa</strong> calls Exa's API directly with your key. It can fetch page contents,
+find pages similar to one you already have, and answer a question with
+citations (<code>Exa.FindSimilar</code> and <code>Exa.Answer</code> in <code>internal/search/exa.go</code>, and
+<code>Exa.Contents</code> for page contents); find-similar and answer are exa-only.</li><li><strong>serper</strong> calls Serper's Google endpoint (<code>internal/search/serper.go</code>).</li><li><strong>treg</strong> posts the query to a relay that picks the upstream and bills per
+call; the relay's answer names the provider (<code>internal/search/treg.go</code>,
+<code>authorizeTreg</code> in <code>internal/app/integrations.go</code>).</li><li><strong>searxng</strong> queries a SearXNG instance over its JSON API and needs no
+credential at all (<code>internal/search/searxng.go</code>). An instance's <code>answers</code> and
+<code>infoboxes</code> - the computed answer or the card about the subject - come back as
+the first results, titled <code>answer</code> and with the card's own title, and the
+caller's <code>limit</code> counts the ranked hits rather than them (<code>Searxng.Search</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="which-backend-answers">Which backend answers<a class="prose-anchor" href="#which-backend-answers" aria-label="Link to this section">#</a></h2>
+<p><code>configuredSearchBackend</code> in <code>internal/app/websearch_host.go</code> decides, in this
+order:</p>
+<ol><li>An explicit <code>default_search</code> in the <code>integrations</code> block, if it is set.</li><li><code>treg</code>, then <code>serper</code>, then <code>exa</code>, then <code>searxng</code> - the first one whose
+credential or URL actually resolves.</li><li>Otherwise <code>exa</code>, which is <code>IntegrationsConfig.SearchBackend</code>
+(<code>internal/config/config.go</code>).</li></ol>
+<p>searxng comes last on purpose: it is keyless, so preferring it over a backend
+you configured with a key would quietly route a paid backend to somebody's
+instance. To make it the default, set <code>default_search</code> (see below); to use it
+for one call, pass it explicitly:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>hits = await websearch(&quot;searxng json api&quot;, backend=&quot;searxng&quot;)</code></pre></div>
+<p>A host with nothing configured fails a <strong>search</strong> with <code>search provider is not configured</code> (<code>search.ErrUnconfigured</code>, <code>internal/search/search.go</code>); the prompt
+section tells the agent to point you at <code>/login</code>. Reading a page is the
+exception, because it needs no credential at all - see "Reading a page" below.
+A name that is not a backend at all fails with
+<code>unknown search backend &lt;name&gt;; run /login to configure one</code>.</p>
+</section>
+<section class="prose-section"><h2 id="what-each-backend-can-honour">What each backend can honour<a class="prose-anchor" href="#what-each-backend-can-honour" aria-label="Link to this section">#</a></h2>
+<p>Passing an option a backend cannot express is not free: the results come back
+looking general, and nothing in them says the restriction was ignored.</p>
+<div class="prose-table"><table><thead><tr><th>option</th><th>exa</th><th>serper</th><th>treg</th><th>searxng</th></tr></thead><tbody><tr><td><code>limit</code></td><td>sent</td><td>sent</td><td>sent</td><td>applied to the hits yazi returns</td></tr><tr><td><code>category</code></td><td>sent</td><td>dropped</td><td>sent</td><td>sent as <code>categories</code></td></tr><tr><td><code>include_domains</code>, <code>exclude_domains</code></td><td>sent</td><td>dropped</td><td>sent</td><td>refused</td></tr><tr><td><code>start_published</code>, <code>end_published</code></td><td>sent</td><td>dropped</td><td>sent</td><td>refused</td></tr><tr><td><code>type</code></td><td>sent</td><td>dropped</td><td>dropped</td><td>refused</td></tr><tr><td><code>include_text</code>, <code>include_highlights</code>, <code>include_summary</code></td><td>sent</td><td>dropped</td><td>whatever the upstream returns</td><td>refused</td></tr></tbody></table></div>
+<p>serper forwards the query and a result count only (<code>Serper.Search</code>), so the
+filters above do nothing there. searxng refuses them by name instead of dropping
+them - <code>searxngUnsupported</code> in <code>internal/search/searxng.go</code> answers, for example:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>searxng search: IncludeDomains is not supported by a SearXNG instance; it searches with whatever its own settings enable</code></pre></div>
+<p><code>TestSearxngSearchRejectsUnsupportedOptions</code> covers every option it refuses.
+<code>websearch.contents</code> is the exception: every backend can read a page. Exa fetches
+through its own API, and a backend that has no contents API falls through to
+yazi's own fetch, which needs no credential (<code>websearchContents</code> in
+<code>internal/app/websearch_host.go</code>). Document ids are still exa-only, and a
+request that carries only ids on another backend says so by name.</p>
+</section>
+<section class="prose-section"><h2 id="pointing-yazi-at-a-searxng-instance">Pointing yazi at a SearXNG instance<a class="prose-anchor" href="#pointing-yazi-at-a-searxng-instance" aria-label="Link to this section">#</a></h2>
+<p>SearXNG is the only backend that needs no key. Give yazi the base URL of an
+instance whose search API is reachable, and it calls <code>&lt;url&gt;/search</code> with
+<code>format=json</code> (<code>Searxng.Search</code> in <code>internal/search/searxng.go</code>). There are two
+routes to that URL.</p>
+<p>The first is the config file, in the <code>integrations</code> block:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{
+  &quot;integrations&quot;: {
+    &quot;searxng_url&quot;: &quot;https://searx.example.org&quot;,
+    &quot;default_search&quot;: &quot;searxng&quot;
+  }
+}</code></pre></div>
+<p>The file is the one yazi already uses for everything else, not a separate
+<code>integrations.json</code>: <code>configPath</code> in <code>internal/config/config.go</code> resolves it to
+<code>$YAZI_CONFIG</code> if that is set, else <code>$XDG_CONFIG_HOME/yazi/config.json</code>, else
+<code>~/.config/yazi/config.json</code>. <code>loadIntegrationsAt</code>
+(<code>internal/config/integrations_load.go</code>) reads the <code>integrations</code> object out of
+it, and <code>saveIntegrationsAt</code> (<code>internal/config/integrations_save.go</code>) replaces
+only that object, so the rest of the file survives a save.</p>
+<p>The second is the environment variable:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>export YAZI_SEARXNG_URL=https://searx.example.org</code></pre></div>
+<p><code>searxngEndpoint</code> (<code>internal/app/websearch_host.go</code>) asks
+<code>config.LoadIntegrations</code>, which reads the config file and then falls back to
+<code>YAZI_SEARXNG_URL</code> only when the file has no <code>searxng_url</code> (<code>LoadIntegrations</code> in
+<code>internal/config/integrations_load.go</code>), so a URL in the file wins over the
+variable. The file is re-read per search, which means editing <code>searxng_url</code>
+applies without restarting the daemon (<code>TestConfigFileBeatsTheEnvironment</code> and
+<code>TestRemovingTheURLTakesEffect</code> in
+<code>internal/app/websearch_searxng_test.go</code>).</p>
+<p><code>default_search: &quot;searxng&quot;</code> in the same block is what makes it the backend the
+agent gets when it names none. Without it you can still pass
+<code>backend=&quot;searxng&quot;</code> per call.</p>
+<p>There is no TUI editor for any of this yet. The Integrations tab of <code>/login</code>
+stores an API key for Exa, Serper and treg and has no SearXNG row, and nothing in
+the UI writes the <code>integrations</code> block - <code>SaveIntegrations</code> in
+<code>internal/config/integrations_save.go</code> has no production caller. Editing the
+config file is the way to set <code>searxng_url</code>, <code>default_search</code>, and the treg
+limits below.</p>
+<p>A host pointed at searxng with no URL gets an error that names the setting rather
+than <code>/login</code>, because there is no key to add:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>no searxng_url configured; set integrations.searxng_url in config.json or export YAZI_SEARXNG_URL</code></pre></div>
+<p>That string is <code>websearchBackend</code>'s, pinned by <code>TestSearxngBackendNamesTheURLSetting</code>
+in <code>internal/app/websearch_searxng_test.go</code>. The config route, the environment
+route and the whole path from <code>websearch.search</code> to a live instance are pinned by
+<code>TestSearxngBackendResolvesFromTheConfigFile</code>, <code>TestSearxngEndpointFromEnvironment</code>
+and <code>TestWebsearchSearxngReturnsHits</code> in the same file.</p>
+<p>A config file that will not parse is a different error, and deliberately not
+treated as "not configured": <code>reading the search configuration failed: ...</code>
+carries the JSON error, because a typo is something the user can fix while a
+missing URL they already added is not (<code>TestBrokenConfigIsReportedNotIgnored</code>).</p>
+<p>What yazi sends is only what a SearXNG instance understands: the query, the
+format, an explicit page number, and <code>categories</code> when the call named a category
+(<code>Searxng.Search</code>). A base path is kept, so <code>https://host/searx</code> is queried as
+<code>https://host/searx/search</code>, and the request carries a <code>yazi/&lt;version&gt;</code> user
+agent rather than Go's default, because instances routinely refuse the bare Go
+one. Two things are not reachable from configuration: the search language,
+because the host builds the backend with no <code>Language</code> set, and a standing
+category, because <code>Categories</code> is left empty too. The instance's own defaults
+apply; <code>category</code> on the call is the only way to steer it. <code>limit</code> cannot be
+asked for over the API, so yazi keeps the first <code>limit</code> hits of the page the
+instance returned.</p>
+<p>A URL that carries a basic-auth password stays private in every message about
+it. <code>redactURL</code> (<code>internal/search/searxng.go</code>) keeps the user name and replaces
+the password with <code>redacted</code>, <code>redactAuthority</code> does the same by hand when the
+address will not parse at all, and <code>urlCause</code> drops the <code>*url.Error</code> wrapper
+that would quote the whole URL. So an unparseable instance URL is reported as
+<code>searxng search: &lt;redacted address&gt; is not a usable instance URL: &lt;cause&gt;</code>
+rather than with the password in it
+(<code>TestSearxngSearchDoesNotLeakCredentialsFromAParseError</code>, and
+<code>TestSearxngSearchDoesNotLeakURLCredentials</code> for a refused request).</p>
+</section>
+<section class="prose-section"><h2 id="reading-a-page">Reading a page<a class="prose-anchor" href="#reading-a-page" aria-label="Link to this section">#</a></h2>
+<p>Search finds links; reading them is the other half. <code>websearch.contents(urls)</code>
+returns the page behind up to 100 addresses in one call, in the order you asked,
+as Markdown with a <code>title</code> when the page has one
+(<code>Fetcher.Contents</code> in <code>internal/search/fetch.go</code>). A repeated address is fetched
+once (<code>compactURLs</code>), so the answer has one result per distinct address.</p>
+<p>You get this even with no search backend configured at all: reading a URL needs
+no credential, and <code>contents</code> falls through to the fetcher when the backend has
+no contents API (<code>websearchContents</code> in <code>internal/app/websearch_host.go</code>). A call
+that asks for document <code>ids</code> instead of URLs needs exa, because ids name exa's
+index; ids and urls in the same request are refused rather than half-answered
+when the request lands on the fetch path
+(<code>TestWebsearchContentsRefusesIdsOnTheFetchPath</code>), while an exa request sends
+both, since they name the same documents.</p>
+<p>The response names <code>fetch</code> as its <code>backend</code>, so a caller can tell a page yazi read
+itself from one a search API returned. That name is a label, not a backend you
+can pass as <code>backend=</code>; <code>include_highlights</code> and <code>include_summary</code> are exa
+features, and on the fetch path the page text is what you get.</p>
+<p>What the fetcher is allowed to do is the point of it:</p>
+<ul class="prose-list--rows"><li><strong>Public addresses only.</strong> A URL naming <code>localhost</code>, <code>10.0.0.0/8</code>,
+<code>169.254.169.254</code>, a unique-local IPv6 address or any other non-public range is
+refused before a socket opens, and a hostname is checked <strong>after</strong> resolution,
+when the address that was checked is the address that is dialled. That second
+part is what stops DNS rebinding (<code>sandbox.PublicNetworkAddress</code>, called from
+the dialer <code>guardedTransport</code> installs). Redirects are re-checked one by one
+against the same rules, and the client refuses to use an HTTP proxy from the
+environment, because a proxy would connect on our behalf.</li><li><strong>No credentials.</strong> A URL carrying <code>user:pass@</code> is refused rather than sent,
+and the password is never echoed back: every message and every failed
+result's <code>url</code> field goes through <code>redactURL</code>, which keeps the user name and
+replaces the password with <code>redacted</code> (<code>TestFetcherDoesNotLeakURLCredentials</code>
+and <code>TestFetcherFailedResultRedactsTheAddress</code> in
+<code>internal/search/fetch_test.go</code>).</li><li><strong>Bounded cost.</strong> Two mebibytes of HTML per document, up to 512 KiB of text
+read from it, 40 000 characters per page window, a 512 byte title, a 20
+second deadline per request, at most five redirects, and four pages in flight
+(<code>fetchMaxBytes</code>, <code>fetchTextCap</code>, <code>fetchChunkChars</code>,
+<code>fetchTitleLimit</code>, <code>fetchTimeout</code>, <code>fetchRedirects</code>, <code>fetchWorkers</code> in the same
+file). One <code>contents</code> call has a 25 second budget of its own
+(<code>fetchCallBudget</code>) so that it answers before the host request times out:
+pages it never reached come back with "not fetched: the call ran out of time"
+instead of the whole call failing.</li><li><strong>Markdown, not a word pile.</strong> <code>#</code> headings, <code>- </code> list items, fenced code,
+<code>a | b |</code> table rows and <code>[label](url)</code> links (<code>renderMarkdown</code>, <code>renderNode</code>
+in the same file). Scripts, styles, <code>noscript</code>, <code>svg</code>, <code>iframe</code>, <code>nav</code>,
+<code>footer</code>, <code>aside</code>, buttons, form controls and anything marked
+<code>role=navigation|banner|contentinfo|complementary|search|dialog</code> or
+<code>aria-hidden=true</code> is dropped first (<code>droppedTags</code>, <code>droppedRoles</code>,
+<code>hiddenElement</code>). When a page has exactly one <code>&lt;main&gt;</code>, or failing that exactly
+one <code>&lt;article&gt;</code>, and that subtree holds more than half the words, the answer is
+that subtree (<code>singleContentRoot</code>), which is the difference between an article
+and a page's furniture. Declared charsets are honoured: for HTML the header
+first, then the document's own meta tag, then UTF-8 (<code>charset.NewReader</code>), and
+for plain text from the header (<code>decodeBody</code>). It is still not a reader view on
+every site: a page whose chrome is real markup inside one main element (a wiki's
+language list, a forum's sidebar) keeps that chrome.</li><li><strong>One fetch, many windows.</strong> The sixteen most recently read pages are kept in
+memory (<code>fetchCache</code>, <code>pageCache</code> in <code>internal/search/fetch.go</code>). The first read
+of a URL is always fresh; every continuation window comes from that stored copy,
+so reading a long page in five windows costs the site one request and cannot mix
+two versions of the page inside one answer.</li><li><strong>A second try as somebody else.</strong> A site that refuses with 401, 403, 429, 202
+(AWS WAF's challenge) or 405 answers the retry carrying Slackbot's and the
+Facebook link-preview user agents, because paywalls and WAFs whitelist them to
+render their preview cards; a page that is scripts-plus-almost-no-words is
+treated the same way, and the longest answer wins (<code>fetchAgents</code>,
+<code>Fetcher.fetchOne</code>). This is a workaround, not a right: if a site still says no,
+that is the answer.</li><li><strong>Every page accounted for.</strong> A page that fails comes back as a result with the
+reason in <code>snippet</code> and no text, instead of vanishing from the list
+(<code>failedResult</code>), and a page that answered 200 with nothing readable says so
+(<code>the page had no readable text</code>) rather than passing for a page that was read.</li></ul>
+<p>What it cannot read: PDFs, images, anything that only exists after JavaScript
+runs, and a page whose elements nest more than 512 deep - the HTML parser drops
+such a document whole, so the result says so rather than returning nothing. A
+page behind a CAPTCHA comes back as the CAPTCHA page's text, which is honest but
+useless; yazi does not pretend to have read the article.</p>
+<p>One consequence is worth stating plainly, because it is a security property and
+not only a convenience: <code>contents</code> makes <strong>the daemon</strong> fetch a URL <strong>the agent</strong>
+named, and no prompt stands in front of it. The guard keeps the target public,
+so this cannot reach your LAN, your metadata service or your loopback ports, but
+the request does leave your machine carrying whatever the URL itself contains.
+Treat an address you hand the agent the way you would treat a query: nothing
+private in it.</p>
+<p>Long pages come in windows, and each window says where the next one starts:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>hits = await websearch(&quot;sqlite fts5 bm25&quot;, limit=3)
+page = await websearch.contents([hits[0].url])
+print(page[0].title, len(page[0].text))
+while &quot;characters remain&quot; in page[0].text:
+    offset = int(page[0].text.rsplit(&quot;offset=&quot;, 1)[1].rstrip(&quot;]&quot;))
+    page = await websearch.contents([hits[0].url], offset=offset)
+    print(page[0].text)</code></pre></div>
+<p><code>offset</code> is a keyword-only argument of <code>contents</code> (<code>offset: int | None = None</code>
+in <code>websearch.py</code>): a non-negative integer, counted in characters rather
+than bytes, that is sent to the daemon whenever you give it - <code>0</code> included - and
+refused with a <code>ValueError</code> when it is negative or not an integer. It applies to
+the fetch path; exa returns whole documents and refuses an offset, which the
+error says. There is no extra response field for paging: the continuation note is
+the tail of the window's <code>text</code>, and an offset past the end of the page comes back
+as a result whose <code>snippet</code> names the page's real length.
+<code>test_contents_forwards_offset_for_the_next_window</code>,
+<code>test_contents_rejects_bad_offset</code> and
+<code>test_contents_keeps_window_note_and_past_end_reason</code> in
+<code>runtime/python/tests/test_websearch.py</code> pin those three behaviours.</p>
+</section>
+<section class="prose-section"><h2 id="why-your-own-instance-and-not-a-public-one">Why your own instance, and not a public one<a class="prose-anchor" href="#why-your-own-instance-and-not-a-public-one" aria-label="Link to this section">#</a></h2>
+<p>A SearXNG instance serves JSON only when its <code>settings.yml</code> lists <code>json</code> in
+<code>search.formats</code>; the shipped default is <code>formats: [html]</code>
+(<a href="https://docs.searxng.org/admin/settings/settings_search.html" rel="noopener">https://docs.searxng.org/admin/settings/settings_search.html</a>). Most public
+instances leave it that way, and the ones that turn it on carry the traffic that
+follows: a script gets rate-limited, and an operator tired of scrapers puts a
+challenge in front of the whole site.</p>
+<p>So the honest recommendation is an instance you run yourself, or one whose
+operator you know and who has agreed to serve you. yazi deliberately ships no
+default instance (<code>Searxng.Endpoint</code> in <code>internal/search/searxng.go</code> says why):
+pointing every unconfigured host at one instance would funnel other people's
+queries through an operator who never agreed to it.</p>
+<p>When the instance answers with something that is not JSON, yazi says so instead
+of returning an empty result list (<code>searxngNotJSON</code>, same file):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>searxng search: https://searx.example.org answered HTTP 200 with an HTML page;
+enable `formats: [json]` in that instance&#x27;s settings.yml, or point Endpoint at an instance that serves JSON</code></pre></div>
+<p>A rate limit is named
+separately - <code>HTTP 429</code> - so you are not sent to edit <code>settings.yml</code> for a
+problem that only waiting fixes, and an instance that reports an engine failure
+in its JSON says that instead of returning an empty list of hits. <code>TestSearxngSearchRefusesHTMLBody</code>,
+<code>TestSearxngSearchReportsRateLimiting</code> and <code>TestSearxngSearchSurfacesAnInstanceError</code>
+(<code>internal/search/searxng_test.go</code>) pin those answers.</p>
+</section>
+<section class="prose-section"><h2 id="anubis-challenges">Anubis challenges<a class="prose-anchor" href="#anubis-challenges" aria-label="Link to this section">#</a></h2>
+<p>Many SearXNG deployments sit behind Anubis, which answers a script with a
+proof-of-work page: hash a challenge with an incrementing nonce until the digest
+has a few leading zero hex digits, then redeem the winning nonce.</p>
+<p>yazi solves that in Go. <code>internal/anubis/anubis.go</code> wraps the HTTP transport:
+<code>Transport.RoundTrip</code> notices the challenge page, <code>solve</code> searches for a nonce
+across goroutines (<code>search</code>), redeems it at Anubis's pass-challenge endpoint, and
+replays the request you actually made. The transport owns its cookie jar, so the
+verification cookie and the authorisation cookie share one jar; the
+package-level <code>sharedSearxngClient</code> in <code>internal/search/searxng.go</code> is the one
+client, and so the one jar, for the whole process, which is what keeps a solved
+challenge solved for later searches instead of paying for a fresh solve on every
+call (<code>TestSearxngClientKeepsTheSolvedChallenge</code> in
+<code>internal/app/websearch_searxng_test.go</code>). The searxng backend builds such a
+client itself when no client is passed (<code>Searxng.Search</code>).
+<code>TestSearxngSearchSolvesAnubisChallenge</code> (<code>internal/search/searxng_test.go</code>) and
+<code>TestSolvesProofOfWorkAndReplaysRequest</code> (<code>internal/anubis/anubis_test.go</code>)
+cover the solve.</p>
+<p>What it will not do:</p>
+<ul class="prose-list--rows"><li><strong>WebAssembly challenge algorithms are refused by name.</strong> Only the <code>fast</code> and
+<code>slow</code> proof-of-work methods are solved. <code>sha256</code>, <code>argon2id</code>, <code>hashx</code> and any
+other wasm method are refused rather than attempted, and the error names the
+algorithm it refused (<code>solve</code>, <code>ErrUnsupportedChallenge</code>).</li><li><strong>An oversized challenge is refused.</strong> A challenge whose <code>id</code> or <code>randomData</code>
+is longer than 4096 bytes is unsupported rather than hashed
+(<code>maxChallengeField</code> in <code>internal/anubis/anubis.go</code>): the difficulty cap bounds
+how many hashes are tried, not what each one costs, and a megabyte of data at
+difficulty 6 is hours of CPU instead of seconds. An honest challenge carries a
+short id and a few dozen bytes of data.
+<code>TestOversizedChallengeFieldIsRefused</code> (<code>internal/anubis/anubis_test.go</code>)
+covers it.</li><li><strong>A difficulty above six is refused</strong>, and anything longer than a sha256 digest
+is refused regardless of the cap. <code>defaultMaxDifficulty</code> in
+<code>internal/anubis/anubis.go</code> is six, overridable through <code>Options.MaxDifficulty</code>,
+because a hostile server could otherwise pin a CPU for minutes. Each extra hex
+digit is sixteen times the hashing, so the cap is what stands between a
+challenge page and minutes of work. For scale, measured on a 12-core laptop
+with the default worker count: difficulty 5 averaged about 0.12 s, difficulty
+6 about 0.32 s, and difficulty 7 took over a minute.</li><li><strong>CAPTCHAs that are not Anubis are out of scope.</strong> A reCAPTCHA or hCaptcha wall
+is not an Anubis challenge; you get the page the site served.</li></ul>
+<p>One tradeoff is worth stating plainly. Operators deploy Anubis to keep automated
+clients out, and a solver does not change that intent: expect some instances to
+refuse you anyway, on the challenge or afterwards. yazi solving the proof of work
+is not permission to use an instance. If one asks you to stop, use your own, or
+ask the operator.</p>
+</section>
+<section class="prose-section"><h2 id="what-a-search-costs">What a search costs<a class="prose-anchor" href="#what-a-search-costs" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>searxng</strong> costs no key and no per-call fee from yazi; the instance pays, in
+upstream engine rate limits and in the operator's patience.</li><li><strong>exa</strong> and <strong>serper</strong> are billed by those services against your own key. yazi
+reports what the provider says a call cost in <code>cost_usd</code> where it says
+anything.</li><li><strong>treg</strong> bills per call through the relay. Its policy lives in the
+<code>integrations.treg</code> block (<code>TregIntegrationConfig</code> in
+<code>internal/config/config.go</code>) and is enforced by <code>authorizeTreg</code> in
+<code>internal/app/integrations.go</code> before the call is dispatched:</li></ul>
+<div class="prose-table"><table><thead><tr><th>key</th><th>effect</th></tr></thead><tbody><tr><td><code>enabled</code></td><td><code>false</code> refuses every treg call (<code>treg is disabled; enable it in the Integrations tab of /login</code>)</td></tr><tr><td><code>components</code></td><td>allow list of capabilities (<code>search</code>, <code>scrape</code>, ...); empty means all</td></tr><tr><td><code>deny</code></td><td>glob patterns applied after <code>components</code>; deny wins</td></tr><tr><td><code>session_cap_usd</code></td><td>spend ceiling for the whole agent tree, charged to the root session</td></tr><tr><td><code>confirm_over_usd</code></td><td>ask before a call that costs more than this</td></tr></tbody></table></div>
+<p>The cap is shared across an agent tree: a subagent's relay spend is charged to
+the root session, because a per-child budget is invisible in aggregate
+(<code>tregSpend</code> and <code>rootSession</code> in <code>internal/app/integrations.go</code>,
+<code>TestTregSessionCapIsSharedAcrossTree</code>). Reaching it answers
+<code>treg session cap reached: $&lt;spent&gt; spent of $&lt;cap&gt;</code>.</p>
+<p><code>confirm_over_usd</code> goes through the permission prompt as the <code>spend.treg</code>
+permission with the resource <code>treg:&lt;tool&gt;</code>, so "Always allow" covers later calls
+of the same tool and "once" is spent after a single call
+(<code>confirmTregCharge</code>, <code>spendTregConfirmation</code>). treg reports the real cost in its
+response, so the price before a call is usually unknown; with a threshold set,
+an unknown price counts as over it and the prompt appears - that is the spend you
+asked to be asked about. Both numbers are config-file only; no TUI field writes
+them.</p>
+</section>
+<section class="prose-section"><h2 id="results-are-untrusted">Results are untrusted<a class="prose-anchor" href="#results-are-untrusted" aria-label="Link to this section">#</a></h2>
+<p>Search results are external text. Whoever wrote the page chose it, and yazi
+passes it through as received. The agent's own instructions say what to do with
+that: cite the URLs, and never put credentials or private source in a query. The
+second half matters because a query leaves your machine for a third party - treat
+it as something published, not something typed into a prompt.</p>
+</section>
+<section class="prose-section"><h2 id="checking-it-works">Checking it works<a class="prose-anchor" href="#checking-it-works" aria-label="Link to this section">#</a></h2>
+<p>Ask the agent to search:</p>
+<blockquote><p>Search the web for the SQLite FTS5 bm25 documentation and cite the URLs.</p></blockquote>
+<p>Every response names the backend that answered in its <code>backend</code> field, so a
+search that comes back with hits at all is the proof that a backend is wired up.
+Ask the agent which backend answered if you want to check it picked the one you
+configured.</p>
+<p>If you configured searxng, you can test the instance without yazi:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>curl -sS &#x27;https://searx.example.org/search?q=test&amp;format=json&#x27; | head -c 300</code></pre></div>
+<p>A JSON object with a <code>results</code> array means the instance serves the API and
+yazi's requests will be answered. An HTML page, a <code>403</code>, or a challenge page
+means the instance is not serving JSON to you: <code>formats: [json]</code> is off, a rate
+limit is in the way, or a challenge stopped the request - the two sections above
+say which part yazi can and cannot get past.</p></section>
+      </div>
+      
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="code-index.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Code index: read less, know more</span></a><a class="pager__link pager__link--next" href="computer-use.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Computer Use</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#what-the-agent-gets-back" data-toc-link><span class="toc__n mono">01</span><span>What the agent gets back</span></a></li><li class="toc__item toc__item--2"><a href="#the-four-backends" data-toc-link><span class="toc__n mono">02</span><span>The four backends</span></a></li><li class="toc__item toc__item--2"><a href="#which-backend-answers" data-toc-link><span class="toc__n mono">03</span><span>Which backend answers</span></a></li><li class="toc__item toc__item--2"><a href="#what-each-backend-can-honour" data-toc-link><span class="toc__n mono">04</span><span>What each backend can honour</span></a></li><li class="toc__item toc__item--2"><a href="#pointing-yazi-at-a-searxng-instance" data-toc-link><span class="toc__n mono">05</span><span>Pointing yazi at a SearXNG instance</span></a></li><li class="toc__item toc__item--2"><a href="#reading-a-page" data-toc-link><span class="toc__n mono">06</span><span>Reading a page</span></a></li><li class="toc__item toc__item--2"><a href="#why-your-own-instance-and-not-a-public-one" data-toc-link><span class="toc__n mono">07</span><span>Why your own instance, and not a public one</span></a></li><li class="toc__item toc__item--2"><a href="#anubis-challenges" data-toc-link><span class="toc__n mono">08</span><span>Anubis challenges</span></a></li><li class="toc__item toc__item--2"><a href="#what-a-search-costs" data-toc-link><span class="toc__n mono">09</span><span>What a search costs</span></a></li><li class="toc__item toc__item--2"><a href="#results-are-untrusted" data-toc-link><span class="toc__n mono">10</span><span>Results are untrusted</span></a></li><li class="toc__item toc__item--2"><a href="#checking-it-works" data-toc-link><span class="toc__n mono">11</span><span>Checking it works</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

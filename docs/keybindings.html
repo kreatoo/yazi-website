@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Keybindings — Yazi docs</title>
+<meta name="description" content="Yazi reads your keybindings from one file and every hint in the interface - the footer, the help table, the queued-message block, the new-output note…" />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html" aria-current="page">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#terminal">The terminal UI</a>
+      </nav>
+      <h1 class="docs__title">Keybindings</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#terminal">The terminal UI</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>16 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>10</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/keybindings.md" rel="noopener">docs/keybindings.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#where-the-file-lives"><span class="toc__n mono">01</span><span>Where the file lives</span></a></li><li class="toc__item toc__item--2"><a href="#file-shape"><span class="toc__n mono">02</span><span>File shape</span></a></li><li class="toc__item toc__item--2"><a href="#a-listed-action-replaces-its-defaults"><span class="toc__n mono">03</span><span>A listed action replaces its defaults</span></a></li><li class="toc__item toc__item--2"><a href="#undo-and-redo"><span class="toc__n mono">04</span><span>Undo and redo</span></a></li><li class="toc__item toc__item--2"><a href="#defaults"><span class="toc__n mono">05</span><span>Defaults</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">06</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#web-interface-shortcuts"><span class="toc__n mono">07</span><span>Web interface shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#terminal-notes"><span class="toc__n mono">08</span><span>Terminal notes</span></a></li><li class="toc__item toc__item--2"><a href="#the-sessions-panel-header"><span class="toc__n mono">09</span><span>The sessions panel header</span></a></li><li class="toc__item toc__item--2"><a href="#removing-a-session"><span class="toc__n mono">10</span><span>Removing a session</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Yazi reads your keybindings from one file and every hint in the interface - the
+footer, the help table, the queued-message block, the new-output note, every
+modal panel - is drawn from the same set. What you see is what fires.</p>
+</div>
+<section class="prose-section"><h2 id="where-the-file-lives">Where the file lives<a class="prose-anchor" href="#where-the-file-lives" aria-label="Link to this section">#</a></h2>
+<p>The TUI reads <code>keybindings.json</code> from the state directory at start-up:</p>
+<ul><li>default: <code>~/.local/state/yazi/keybindings.json</code></li><li>honouring <code>XDG_STATE_HOME</code>: <code>$XDG_STATE_HOME/yazi/keybindings.json</code></li><li>with Home Manager: <code>programs.yazi-agent.keybindings</code> writes the file for
+you; see <a href="home-manager.html">Home Manager</a>.</li></ul>
+<p>A missing file leaves the built-in defaults in place, silently: that is the
+normal case. A file that is there but cannot be read or parsed - a trailing
+comma, a truncated edit, a permission problem - prints one warning on stderr
+naming the file and the error, and the built-in defaults take over:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Yazi: /home/you/.local/state/yazi/keybindings.json: invalid character &#x27;}&#x27; looking for beginning of object key string; the file is ignored</code></pre></div>
+<p>One broken file warns once, even though the state directory and the XDG
+fallback can name the same path. Keys that cannot be parsed are skipped, so
+one unknown spelling cannot disable the rest of the file.</p>
+</section>
+<section class="prose-section"><h2 id="file-shape">File shape<a class="prose-anchor" href="#file-shape" aria-label="Link to this section">#</a></h2>
+<p>The file maps an action id to the list of keys that trigger it:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{
+  &quot;tui.viewport.follow&quot;: [&quot;ctrl+f&quot;],
+  &quot;app.message.navigateOlder&quot;: [&quot;alt+left&quot;, &quot;ctrl+b&quot;]
+}</code></pre></div>
+<p>Key names are lowercase, joined with <code>+</code>. Modifiers are <code>ctrl</code>, <code>alt</code> (or
+<code>option</code>), <code>shift</code>, and <code>super</code> (or <code>cmd</code>). The key itself is a single
+letter, digit or punctuation character, or one of <code>up</code>, <code>down</code>, <code>left</code>,
+<code>right</code>, <code>home</code>, <code>end</code>, <code>pageup</code>, <code>pagedown</code>, <code>insert</code>, <code>delete</code>,
+<code>backspace</code>, <code>tab</code>, <code>enter</code> (or <code>return</code>), <code>escape</code> (or <code>esc</code>), <code>space</code>, and
+<code>f1</code> through <code>f12</code>.</p>
+<p>With Shift on a digit or punctuation key, write the key, not the character:
+<code>alt+shift+7</code>, <code>alt+shift+/</code>, <code>alt+shift+\\</code> (in JSON). Most terminals,
+and tmux with <code>extended-keys</code>, report that press as the character Shift makes
+(<code>Alt+&amp;</code>, <code>Alt+?</code>), while the kitty keyboard protocol reports the key with
+Shift; both match the binding, and so does a binding that names the character
+(<code>alt+&amp;</code>). The character is read from a US keyboard layout (<code>&amp;</code> is
+<code>Shift+7</code>). On another layout the shifted symbols sit on other keys: bind the
+character your terminal sends instead, with the modifiers it reports. For
+<code>Alt+Shift+7</code> on a Turkish Q layout that is <code>alt+/</code> where the terminal drops
+Shift (the legacy Alt prefix, tmux) and <code>alt+shift+/</code> where it reports it.
+The same rule holds in the prompt editor's <code>tui.editor.*</code> and <code>tui.input.*</code>
+bindings.</p>
+</section>
+<section class="prose-section"><h2 id="a-listed-action-replaces-its-defaults">A listed action replaces its defaults<a class="prose-anchor" href="#a-listed-action-replaces-its-defaults" aria-label="Link to this section">#</a></h2>
+<p>Every action ships with default keys (table below). When you list an action,
+your keys <strong>replace</strong> all of its default keys - the old chord stops working,
+and the hints change with it. A key you bind is also removed from every other
+action it contends with, so a user key always wins where both would fire.</p>
+<p>Actions are grouped into scopes by the part of the interface that listens to
+them: the global table (application and viewport keys), <code>tui.select.*</code> for
+list and menu navigation, <code>app.tree.filter.*</code> for the session tree's filters,
+and the <code>tui.editor.*</code> / <code>tui.input.*</code> editing keys. Two actions in the same
+scope never share a chord. Actions in different scopes can: the menu's
+<code>tui.select.confirm</code> and the composer's <code>tui.input.submit</code> both use <code>Enter</code>,
+because the menu is open exactly when the composer is not taking the key.
+Rebinding one keeps the other working in its own place, and each hint names
+the same chord its handler waits for.</p>
+<p>A chord that the global table shares with a modal scope belongs to the panel
+only while that panel is up and its scope actually claims the key
+(<code>Root.panelClaims</code>, <code>internal/tui2/app/root_key.go</code>;
+<code>TestSharedQuitChordsFireFromPanelsThatDoNotClaimThem</code>). In practice:
+<code>Ctrl+D</code> and <code>Ctrl+Q</code> quit, and <code>Ctrl+O</code> cycles the transcript detail, from
+everywhere - including while any panel other than the session tree is open.
+Only inside the session tree panel do <code>Ctrl+D</code> and <code>Ctrl+O</code> act on the
+filters the panel's footer advertises (<code>app.tree.filter.default</code> and
+<code>app.tree.filter.cycleForward</code>); before the keymap existed the same press
+quit the app from inside the tree and left those advertised filter keys
+dead. Press them with no panel open and they quit and cycle exactly as
+always. The detail chord (<code>app.tools.expand</code>) never changes the transcript
+from inside the session tree, even when it is rebound away from the tree's
+filter cycle: there it does nothing, and the footer names the tree's own keys
+(<code>TestDetailChordDoesNotFireBehindTheSessionTree</code>).</p>
+<p>For example, rebinding <code>tui.viewport.follow</code> to <code>ctrl+f</code> retires the built-in
+<code>Ctrl+Shift+Down</code> chord and the new-output note then shows <code>Ctrl+F</code>. This
+applies to the editor actions too (<code>tui.editor.*</code>, <code>tui.input.*</code>).</p>
+<p>On macOS the follow action also accepts <code>Alt+Shift+Down</code> (shown as
+<code>Option+Shift+Down</code>), because macOS terminals do not report
+<code>Ctrl+Shift+arrows</code>; the hint names that chord there, and <code>Ctrl+Shift+Down</code>
+keeps working on every platform.</p>
+</section>
+<section class="prose-section"><h2 id="undo-and-redo">Undo and redo<a class="prose-anchor" href="#undo-and-redo" aria-label="Link to this section">#</a></h2>
+<p><code>Ctrl+Z</code> undoes the composer draft (<code>Ctrl+-</code> and <code>Ctrl+_</code> do the same), and
+<code>Ctrl+Shift+Z</code> redoes what undo took back. Both chords can be rebound with the
+<code>tui.editor.undo</code> and <code>tui.editor.redo</code> action ids.</p>
+<p>One undo step is one edit gesture, not one keystroke:</p>
+<ul><li>a run of typing is grouped into words, so Ctrl+Z takes back the last word
+rather than the last character, and a space starts a new group;</li><li>deleting a selection with the mouse or the keyboard, a backspace, a word or
+line deletion, and replacing a selection by typing are each one step;</li><li>a paste (bracketed paste or Ctrl+Y) is one step, so Ctrl+Z removes it whole;</li><li>recalling an older draft from history can be undone back to what you had
+typed.</li></ul>
+<p><code>Ctrl+Y</code> is not redo: it pastes the most recently deleted text (the same ring
+<code>Ctrl+K</code> and <code>Ctrl+U</code> feed). Keep redo on <code>Ctrl+Shift+Z</code>.</p>
+<p>One terminal caveat: a terminal that does not report Shift on <code>Ctrl</code>+letter
+chords sends the same byte for <code>Ctrl+Z</code> and <code>Ctrl+Shift+Z</code>, so undo fires for
+both presses and redo stays unreachable. Terminals that support the kitty
+keyboard protocol or xterm's modifyOtherKeys mode 2 (including tmux
+passthrough) distinguish the two and redo works as documented.</p>
+</section>
+<section class="prose-section"><h2 id="defaults">Defaults<a class="prose-anchor" href="#defaults" aria-label="Link to this section">#</a></h2>
+<p>The table is generated from the code, and a test
+(<code>TestKeybindingsDocMatchesDefaults</code>) fails when the documentation and the code
+drift apart.</p>
+<p>&lt;!-- BEGIN generated default bindings --&gt;</p>
+<div class="prose-table"><table><thead><tr><th>Action</th><th>macOS</th><th>Linux and other</th></tr></thead><tbody><tr><td>app.agents.back</td><td>Left</td><td>Left</td></tr><tr><td>app.agents.delete</td><td>Ctrl+X</td><td>Ctrl+X</td></tr><tr><td>app.agents.endpoint</td><td>Ctrl+E</td><td>Ctrl+E</td></tr><tr><td>app.agents.new</td><td>Ctrl+N</td><td>Ctrl+N</td></tr><tr><td>app.clear</td><td>Ctrl+C</td><td>Ctrl+C</td></tr><tr><td>app.clipboard.pasteImage</td><td>Option+v / Ctrl+V</td><td>Alt+v / Ctrl+V</td></tr><tr><td>app.editor.external</td><td>Ctrl+G</td><td>Ctrl+G</td></tr><tr><td>app.exit</td><td>Ctrl+D / Ctrl+Q</td><td>Ctrl+D / Ctrl+Q</td></tr><tr><td>app.input.clear</td><td>Esc</td><td>Esc</td></tr><tr><td>app.message.followUp</td><td>Option+Enter</td><td>Alt+Enter</td></tr><tr><td>app.message.moveEarlier</td><td>Ctrl+Option+Up</td><td>Ctrl+Alt+Up</td></tr><tr><td>app.message.moveLater</td><td>Ctrl+Option+Down</td><td>Ctrl+Alt+Down</td></tr><tr><td>app.message.navigateNewer</td><td>Option+Down</td><td>Alt+Down</td></tr><tr><td>app.message.navigateOlder</td><td>Option+Up</td><td>Alt+Up</td></tr><tr><td>app.message.steer</td><td>Ctrl+Enter</td><td>Ctrl+Enter</td></tr><tr><td>app.model.select</td><td>Ctrl+L</td><td>Ctrl+L</td></tr><tr><td>app.prompt.stash</td><td>Ctrl+S</td><td>Ctrl+S</td></tr><tr><td>app.providers.add</td><td>Ctrl+P</td><td>Ctrl+P</td></tr><tr><td>app.spec.open</td><td>Option+s</td><td>Alt+s</td></tr><tr><td>app.tools.expand</td><td>Ctrl+O</td><td>Ctrl+O</td></tr><tr><td>app.tree.filter.all</td><td>Ctrl+A</td><td>Ctrl+A</td></tr><tr><td>app.tree.filter.cycleBackward</td><td>Ctrl+Shift+O</td><td>Ctrl+Shift+O</td></tr><tr><td>app.tree.filter.cycleForward</td><td>Ctrl+O</td><td>Ctrl+O</td></tr><tr><td>app.tree.filter.default</td><td>Ctrl+D</td><td>Ctrl+D</td></tr><tr><td>app.tree.filter.labeledOnly</td><td>Ctrl+L</td><td>Ctrl+L</td></tr><tr><td>app.tree.filter.noTools</td><td>Ctrl+T</td><td>Ctrl+T</td></tr><tr><td>app.tree.filter.userOnly</td><td>Ctrl+U</td><td>Ctrl+U</td></tr><tr><td>tui.editor.bufferEnd</td><td>Ctrl+End</td><td>Ctrl+End</td></tr><tr><td>tui.editor.bufferStart</td><td>Ctrl+Home</td><td>Ctrl+Home</td></tr><tr><td>tui.editor.cursorDown</td><td>Down</td><td>Down</td></tr><tr><td>tui.editor.cursorLeft</td><td>Left / Ctrl+B</td><td>Left / Ctrl+B</td></tr><tr><td>tui.editor.cursorLineEnd</td><td>End</td><td>End</td></tr><tr><td>tui.editor.cursorLineStart</td><td>Home / Ctrl+A</td><td>Home / Ctrl+A</td></tr><tr><td>tui.editor.cursorRight</td><td>Right / Ctrl+F</td><td>Right / Ctrl+F</td></tr><tr><td>tui.editor.cursorUp</td><td>Up / Ctrl+P</td><td>Up / Ctrl+P</td></tr><tr><td>tui.editor.cursorWordLeft</td><td>Option+Left / Ctrl+Left</td><td>Alt+Left / Ctrl+Left</td></tr><tr><td>tui.editor.cursorWordRight</td><td>Option+Right / Ctrl+Right / Option+f</td><td>Alt+Right / Ctrl+Right / Alt+f</td></tr><tr><td>tui.editor.deleteCharBackward</td><td>Backspace / Shift+Backspace / Ctrl+H</td><td>Backspace / Shift+Backspace / Ctrl+H</td></tr><tr><td>tui.editor.deleteCharForward</td><td>Delete</td><td>Delete</td></tr><tr><td>tui.editor.deleteToLineEnd</td><td>Ctrl+K</td><td>Ctrl+K</td></tr><tr><td>tui.editor.deleteToLineStart</td><td>Ctrl+U</td><td>Ctrl+U</td></tr><tr><td>tui.editor.deleteWordBackward</td><td>Option+Backspace / Ctrl+Backspace / Ctrl+Shift+Backspace / Ctrl+W</td><td>Alt+Backspace / Ctrl+Backspace / Ctrl+Shift+Backspace / Ctrl+W</td></tr><tr><td>tui.editor.deleteWordForward</td><td>Option+Delete / Ctrl+Delete / Option+d</td><td>Alt+Delete / Ctrl+Delete / Alt+d</td></tr><tr><td>tui.editor.pageDown</td><td>Shift+PageDown</td><td>Shift+PageDown</td></tr><tr><td>tui.editor.pageUp</td><td>Shift+PageUp</td><td>Shift+PageUp</td></tr><tr><td>tui.editor.redo</td><td>Ctrl+Shift+Z</td><td>Ctrl+Shift+Z</td></tr><tr><td>tui.editor.selectAll</td><td>Ctrl+Shift+A</td><td>Ctrl+Shift+A</td></tr><tr><td>tui.editor.selectBufferEnd</td><td>Ctrl+Shift+End</td><td>Ctrl+Shift+End</td></tr><tr><td>tui.editor.selectBufferStart</td><td>Ctrl+Shift+Home</td><td>Ctrl+Shift+Home</td></tr><tr><td>tui.editor.selectDown</td><td>Shift+Down</td><td>Shift+Down</td></tr><tr><td>tui.editor.selectLeft</td><td>Shift+Left</td><td>Shift+Left</td></tr><tr><td>tui.editor.selectLineEnd</td><td>Shift+End</td><td>Shift+End</td></tr><tr><td>tui.editor.selectLineStart</td><td>Shift+Home</td><td>Shift+Home</td></tr><tr><td>tui.editor.selectRight</td><td>Shift+Right</td><td>Shift+Right</td></tr><tr><td>tui.editor.selectUp</td><td>Shift+Up</td><td>Shift+Up</td></tr><tr><td>tui.editor.selectWordLeft</td><td>Option+Shift+Left / Ctrl+Shift+Left</td><td>Alt+Shift+Left / Ctrl+Shift+Left</td></tr><tr><td>tui.editor.selectWordRight</td><td>Option+Shift+Right / Ctrl+Shift+Right</td><td>Alt+Shift+Right / Ctrl+Shift+Right</td></tr><tr><td>tui.editor.undo</td><td>Ctrl+- / Ctrl+_ / Ctrl+Z</td><td>Ctrl+- / Ctrl+_ / Ctrl+Z</td></tr><tr><td>tui.editor.yank</td><td>Ctrl+Y</td><td>Ctrl+Y</td></tr><tr><td>tui.editor.yankPop</td><td>Option+y</td><td>Alt+y</td></tr><tr><td>tui.form.fieldBackward</td><td>Shift+Tab</td><td>Shift+Tab</td></tr><tr><td>tui.input.newLine</td><td>Shift+Enter / Ctrl+Shift+Enter / Ctrl+J</td><td>Shift+Enter / Ctrl+Shift+Enter / Ctrl+J</td></tr><tr><td>tui.input.submit</td><td>Enter</td><td>Enter</td></tr><tr><td>tui.input.tab</td><td>Tab</td><td>Tab</td></tr><tr><td>tui.openui.focus</td><td>Option+b</td><td>Alt+b</td></tr><tr><td>tui.select.cancel</td><td>Esc</td><td>Esc</td></tr><tr><td>tui.select.confirm</td><td>Enter</td><td>Enter</td></tr><tr><td>tui.select.down</td><td>Down</td><td>Down</td></tr><tr><td>tui.select.pageDown</td><td>PageDown</td><td>PageDown</td></tr><tr><td>tui.select.pageUp</td><td>PageUp</td><td>PageUp</td></tr><tr><td>tui.select.up</td><td>Up</td><td>Up</td></tr><tr><td>tui.viewport.follow</td><td>Option+Shift+Down / Ctrl+Shift+Down</td><td>Ctrl+Shift+Down</td></tr><tr><td>tui.viewport.pageDown</td><td>PageDown</td><td>PageDown</td></tr><tr><td>tui.viewport.pageUp</td><td>PageUp</td><td>PageUp</td></tr><tr><td>tui.viewport.top</td><td>Option+Shift+Up</td><td>Alt+Shift+Up</td></tr></tbody></table></div>
+<p>&lt;!-- END generated default bindings --&gt;</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><p>Rebinding an action replaces its default keys entirely; a <code>keybindings.json</code>
+that lists only some actions keeps the defaults of every action it does not
+list. Editing around <code>[image #N]</code> tokens in the prompt has no action ids and
+cannot be rebound yet.</p></li><li><p>All modal panels take their keys from the same table: list panels and
+dialogs move with <code>tui.select.up</code>/<code>tui.select.down</code> and confirm/cancel with
+<code>tui.select.confirm</code>/<code>tui.select.cancel</code> (Enter/Escape by default), tabbed
+panels switch tabs with <code>tui.input.tab</code>, the custom-provider form in the
+login panel walks its fields with <code>tui.input.tab</code>/<code>tui.form.fieldBackward</code>
+and is opened with <code>app.providers.add</code>, the session tree's filter keys are
+<code>app.tree.filter.*</code>, and Ctrl+C in a text prompt follows <code>app.clear</code>.
+Rebinding any of these in keybindings.json moves the key everywhere it is
+used and retires the old default; the panel hints show the new keys.</p></li><li><p>A few keys stay literal because they are single, unmodified keys or glyphs,
+not chords: the approval prompt's <code>y</code>/<code>n</code>/<code>a</code>/<code>p</code>/<code>g</code>/<code>d</code>/<code>h</code>/<code>j</code>/<code>k</code>/<code>l</code>,
+the extension dialog's <code>j</code>/<code>k</code>, the trace consent's <code>h</code>/<code>l</code>/<code>y</code>/<code>n</code>/<code>space</code>,
+the sandbox dialog's <code>y</code>, <code>Space</code> to activate a list row, and the <code>↑</code>/<code>↓</code>/
+<code>←</code>/<code>→</code> glyphs panel footers draw next to the keys that come from the
+table.</p></li><li><p>Hints follow the key you bound, so their spelling changes with it: a hint
+renders through the same formatter as the table above (<code>keymap.Format</code>), so
+<code>PageUp</code> and <code>PageDown</code> are written out in full, a letter carries its
+modifier prefix (<code>Ctrl+K</code>), and an action with no key left drops its clause
+instead of naming a chord that no longer fires.</p></li><li><p><code>Alt+Up</code> and <code>Alt+Down</code> are listed under the queue keys
+(<code>app.message.navigateOlder</code>/<code>Newer</code>), and that is the whole truth: they
+browse and edit the queued messages, and with nothing queued they do
+nothing - the composer claims the chord before the editor's history
+gestures (<code>tui.editor.historyPrev</code>/<code>Next</code>) could see it, which is why those
+two editor rows have no keys in the table above.</p></li><li><p>Because a replaced default is gone, rebinding an action can leave its old
+chord doing something weaker instead of nothing. Rebinding
+<code>tui.input.submit</code> away from <code>Enter</code> leaves a bare <code>Enter</code> doing nothing in
+the composer (there is no Enter-inserts-newline default), but rebinding
+<code>app.message.followUp</code> away from <code>Alt+Enter</code> leaves <code>Alt+Enter</code> inserting a
+new line in the composer - the editor still owns that chord for
+<code>tui.input.newLine</code>, it just no longer queues a follow-up
+(<code>keybindings_regression_test.go</code> pins both). Give such an action a second
+key or a new chord.</p></li><li><p><code>Left</code> is the back gesture (<code>app.agents.back</code> opens the session selector on
+an empty prompt) and the editor's <code>cursorLeft</code> at the same time, so the
+table lists <code>Left / Ctrl+B</code> for <code>cursorLeft</code>. The two live in disjoint
+scopes (<code>empty-prompt</code> and the editor): Root dispatches <code>app.agents.back</code>
+only on an empty prompt, where the composer is not taking keys, and hands
+every other press to the composer, which still moves the caret with the
+bare arrow. Rebinding <code>tui.editor.cursorLeft</code> does not retire the back
+gesture - the scopes do not contend (<code>scopeConflict</code>,
+<code>internal/tui2/keymap/keymap.go</code>; <code>TestResolveKeepsLeftWhenTheUserBindsTheEditorCursorLeft</code>
+and <code>TestLeftOpensSessionSelectorWithAUserEditorBinding</code>), so a
+<code>keybindings.json</code> that lists <code>tui.editor.cursorLeft</code> keeps <code>Left</code> opening
+the session selector on an empty prompt.</p></li><li><p>The editor's buffer-edge and selection gestures are in the table above
+(<code>tui.editor.bufferStart</code>, <code>tui.editor.bufferEnd</code>, <code>tui.editor.select*</code>)
+and rebind like any other action. The prompt's editing chords are rebindable
+too: <code>Ctrl+A</code> is <code>tui.editor.cursorLineStart</code>, <code>Ctrl+E</code> is
+<code>tui.editor.cursorLineEnd</code>, <code>Ctrl+N</code> is <code>tui.editor.cursorDown</code>, <code>Ctrl+U</code> is
+<code>tui.editor.deleteToLineStart</code>, <code>Ctrl+K</code> is <code>tui.editor.deleteToLineEnd</code>, and
+<code>Ctrl+W</code> is <code>tui.editor.deleteWordBackward</code>. Listing one of those ids in
+<code>keybindings.json</code> moves the chord and retires the default
+(<code>TestEditorEditingChordsAreRebindable</code>, <code>internal/tui2/app/keybindings_doc_test.go</code>).
+What really stays fixed: <code>Home</code>/<code>End</code> and <code>Esc</code> in a fullscreen viewport
+(<code>Root.key</code>, <code>internal/tui2/app/root_key.go</code>), <code>Home</code>/<code>End</code> and the
+<code>←</code>/<code>→</code> fold arrows inside panels, the <code>Backspace</code> that edits a panel's
+search field, and <code>Up</code> restoring a parked draft. None of those has an action
+id yet, so their hint text stays plain.</p></li><li><p>Some editor chords fire but cannot appear in the table above, because the
+table prints the <em>resolved</em> set and the app table owns the chord first. They
+are still defaults, and they still work in the composer:</p>
+<div class="prose-table"><table><thead><tr><th>Action</th><th>Chord</th><th>Who dispatches it first</th></tr></thead><tbody><tr><td><code>tui.editor.cancel</code></td><td>Esc</td><td><code>app.input.clear</code> and <code>tui.select.cancel</code></td></tr><tr><td><code>tui.editor.cursorLineEnd</code></td><td>Ctrl+E</td><td><code>app.agents.endpoint</code></td></tr><tr><td><code>tui.editor.cursorDown</code></td><td>Ctrl+N</td><td><code>app.agents.new</code></td></tr><tr><td><code>tui.editor.deleteCharForward</code></td><td>Ctrl+D</td><td><code>app.exit</code> and <code>app.tree.filter.default</code></td></tr><tr><td><code>tui.editor.historyPrev</code></td><td>Alt+Up</td><td><code>app.message.navigateOlder</code></td></tr><tr><td><code>tui.editor.historyNext</code></td><td>Alt+Down</td><td><code>app.message.navigateNewer</code></td></tr><tr><td><code>tui.editor.pageUp</code></td><td>PageUp</td><td><code>tui.viewport.pageUp</code></td></tr><tr><td><code>tui.editor.pageDown</code></td><td>PageDown</td><td><code>tui.viewport.pageDown</code></td></tr><tr><td><code>tui.input.newLine</code></td><td>Alt+Enter, Ctrl+Enter</td><td><code>app.message.followUp</code>, <code>app.message.steer</code></td></tr></tbody></table></div>
+<p>A row is missing from the table exactly when every one of an action's default
+chords is claimed this way; the chords that survive are listed. Rebinding one
+of those actions moves the chords it still owns - listing
+<code>tui.editor.cursorLineEnd</code> in <code>keybindings.json</code> moves <code>End</code> and leaves
+<code>Ctrl+E</code> with <code>app.agents.endpoint</code>. The chord in the middle column does not
+come back to the editor by rebinding the action that dispatches first: the
+editor's defaults are pruned against the built-in table before your file is
+applied. Give the editor action a different key instead
+(<code>TestEveryDefaultChordAppearsInTheDocTable</code>, <code>internal/tui2/app/keybindings_doc_test.go</code>,
+fails if a default chord is in neither the table nor this section).</p></li><li><p>An id that no handler claims (a typo, or an id from another version) is
+read but does nothing, and it claims nothing either: its keys are dropped
+before the defaults are merged, so it cannot take a chord away from a real
+action (<code>keymap.Resolve</code>, <code>internal/tui2/keymap/keymap.go</code>;
+<code>TestUnknownIdClaimsNothing</code>). The TUI records it in the daemon log next to
+the file (<code>&lt;state dir&gt;/daemon.log</code>), one line per unknown id:
+<code>keybindings: … binds &quot;the.id&quot;, which no handler claims; the binding will do nothing</code>. A key name that is not a key (<code>&quot;ctrl+nosuchkey&quot;</code>) is skipped and
+logged the same way, naming the spelling and its action. Nothing is printed
+on the terminal when <code>yazi</code> starts; look for these with
+<code>grep keybindings: ~/.local/state/yazi/daemon.log</code>
+(<code>logUnmatchedKeybindings</code>, <code>cmd/yazi-runtime/interactive.go</code>, pinned by
+<code>TestLoadKeybindingsWarnsOnUnknownIds</code> and
+<code>TestLoadKeybindingsLogsKeyNamesThatAreNotKeys</code>).</p></li><li><p>A <code>keybindings.json</code> that is not valid JSON is reported the same way, one
+stderr line naming the file and the parse error, and the built-in keymap
+stays in place (<code>loadKeybindings</code>, <code>cmd/yazi-runtime/interactive.go</code>,
+<code>TestLoadKeybindingsWarnsOnMalformedFile</code>). A missing file is silent: that
+is the normal case, and one broken file warns once even when the state
+directory and the XDG fallback name the same path
+(<code>TestLoadKeybindingsWarnsOnceWhenStateDirIsTheFallback</code>).</p></li><li><p>The web interface does not read this file; its shortcuts are fixed (see
+<a href="#web-interface-shortcuts">Web interface shortcuts</a>).</p></li></ul>
+</section>
+<section class="prose-section"><h2 id="web-interface-shortcuts">Web interface shortcuts<a class="prose-anchor" href="#web-interface-shortcuts" aria-label="Link to this section">#</a></h2>
+<p>The web UI's shortcuts are listed in its shortcuts dialog (press <code>?</code>) and are
+defined in one place, <code>web/src/lib/keys.ts</code>, so the hints, the dialog and the
+key handlers always agree (<code>web/tests/keys.test.ts</code> fails if a component spells
+a shortcut out by hand). They cannot be rebound yet.</p>
+<div class="prose-table"><table><thead><tr><th>Action</th><th>macOS</th><th>Other platforms</th></tr></thead><tbody><tr><td>New conversation</td><td>⌥N</td><td>Alt+N</td></tr><tr><td>Steer the running turn</td><td>⌘↵ (⌃↵ works too)</td><td>Ctrl+Enter (Meta+Enter works too)</td></tr><tr><td>Send, or queue a follow-up while a turn runs</td><td>↵</td><td>Enter</td></tr><tr><td>New line</td><td>⇧↵</td><td>Shift+Enter</td></tr><tr><td>Cycle the detail mode</td><td>⌃O (the Control key)</td><td>Ctrl+O</td></tr><tr><td>Open the shortcuts dialog</td><td>?</td><td>?</td></tr></tbody></table></div>
+</section>
+<section class="prose-section"><h2 id="terminal-notes">Terminal notes<a class="prose-anchor" href="#terminal-notes" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><strong>macOS</strong>: the <code>Option</code> key must be set to send <code>Alt</code>/<code>Meta</code> in your
+terminal (Terminal.app: <em>Use Option as Meta key</em>; iTerm2: left/right Option
+= <code>Esc+</code>), or <code>alt+…</code> bindings never arrive.</li><li><strong>macOS</strong>: <code>Ctrl+Shift+arrows</code> are not sent by Terminal.app and are claimed
+by Kitty; macOS also reserves <code>Ctrl+arrows</code> for Mission Control. That is why
+the follow default differs on macOS.</li><li><strong>Linux/BSD</strong>: chords work as written in most terminals; a few omit
+<code>Ctrl+Shift+letter</code> sequences.</li></ul>
+<p>The file is read when the client starts. Restart <code>yazi</code> (or start a new
+client) after editing it.</p>
+</section>
+<section class="prose-section"><h2 id="the-sessions-panel-header">The sessions panel header<a class="prose-anchor" href="#the-sessions-panel-header" aria-label="Link to this section">#</a></h2>
+<p>The session selector you reach with <code>Left</code> on an empty prompt, <code>/resume</code> with
+no argument, or <code>Ctrl+N</code> shows the brand header above the roster. While the
+cursor sits on a session other than the one this client is attached to, the
+header describes that session instead of this client: the highlighted
+session's creation date, its working directory, and its model, cost, message
+count and endpoint replace the endpoints summary line, and the <code>cwd</code> line
+shows the highlighted session's working directory rather than yours. A session
+that runs on an SSH endpoint shows the directory on that endpoint, since the
+row's own path is your local directory. Moving the cursor back onto the
+current session - or searching for something that matches nothing - puts your
+own header back.</p>
+<p>The header keeps the same height in every state, so the roster does not jump
+while you move through it (<code>internal/tui2/app/header_session_test.go</code>).</p>
+<p>Example of the header while the cursor rests on a remote session:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>              :=**+:           Yazi v1.2.3
+    .    .-+***+-             sessions 1 running, 2 idle, 3 inactive
+   :=+=:-**+=.                created 4 Mar 15:06 · opus · $1.25 · 12 msgs · buildbox
+.-++=::--::                   cwd /srv/work</code></pre></div>
+<p>No key or hint in the panel changes.</p>
+</section>
+<section class="prose-section"><h2 id="removing-a-session">Removing a session<a class="prose-anchor" href="#removing-a-session" aria-label="Link to this section">#</a></h2>
+<p><code>app.agents.delete</code> (Ctrl+X) on a highlighted row removes that session, after a
+second press confirms. The footer says exactly what the second press will take,
+because a delete is not one row. For example:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>Delete the open conversation buildbox-refactor and its 2 subagents? Ctrl+X again
+Delete draft-notes? Ctrl+X again</code></pre></div>
+<p>The first line names the row this terminal has open - deleting it closes the
+conversation on screen, so the footer says so - and the second is any other row;
+the subagent clause appears only when the row has subagents under it,
+and says <code>subagent</code> rather than a count for a single one
+(<code>internal/tui2/app/session_panel.go</code>, <code>deleteConfirm</code>).</p>
+<p>The row this terminal is attached to can be deleted too. Before the request goes
+out, the client stops following that session's event stream, so the daemon
+ending the stream of the conversation it is erasing is not painted as
+"connection closed" and is not retried; once the daemon confirms, the TUI opens
+a fresh conversation in the same working directory, exactly as <code>/new</code> does, and
+says <code>Deleted &lt;name&gt;</code> - in the new conversation's transcript and, for a few
+seconds, in the footer above the composer (<code>internal/tui2/app/commands_sessions.go</code>,
+<code>deleteSession</code> and <code>newSessionNotice</code>). The footer copy is the one that lasts:
+every attach resets the transcript from the daemon's own state, and the daemon
+has no copy of a notice this client wrote, so a transcript line alone used to
+flash and go. The fresh conversation is opened before the delete is sent, so a
+delete that cannot open one leaves everything where it was and says why.</p>
+<p>A refusal - a session the daemon will not delete, say - is shown in the daemon's
+own words as <code>Could not delete the conversation: &lt;message&gt;</code>; the reader stays on
+that session with the draft, the queued messages and the selection untouched,
+and only the event stream is reopened, so a refused delete costs nothing but the
+message. The empty conversation the TUI had opened to land in is deleted again,
+the way the web drops the conversation a refused first message created, so a
+refusal leaves no stray row behind. Deleting any other row leaves the roster open
+and refreshed, with <code>Deleted &lt;name&gt;</code> in its footer, where the row simply
+vanishing used to be the only sign that anything had happened. The test file
+<code>internal/tui2/app/session_delete_test.go</code> walks each of those paths.</p>
+<p>Removing a session also removes its subagent sessions: the daemon deletes the
+whole subagent tree below the removed parent, and a child that is still running
+is stopped first, so no orphaned child rows are left scattered through the
+roster. The deletion is permanent: a subagent's transcript (turns, tool output,
+queued work) is removed together with its parent and cannot be recovered by
+resuming it. The delete itself is one transaction, so a failure part-way through
+the tree leaves every session in it - descendants and parent - exactly as it
+was. The daemon's <code>MethodSessionDelete</code> handler is what does this
+(<code>internal/app/service_handle.go</code>: stop the descendants, then
+<code>deleteDescendantSessions</code>), so every client that asks for a delete gets the
+same tree removal.</p>
+<p>The web app's session delete reaches that same daemon method (<code>session.delete</code>)
+and asks twice the same way, and the rest of the rules match: the whole subagent
+tree goes with the row, and deleting the conversation that is open ends the
+reader in a fresh one - a new conversation in the same working directory in the
+TUI, the chat's landing state on the web. The CLI runs the same operation:
+<code>yazi session delete &lt;id&gt;</code> (also <code>yazi session clear &lt;id&gt;</code>) calls
+<code>session.delete</code> and prints the daemon's result, taking the same subagent tree
+with it.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="home-manager.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Home Manager module</span></a></li><li><a class="rel__item" href="pasting-images.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Pasting images into the composer</span></a></li><li><a class="rel__item" href="tui-specs.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Specs in the terminal</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="shell-resolution.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">How yazi finds bash</span></a><a class="pager__link pager__link--next" href="tui-settings.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Terminal settings</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#where-the-file-lives" data-toc-link><span class="toc__n mono">01</span><span>Where the file lives</span></a></li><li class="toc__item toc__item--2"><a href="#file-shape" data-toc-link><span class="toc__n mono">02</span><span>File shape</span></a></li><li class="toc__item toc__item--2"><a href="#a-listed-action-replaces-its-defaults" data-toc-link><span class="toc__n mono">03</span><span>A listed action replaces its defaults</span></a></li><li class="toc__item toc__item--2"><a href="#undo-and-redo" data-toc-link><span class="toc__n mono">04</span><span>Undo and redo</span></a></li><li class="toc__item toc__item--2"><a href="#defaults" data-toc-link><span class="toc__n mono">05</span><span>Defaults</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">06</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#web-interface-shortcuts" data-toc-link><span class="toc__n mono">07</span><span>Web interface shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#terminal-notes" data-toc-link><span class="toc__n mono">08</span><span>Terminal notes</span></a></li><li class="toc__item toc__item--2"><a href="#the-sessions-panel-header" data-toc-link><span class="toc__n mono">09</span><span>The sessions panel header</span></a></li><li class="toc__item toc__item--2"><a href="#removing-a-session" data-toc-link><span class="toc__n mono">10</span><span>Removing a session</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>MCP connections — Yazi docs</title>
+<meta name="description" content="Yazi talks to HTTP and stdio MCP servers." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html" aria-current="page">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#run">Execution and safety</a>
+      </nav>
+      <h1 class="docs__title">MCP connections</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#run">Execution and safety</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>3 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>3</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/mcp.md" rel="noopener">docs/mcp.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#servers-from-configjson"><span class="toc__n mono">01</span><span>Servers from config.json</span></a></li><li class="toc__item toc__item--2"><a href="#who-may-change-daemon-wide-mcp-settings"><span class="toc__n mono">02</span><span>Who may change daemon-wide MCP settings</span></a></li><li class="toc__item toc__item--2"><a href="#a-server-a-session-turned-off-cannot-be-restarted"><span class="toc__n mono">03</span><span>A server a session turned off cannot be restarted</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Yazi talks to HTTP and stdio MCP servers. A connection is configured in the
+daemon's <code>mcp-connections.json</code> and is available to every session, unless a
+session declares its own connection with the same id when it is created. The
+Python control plane can discover and call connections on demand
+(<code>mcp.list_connections</code>, <code>mcp.list_tools</code>, <code>mcp.call_tool</code>), and the TUI's
+<code>/mcp</code> and <code>/plugins</code> pages manage them. How a connection is exposed inside a
+sandbox is covered in the <a href="sandbox.html#mcp-bindings">sandbox contract</a>.</p>
+</div>
+<section class="prose-section"><h2 id="servers-from-configjson">Servers from config.json<a class="prose-anchor" href="#servers-from-configjson" aria-label="Link to this section">#</a></h2>
+<p>Servers listed under the <code>mcp</code> key of the daemon's <code>config.json</code> (home-manager
+writes them from <code>programs.yazi-agent.mcps</code>) are the operator's own
+configuration. They load as <strong>read-only</strong> connections: the daemon never writes
+<code>config.json</code>, so Remove and edit are refused ("this MCP server comes from the
+project or config.json and is read-only"), and <code>/mcp disable</code> turns one off for
+your session instead. Unlike a project's own MCP file, they may start a local
+program (a <code>stdio</code> server) and their <code>startupTimeout</code>/<code>callTimeout</code> apply. The
+web's Settings &gt; MCP marks them "From config.json" and offers no Remove.
+<code>TestConfigSourcedStdioIsAllowed</code> (<code>internal/mcp/settings</code>) and
+<code>web/tests/mcp_config_source.test.ts</code> hold this.</p>
+</section>
+<section class="prose-section"><h2 id="who-may-change-daemon-wide-mcp-settings">Who may change daemon-wide MCP settings<a class="prose-anchor" href="#who-may-change-daemon-wide-mcp-settings" aria-label="Link to this section">#</a></h2>
+<p>These verbs write settings that apply to every session, so they are
+<strong>client-only</strong> - the client is the user, and a plugin may not call them
+whatever grant it holds:</p>
+<div class="prose-table"><table><thead><tr><th>verb</th><th>effect</th></tr></thead><tbody><tr><td><code>mcp.add</code></td><td>registers a connection</td></tr><tr><td><code>mcp.update</code></td><td>rewrites a connection, a token included</td></tr><tr><td><code>mcp.remove</code></td><td>deletes a connection</td></tr><tr><td><code>mcp.set_global_server</code></td><td>saves a global server</td></tr><tr><td><code>mcp.flush_settings</code></td><td>writes the settings file out</td></tr></tbody></table></div>
+<p>The daemon refuses every plugin caller (<code>service_handle.go</code> for add, update and
+remove; <code>mcp_account_metadata.go</code> for set_global_server and flush_settings), and
+the generated plugin surface carries the same <code>client-only</code> exposure
+(<code>CLIENT_EXACT</code> in <code>scripts/generate-plugin-api.py</code>, so <code>docs/plugin-api.md</code> and
+<code>docs/plugin-api.json</code> are regenerated, never hand-edited).
+<code>TestPluginCallerMayNotChangeDaemonWideMCPSettings</code>
+(<code>internal/app/mcp_daemon_write_gate_test.go</code>) and
+<code>TestAuthorityBearingMethodsAreNotPluginSafe</code>
+(<code>internal/pluginapi/exposure_authority_test.go</code>) hold the refusal and the
+surface together. Clients and the user keep the full surface.</p>
+<p>Driving an already-registered connection stays plugin-safe: <code>mcp.connect</code>,
+<code>mcp.reconnect</code>, <code>mcp.disconnect</code>, <code>mcp.verify</code>, <code>mcp.call_tool</code>, <code>mcp.close</code>
+and <code>mcp.reload</code>. <code>mcp.disable</code> stays reachable to a plugin bound to the session
+for a read-only, deployment-managed server - bound meaning the daemon
+dispatched session-scoped work to it for that session, not that it named the
+session in a subscription (<code>internal/app/plugin_session_bindings.go</code>); for a
+user-configured connection the daemon refuses a plugin caller (<code>mcpDisable</code>,
+<code>internal/app/mcp_runtime.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="a-server-a-session-turned-off-cannot-be-restarted">A server a session turned off cannot be restarted<a class="prose-anchor" href="#a-server-a-session-turned-off-cannot-be-restarted" aria-label="Link to this section">#</a></h2>
+<p>A session can turn a server off for itself and its subagents without changing
+the shared settings file (<code>mcp.disable</code>, or <code>/mcp disable</code> for a managed
+server). That decision lives in the session's lineage. <code>mcp.connect</code>,
+<code>mcp.reconnect</code> and <code>mcp.verify</code> restart the shared client of a global
+connection, which would drop and restart a client that other sessions are still
+using, so the daemon refuses them for a session whose lineage disabled the
+connection:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>forbidden: mcp: connection &lt;id&gt; is disabled for this session</code></pre></div>
+<p>The plugin host path already refused <code>mcp.reload</code> for the same reason
+(<code>host_requests.go</code>); the daemon verbs above apply the predicate now too
+(<code>service_handle.go</code>, <code>mcpRuntimeAllows</code> in <code>internal/app/mcp_runtime.go</code>). A
+session that kept the server on and a session's own declaration of the same id
+are unaffected. A request from a user client that names no session is
+unaffected too, but a plugin must name one: <code>mcp.connect</code>, <code>mcp.reconnect</code>,
+<code>mcp.disconnect</code> and <code>mcp.verify</code> from a plugin without <code>session_id</code> are refused
+with <code>forbidden: mcp: &lt;method&gt; from a plugin must name the session_id of the session it acts for</code>, so the disabled-connection check cannot be skipped by
+leaving the session out. A plugin that called these verbs without a session must
+pass the <code>session_id</code> of the session it works for.
+<code>TestMCPRestartVerbsRefuseADisabledLineage</code>
+(<code>internal/app/mcp_runtime_disabled_restart_test.go</code>) covers all four verbs,
+the session-less call and the unaffected session.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="sandbox.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Sandboxed execution</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="endpoints.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Endpoints: running a session on another machine</span></a><a class="pager__link pager__link--next" href="ops-safety.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Ops safety: shutdown, daemon replacement, and the bash tool boundary</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#servers-from-configjson" data-toc-link><span class="toc__n mono">01</span><span>Servers from config.json</span></a></li><li class="toc__item toc__item--2"><a href="#who-may-change-daemon-wide-mcp-settings" data-toc-link><span class="toc__n mono">02</span><span>Who may change daemon-wide MCP settings</span></a></li><li class="toc__item toc__item--2"><a href="#a-server-a-session-turned-off-cannot-be-restarted" data-toc-link><span class="toc__n mono">03</span><span>A server a session turned off cannot be restarted</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

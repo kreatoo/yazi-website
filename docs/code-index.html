@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Code index: read less, know more — Yazi docs</title>
+<meta name="description" content="Reading a large file to find out what is in it is the most common way an agent spends its context for nothing." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html" aria-current="page">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#work">Working on a project</a>
+      </nav>
+      <h1 class="docs__title">Code index: read less, know more</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#work">Working on a project</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>6 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>8</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/code-index.md" rel="noopener">docs/code-index.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#automatic-in-read"><span class="toc__n mono">01</span><span>Automatic in read</span></a></li><li class="toc__item toc__item--2"><a href="#where-it-runs"><span class="toc__n mono">02</span><span>Where it runs</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-tui"><span class="toc__n mono">03</span><span>In the TUI</span></a></li><li class="toc__item toc__item--2"><a href="#output"><span class="toc__n mono">04</span><span>Output</span></a></li><li class="toc__item toc__item--2"><a href="#languages"><span class="toc__n mono">05</span><span>Languages</span></a></li><li class="toc__item toc__item--2"><a href="#limits"><span class="toc__n mono">06</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#why-not-tree-sitter"><span class="toc__n mono">07</span><span>Why not tree-sitter</span></a></li><li class="toc__item toc__item--2"><a href="#tests"><span class="toc__n mono">08</span><span>Tests</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Reading a large file to find out what is in it is the most common way an agent
+spends its context for nothing. <code>index</code> answers the structural question instead:
+it returns the file's skeleton — imports, types, fields, functions, and the line
+range of each — so the model can then read only the ranges that matter.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>$ yazi index internal/tool/file/read.go
+skeleton internal/tool/file/read.go (go, 124 lines)
+imports: [4-14]
+  context, encoding/json, errors, fmt, os, path/filepath, strings,
+    src.krea.to/kreato/yazi/internal/tool
+consts:
+  DefaultMaxOutput [16]
+vars:
+  readSchema [32]
+types:
+  type Config struct [18-21]
+    Cwd string
+    MaxOutput int
+  type Read struct [23]
+    config Config
+    func (r *Read) Definition() tool.Definition [34-36]
+    func (r *Read) Invoke(ctx context.Context, in tool.Invocation, _ tool.UpdateSink) (tool.Result, error) [57-124]
+  type readArguments struct [38-42]
+    Path string
+    StartLine int
+    EndLine int
+fns:
+  func NewRead(config Config) *Read [25-30]
+  func resolve(cwd, name string) (string, error) [44-55]</code></pre></div>
+</div>
+<section class="prose-section"><h2 id="automatic-in-read">Automatic in <code>read</code><a class="prose-anchor" href="#automatic-in-read" aria-label="Link to this section">#</a></h2>
+<p>The tool is not the only way in. A <code>read</code> with no line range on a supported file
+above <code>DefaultIndexThreshold</code> (400 lines) returns the outline instead of the
+contents, followed by one line that says what happened and what to do next:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>[read returned an outline: this file is 502 lines, above the 400 line read
+threshold. Call read with start_line and end_line for the part you need, or read
+with full: true for the whole file.]</code></pre></div>
+<p>The rule holds on every backend: the local tool decides from the file it just
+read, the sandboxed and remote tools decide from the bytes their endpoint
+returned, and all three call the same <code>file.MaybeOutline</code>. Three things keep it
+honest:</p>
+<ul class="prose-list--rows"><li><strong>An explicit way out.</strong> <code>full: true</code> returns the whole file, and any
+<code>start_line</code>/<code>end_line</code> skips the outline entirely.</li><li><strong>Only where there is an outline.</strong> Unsupported types (<code>run.log</code>, binaries)
+are read normally however long they are, and a file the indexer refuses falls
+back to its contents rather than failing the read.</li><li><strong>Metadata, not guesswork.</strong> An outlined read reports <code>outlined: true</code>,
+<code>total_lines</code>, <code>language</code>, and <code>entries</code>, so a caller or UI can tell the two
+answers apart without parsing the text.</li></ul>
+</section>
+<section class="prose-section"><h2 id="where-it-runs">Where it runs<a class="prose-anchor" href="#where-it-runs" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Surface</th><th>Entry point</th><th>Behavior</th></tr></thead><tbody><tr><td>Model tool</td><td><code>internal/tool/file/index.go</code></td><td>Reads the host file, returns the skeleton; also the shared <code>MaybeOutline</code> rule behind <code>read</code></td></tr><tr><td>Sandbox</td><td><code>internal/tool/sandboxed/index.go</code></td><td>Reads the file where the workspace is mounted, returns the skeleton</td></tr><tr><td>Remote endpoint</td><td><code>internal/tool/remote/file.go</code> (<code>NewIndex</code>)</td><td>Reads over SSH, renders the skeleton locally</td></tr><tr><td>CLI</td><td><code>yazi index &lt;file&gt; [--doc] [--json]</code></td><td>Same renderer, no daemon required</td></tr><tr><td>TUI</td><td><code>/preview &lt;file&gt;</code></td><td>Next UI opens a scrolling panel; the old UI appends the block to the transcript. Both use <code>internal/preview</code>, so the answer is identical</td></tr></tbody></table></div>
+<p>All three tool variants share <code>file.Outline</code>, so an answer never depends on the
+execution backend. The tool is registered next to <code>read</code> and <code>edit</code> in
+<code>internal/app/session_runtime.go</code> (<code>activateActor</code> builds the host, sandboxed or
+remote variant, and <code>session_settings.go</code> rebuilds the set when the sandbox
+changes) and goes through the same removal-notice wrapper.</p>
+</section>
+<section class="prose-section"><h2 id="in-the-tui">In the TUI<a class="prose-anchor" href="#in-the-tui" aria-label="Link to this section">#</a></h2>
+<p><code>/preview &lt;file&gt;</code> shows the same outline a human would get from <code>yazi index</code>,
+without asking the model. The next UI opens it in a framed, scrolling panel
+(↑/↓, PgUp/PgDn, esc); the old UI appends it to the transcript. A file with no
+outline previews its text, so the command never fails for a supported reason
+except an unreadable path, a directory, or a file over 4 MiB.</p>
+</section>
+<section class="prose-section"><h2 id="output">Output<a class="prose-anchor" href="#output" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>The first line names the file, the language, and the total line count.</li><li>Sections appear in a fixed order: <code>imports</code>, <code>consts</code>, <code>vars</code>, <code>types</code>,
+<code>classes</code>, <code>impls</code>, <code>fns</code>, <code>keys</code>, <code>sections</code>. Empty sections are omitted.</li><li>Every entry carries <code>[start]</code> or <code>[start-end]</code>; children are indented two
+spaces per level. Struct fields, class members, and methods are nested under
+the type or class that owns them.</li><li><code>include_doc</code> / <code>--doc</code> adds the first line of a declaration's doc comment (Go
+comments and Rust <code>///</code> lines). Attributes and decorators are always shown
+because they change what the declaration means.</li></ul>
+</section>
+<section class="prose-section"><h2 id="languages">Languages<a class="prose-anchor" href="#languages" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Language</th><th>Method</th><th>Fidelity</th></tr></thead><tbody><tr><td>Go</td><td><code>go/parser</code> + <code>go/ast</code></td><td>Exact: real syntax tree, receivers, fields, tags. A method whose receiver type is declared in another file of the same package is listed as a top-level function, because a one-file outline cannot see that type</td></tr><tr><td>Python</td><td>Indentation and signature balancing</td><td>Class/def nesting, decorators, module constants</td></tr><tr><td>TypeScript, JavaScript, Svelte</td><td>Brace depth plus keyword rules</td><td>Classes, interfaces, type aliases, exports, class members</td></tr><tr><td>Rust</td><td>Brace depth plus keyword rules</td><td>Structs, enums, traits, <code>impl</code> and <code>mod</code> blocks, methods, attributes, <code>macro_rules!</code></td></tr><tr><td>C#</td><td>Brace depth plus a shape test</td><td>Namespaces, classes, records, interfaces, methods, properties, fields</td></tr><tr><td>C</td><td>Brace depth plus declaration shapes</td><td><code>#include</code> and <code>#define</code>, tagged types with their members, function definitions and prototypes</td></tr><tr><td>Shell</td><td>Brace depth plus keyword rules</td><td>Functions with their ranges, top-level assignments, <code>source</code>/<code>.</code> imports; heredocs are skipped</td></tr><tr><td>Terraform / HCL</td><td>Brace depth plus block keywords</td><td><code>resource</code>/<code>variable</code>/<code>module</code>/… blocks with their attributes and nested blocks</td></tr><tr><td>Nix</td><td>Bindings by range</td><td>Attribute assignments with the range of the value they bind, <code>let</code> bindings, indented strings skipped</td></tr><tr><td>HTML</td><td>Tag scan with a stack</td><td>Document skeleton, elements with an id or class, headings with their text, embedded <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> outlined in their own language</td></tr><tr><td>CSS</td><td>Brace depth plus selector buffering</td><td>Rules with their ranges, <code>@media</code>/<code>@keyframes</code> children, one-line rules, <code>@import</code></td></tr><tr><td>YAML</td><td>Indentation scan</td><td>Keys with their blocks, one level of children, list items</td></tr><tr><td>Markdown</td><td>Heading scan (fences ignored)</td><td>Nested heading tree with section ranges</td></tr><tr><td>JSON</td><td>Top-level key scan</td><td>Keys of a pretty-printed object</td></tr></tbody></table></div>
+<p>Anything else is refused with a hint to read the file. Nothing is guessed: a Go
+file with a syntax error still returns what parsed, prefixed with a <code>note:</code> line,
+and minified JSON says why it has no keys.</p>
+</section>
+<section class="prose-section"><h2 id="limits">Limits<a class="prose-anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<ul><li>Input is capped at 1 MiB (<code>codeindex.DefaultMaxBytes</code>); a larger file is an
+error, not a partial answer.</li><li>Output is capped at 64 KiB (<code>codeindex.DefaultMaxOutput</code>); a truncated
+skeleton ends with <code>[skeleton truncated: N lines omitted]</code>.</li><li>A file the process cannot read is an error from <code>read</code>/<code>stat</code>, never an empty
+skeleton.</li></ul>
+</section>
+<section class="prose-section"><h2 id="why-not-tree-sitter">Why not tree-sitter<a class="prose-anchor" href="#why-not-tree-sitter" aria-label="Link to this section">#</a></h2>
+<p>Release artifacts are built with <code>CGO_ENABLED=0</code> for Linux and macOS
+(see <code>.goreleaser.yaml</code> and <code>docs/platforms.md</code>), and every maintained Go
+tree-sitter binding is cgo. A cgo grammar set would also add megabytes of
+vendored C per language and split the Linux artifact into glibc and musl builds.</p>
+<p>The trade is explicit: Go gets a real parser because the standard library ships
+one, and the other languages get a structural scanner that is cheap, portable,
+and honest about its limits. Adding a language means adding a rule table in
+<code>internal/codeindex/braces.go</code> (TypeScript, Rust, C#), a scanner in
+<code>markup.go</code> or <code>yaml.go</code> (HTML, CSS, YAML), or a parser file next to <code>golang.go</code>
+when the standard library or a pure-Go parser exists.</p>
+</section>
+<section class="prose-section"><h2 id="tests">Tests<a class="prose-anchor" href="#tests" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><code>internal/codeindex/codeindex_test.go</code> pins whole skeletons for Go, Rust, C,
+C#, Shell, Terraform, Nix, HTML, CSS, and YAML, the nesting rules for Python
+and TypeScript,
+Markdown and JSON output, member nesting, truncation, size limits, partial
+parses, and an untouched real file.</li><li><code>internal/tool/file/index_test.go</code> covers the tool contract: outline instead of
+contents, opt-in doc lines, and refusals.</li><li><code>internal/tool/file/file_test.go</code> pins the <code>read</code> rule: outline above the
+threshold, <code>full</code> and ranges as the way out, a raised threshold, and the
+unsupported-file fallback.</li><li><code>internal/tool/sandboxed/index_test.go</code> pins the split between reading in the
+sandbox and rendering locally.</li><li><code>cmd/yazi-runtime/index_test.go</code> covers the CLI output, <code>--json</code>, and refusals.</li><li><code>internal/preview/preview_test.go</code>, <code>internal/tui2/app/panels/preview_test.go</code>,
+and <code>internal/tui2/app/preview_test.go</code> cover the TUI preview: outline versus
+text, scrolling and paging, the bounded page, and the <code>/preview</code> command
+opening and closing its panel.</li></ul></section>
+      </div>
+      
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="subagents.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Subagents</span></a><a class="pager__link pager__link--next" href="web-search.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Web search</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#automatic-in-read" data-toc-link><span class="toc__n mono">01</span><span>Automatic in read</span></a></li><li class="toc__item toc__item--2"><a href="#where-it-runs" data-toc-link><span class="toc__n mono">02</span><span>Where it runs</span></a></li><li class="toc__item toc__item--2"><a href="#in-the-tui" data-toc-link><span class="toc__n mono">03</span><span>In the TUI</span></a></li><li class="toc__item toc__item--2"><a href="#output" data-toc-link><span class="toc__n mono">04</span><span>Output</span></a></li><li class="toc__item toc__item--2"><a href="#languages" data-toc-link><span class="toc__n mono">05</span><span>Languages</span></a></li><li class="toc__item toc__item--2"><a href="#limits" data-toc-link><span class="toc__n mono">06</span><span>Limits</span></a></li><li class="toc__item toc__item--2"><a href="#why-not-tree-sitter" data-toc-link><span class="toc__n mono">07</span><span>Why not tree-sitter</span></a></li><li class="toc__item toc__item--2"><a href="#tests" data-toc-link><span class="toc__n mono">08</span><span>Tests</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

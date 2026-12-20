@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Slash-command completion in the TUI — Yazi docs</title>
+<meta name="description" content="Typing / in the composer opens the completion menu above it." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html" aria-current="page">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#terminal">The terminal UI</a>
+      </nav>
+      <h1 class="docs__title">Slash-command completion in the TUI</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#terminal">The terminal UI</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>9 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>6</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/tui-completion.md" rel="noopener">docs/tui-completion.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#commands-match-by-prefix-arguments-like-a-fuzzy-finder"><span class="toc__n mono">01</span><span>Commands match by prefix, arguments like a fuzzy finder</span></a></li><li class="toc__item toc__item--2"><a href="#tab-completes-commands-and-cycles-arguments"><span class="toc__n mono">02</span><span>Tab completes commands and cycles arguments</span></a></li><li class="toc__item toc__item--2"><a href="#the-first-option-is-what-the-bare-command-does"><span class="toc__n mono">03</span><span>The first option is what the bare command does</span></a></li><li class="toc__item toc__item--2"><a href="#the-argument-menu-opens-with-the-space"><span class="toc__n mono">04</span><span>The argument menu opens with the space</span></a></li><li class="toc__item toc__item--2"><a href="#how-many-rows-the-menus-show"><span class="toc__n mono">05</span><span>How many rows the menus show</span></a></li><li class="toc__item toc__item--2"><a href="#the-session-tree-selector"><span class="toc__n mono">06</span><span>The session tree selector</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Typing <code>/</code> in the composer opens the completion menu above it. The menu first
+lists commands while you type the command's name, and once the draft carries
+the command and a space it lists that command's sub-commands (the choices its
+usage hint documents, plus the provider ids <code>/refresh</code> completes from). The
+<code>@</code> file menu shares the row above the composer but is described in
+<a href="file-mentions.html">The @ file menu</a>; nothing below changes how it works.</p>
+</div>
+<section class="prose-section"><h2 id="commands-match-by-prefix-arguments-like-a-fuzzy-finder">Commands match by prefix, arguments like a fuzzy finder<a class="prose-anchor" href="#commands-match-by-prefix-arguments-like-a-fuzzy-finder" aria-label="Link to this section">#</a></h2>
+<p>Command names match by prefix: <code>/mo</code> offers <code>model</code> and <code>/sign</code> offers <code>login</code>
+through its alias, in the order the command list defines. Only the argument
+menu is a fuzzy finder. There you do not have to type the value from the
+front: the menu matches a subsequence of the letters, so <code>/traces uld</code> offers
+<code>upload</code>, and it ranks a value your query prefixes or meets on a word boundary
+(<code>openai-codex</code> for <code>oc</code>, the letters after the <code>-</code>) above the same letters met
+mid-word. (<code>matchCommand</code> and <code>refreshArgumentSuggestions</code> in
+<code>internal/tui2/app/suggest.go</code>, the latter scoring with <code>filemention.Fuzzy</code>;
+pinned by <code>TestCommandMatchingIsByPrefix</code>, <code>TestArgumentMatchingIsFuzzy</code> and
+<code>TestArgumentFuzzyRankingPrefersTheBoundary</code> in
+<code>internal/tui2/app/suggest_completion_test.go</code>.)</p>
+<p>A typed argument that some option <em>starts with</em> narrows the menu to those
+options, and the first <code>Tab</code> completes the highlighted one. <code>/remote s</code> offers
+<code>start</code> and <code>stop</code> — not <code>devices</code>, which the subsequence match also reaches —
+and <code>Tab</code> writes <code>start</code> in; the next <code>Tab</code> moves to <code>stop</code> and the one after
+wraps back to <code>start</code>. An argument that starts no option (<code>uld</code> for <code>upload</code>)
+leaves the fuzzy list, and its cycling, exactly as it was, and an empty
+argument keeps every option and cycles them all. (<code>prefixOptions</code> in
+<code>internal/tui2/app/suggest.go</code>; pinned by
+<code>TestTabCompletesTheTypedArgumentPrefix</code>,
+<code>TestTabWithNoTypedPrefixCyclesEveryMatch</code> and
+<code>TestTabWithAnUnprefixedQueryKeepsTheFuzzyCycle</code>.)</p>
+</section>
+<section class="prose-section"><h2 id="tab-completes-commands-and-cycles-arguments">Tab completes commands and cycles arguments<a class="prose-anchor" href="#tab-completes-commands-and-cycles-arguments" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>On the command menu <code>Tab</code> completes the highlighted command, adds the
+trailing space and opens its argument menu. It never moves between
+commands; use the arrow keys (or <code>Shift+Tab</code>, which moves the highlight
+back) to pick a different one first.</li><li>On the argument menu the first <code>Tab</code> writes the highlighted value into the
+draft (the inline completion); each <code>Tab</code> after it moves the highlight to
+the next value and rewrites the draft, and <code>Shift+Tab</code> moves to the previous
+one. Both wrap around at the ends, and the menu stays open while you cycle.
+With a single value, or when the draft already names the highlighted value,
+<code>Tab</code> completes it instead.</li><li><code>Enter</code> accepts the highlighted candidate into the composer and closes the
+menu; it does not run anything. The next <code>Enter</code> runs the command. When the
+draft already equals the highlighted candidate there is nothing to accept,
+so the first <code>Enter</code> runs it right away.</li><li>The exception is a <em>fresh</em> argument menu: nothing typed after the accepted
+command's space and no value cycled to. There <code>Enter</code> runs the bare
+command — <code>/mcp</code> stays <code>/mcp</code>, not <code>/mcp list</code> — because committing the
+menu's first option would run something you never picked. A value you
+reached by typing, cycling or the arrow keys accepts on the first <code>Enter</code>
+as above.</li><li><code>Esc</code> closes the menu and leaves the draft as it is.</li></ul>
+<p>(<code>root_key.go</code> routes the keys; <code>cycleSuggestion</code>, <code>stepSuggestionBack</code> and
+<code>acceptSuggestion</code> in <code>internal/tui2/app/suggest.go</code> do the work. The first
+<code>Tab</code> completing the fresh menu's first option is pinned by
+<code>TestTabOnAFreshArgumentMenuCompletesTheFirstOption</code>, the rest by
+<code>TestTabCyclesArgumentCandidates</code>, <code>TestTabCompletesTheHighlightedCommand</code>,
+<code>TestEnterAcceptsTheHighlightedCandidateWithoutRunning</code>,
+<code>TestEnterOnTheFreshArgumentMenuRunsTheBareCommand</code>,
+<code>TestEnterOnATypedArgumentAcceptsFirst</code>,
+<code>TestEnterAfterATabCycledCandidateAcceptsFirst</code> and
+<code>TestEnterOnExactTextRunsImmediately</code>
+(<code>internal/tui2/app/suggest_completion_test.go</code>).)</p>
+</section>
+<section class="prose-section"><h2 id="the-first-option-is-what-the-bare-command-does">The first option is what the bare command does<a class="prose-anchor" href="#the-first-option-is-what-the-bare-command-does" aria-label="Link to this section">#</a></h2>
+<p>A command whose argument menu offers verbs also has one option that names what
+the bare command does, and the menu lists it FIRST, highlighted the moment the
+menu opens. Enter on a fresh menu has always run the bare command, so it and
+the highlighted option are the same action now: <code>/remote</code> starts the web
+remote and its menu opens on <code>start</code>; <code>/mcp</code> opens the connection list and its
+menu opens on <code>list</code>. The first <code>Tab</code> completes that first option into the
+draft — the menu opens highlighted on it, so the option that names the bare
+action is reached without stepping past it — and the <code>Tab</code>s after it cycle
+onward from there.</p>
+<div class="prose-table"><table><thead><tr><th>Command</th><th>First option (the bare action)</th></tr></thead><tbody><tr><td><code>/remote</code></td><td><code>start</code> — start the web remote</td></tr><tr><td><code>/mcp</code></td><td><code>list</code> — the MCP connection list</td></tr><tr><td><code>/plugins</code></td><td><code>list</code> — the installed plugins</td></tr><tr><td><code>/acp</code></td><td><code>list</code> — the agent roster (its usage metadata in <code>internal/commands</code> lists <code>list</code> first, so the menu opens on it)</td></tr><tr><td><code>/traces</code></td><td><code>status</code></td></tr><tr><td><code>/nightly</code></td><td><code>status</code></td></tr><tr><td><code>/sandbox</code></td><td><code>status</code></td></tr><tr><td><code>/autonomous</code></td><td><code>status</code></td></tr><tr><td><code>/heartbeat</code></td><td><code>status</code></td></tr><tr><td><code>/spec</code></td><td><code>status</code></td></tr><tr><td><code>/fullscreen</code></td><td><code>toggle</code></td></tr><tr><td><code>/speed</code></td><td><code>toggle</code></td></tr><tr><td><code>/tier</code></td><td><code>panel</code> — the service-tier selector</td></tr></tbody></table></div>
+<p>(<code>defaultArgs</code> and <code>withDefaultArgument</code> in <code>internal/tui2/app/suggest.go</code>
+order the menu; the handlers in <code>internal/tui2/app/commands*.go</code> and
+<code>acp.go</code> accept the verb with exactly the bare behaviour — pinned by
+<code>TestArgumentMenuListsTheBareDefaultFirst</code> and the handler tests in
+<code>internal/tui2/app/default_args_test.go</code>, and by
+<code>TestEveryAdvertisedSubcommandIsAccepted</code>.)</p>
+<p><code>/sandbox</code>'s menu also offers <code>requests</code>, <code>allow</code> and <code>deny</code>; the id and the
+scope after them are typed (see "Answering a request" in
+<a href="sandbox.html">sandbox.md</a>).</p>
+<p>Commands whose argument is a value you type (<code>/model [search]</code>,
+<code>/compact [instructions]</code>, <code>/goal [objective]</code>, <code>/btw [question]</code>, <code>/name</code>, <code>/new</code>,
+<code>/resume</code>, <code>/export</code>, <code>/import</code>, <code>/preview</code>) open no verb menu and keep no
+default: their argument is yours to type.</p>
+<p><code>/agents.md</code> spells its choices in its usage hint (<code>[show|reload]</code>), so the
+menu reads them straight from the alternation: <code>/agents.md &lt;tab&gt;</code> offers
+<code>show</code> first and completes it on the first <code>Tab</code>, and <code>/agents.md r&lt;tab&gt;</code>
+narrows to <code>reload</code>. A hint with a single bracketed word is ambiguous on its
+own - <code>[reload]</code> could be a choice or a value you type like <code>[search]</code> - so a
+command that cannot carry an <code>|</code> in its hint names its choices in the
+<code>literalArgs</code> table instead. That table is currently empty: every command with
+literal choices today spells an alternation.</p>
+</section>
+<section class="prose-section"><h2 id="the-argument-menu-opens-with-the-space">The argument menu opens with the space<a class="prose-anchor" href="#the-argument-menu-opens-with-the-space" aria-label="Link to this section">#</a></h2>
+<p>Accepting a command inserts its name plus one trailing space, and the
+sub-command menu opens at that moment — you do not have to type a letter
+first. <code>/mcp</code> completed to <code>/mcp </code> immediately offers <code>list</code>, <code>get</code>,
+<code>enable</code>, <code>disable</code> and <code>remove</code>. With nothing typed or cycled yet, <code>Enter</code>
+runs the bare command: <code>/mcp</code> sends <code>/mcp</code>, not the menu's first option. From
+there the first <code>Tab</code> writes the first option in (<code>list</code> for <code>/mcp</code>), the
+<code>Tab</code>s after it cycle the sub-commands, <code>Enter</code> accepts the highlighted one
+into the draft, and the <code>Enter</code> after that runs it — the same for an argument
+you typed yourself. A command whose usage names a value instead of choices
+(<code>/model [search]</code>) opens no menu; its argument is yours to type.</p>
+<p>(<code>acceptSuggestion</code> clears the hold that used to suppress the menu until the
+next keystroke; pinned by <code>TestArgumentMenuOpensRightAfterTheAcceptedSpace</code>
+and the sub-command part of <code>TestSlashCompletionAppendsTheArgumentSpace</code> in
+<code>internal/tui2/app/suggest_test.go</code>.)</p>
+</section>
+<section class="prose-section"><h2 id="how-many-rows-the-menus-show">How many rows the menus show<a class="prose-anchor" href="#how-many-rows-the-menus-show" aria-label="Link to this section">#</a></h2>
+<p>The slash menu, a command's argument menu and the <code>@</code> file menu all show the
+same number of candidates at a time: the <strong>Autocomplete max items</strong> setting
+(<code>autocomplete_max_visible</code> in <code>/settings</code>, 3 to 20, default 5). A longer list
+scrolls with the highlight and says how many rows are above and below it
+(<code>↑ 3 · ↓ 12 more</code>); the highlighted command's description sits under the
+list. Every menu row sits above the prompt box: the menu takes its rows from
+the conversation, never from the prompt. On a terminal too short for the
+whole menu it shows fewer candidates instead, keeping the highlighted one and
+the <code>more</code> line in view, and drops the description first.</p>
+<p>For example, with <code>autocomplete_max_visible</code> set to <code>10</code>, typing <code>/</code> shows ten
+commands; moving the highlight to the last command scrolls the list and the
+last command stays readable above the prompt.</p>
+<p>(<code>suggestionHeight</code> and <code>menuWindow</code> in <code>internal/tui2/app/suggest.go</code> size
+the band and the painted window from the same count; pinned by
+<code>TestCompletionMenusStayAboveThePromptBox</code> in
+<code>internal/tui2/app/suggest_prompt_overlap_test.go</code>.)</p>
+</section>
+<section class="prose-section"><h2 id="the-session-tree-selector">The session tree selector<a class="prose-anchor" href="#the-session-tree-selector" aria-label="Link to this section">#</a></h2>
+<p><code>Escape</code> on an idle prompt (or <code>Tab</code> on an empty one) opens the session tree:
+a flat branch view with the filter modes <code>[default]</code>, <code>[no-tools]</code>, <code>[user]</code>,
+<code>[labeled]</code> and <code>[all]</code>, cycled with <code>Ctrl+O</code>/<code>Ctrl+Shift+O</code> and jumped to
+directly with <code>Ctrl+D</code>, <code>Ctrl+T</code>, <code>Ctrl+U</code>, <code>Ctrl+L</code> and <code>Ctrl+A</code>. Type to
+search, <code>↑/↓</code> to move, <code>←/→</code> to page, <code>Escape</code> to close.</p>
+<p><code>Enter</code> on a row rewinds the session to just before that entry — the "fork
+before the message" move — and puts the prompt's text back in the composer so
+you can edit and resend it. Two rules keep that from multiplying branches:</p>
+<ul class="prose-list--rows"><li><code>Enter</code> on a prompt the agent never answered does nothing but close the
+panel and report it: <em>"The agent never answered this prompt, so there is
+nothing to fork."</em> There is no answer to abandon, and rewinding would only
+set the session up to append an identical unanswered copy when the restored
+draft is sent again. <code>Enter</code> on an answered prompt still forks normally.</li><li>The <code>[user]</code> list shows only prompts the user typed. Rows the harness
+submitted in the user channel on the user's behalf — the relays of other
+agents' messages, heartbeat beats and the wake and system-notice prompts
+that older builds kept in the user channel before they became notices, and
+a beat that had to stay a user message because it carried content parts —
+are model input, not rewind points, and stay out.
+The daemon decides which rows those are and sends the answer as each
+user-channel row's <code>origin</code> (<code>user</code>, <code>agent</code> or <code>harness</code>) in
+<code>tree.projection</code>; the terminal reads that field and never matches the text
+itself (see <a href="harness-notices.html#who-wrote-a-user-channel-row">harness-notices.md</a>).
+A prompt you type is stamped as yours when it is sent, so a message of yours
+that opens with a harness tag such as <code>[system notice]</code> stays in the list.
+Only a row an older build stored without any stamp is judged by its first
+line, and there a typed tag cannot be told from a real notice. <code>/fork</code> lists
+the same messages: its rows come from <code>session.history</code>, which leaves the
+agent and harness rows out. The stored harness notices (the expandable
+<code>[subagent completed]</code>-style rows) are not messages at all and never appear
+in any mode as user prompts.</li><li>The <code>[user]</code> list hides an unanswered prompt that carries an identical
+unanswered prompt below it and keeps the deepest one: rewinding to either
+abandons the same tail and restores the same text, so the copies above only
+repeat the row. Answered prompts and the other filter modes list every row
+unchanged.</li></ul>
+<p>Opening the tree twice in a row (two fast <code>Escape</code> or <code>Tab</code> presses racing the
+projection reads) replaces the open selector instead of stacking a second one,
+so a selection always leaves the panel closed.</p>
+<p>(<code>commands_sessions.go</code> builds the command, <code>commands_panels.go</code> the rows and
+the select guard, <code>panels/tree_panel.go</code> the panel; pinned by
+<code>TestTreeEnterPopsExactlyOnceWhenTwoBuildsRace</code>,
+<code>TestTreeEnterOnUnansweredPromptReportsInsteadOfBranching</code>,
+<code>TestTreeEnterOnAnsweredPromptStillForks</code>,
+<code>TestTreeEnterOnFailedBranchClosesThePanelAndReports</code>
+(<code>internal/tui2/app/tree_select_test.go</code>) and
+<code>TestTreeUserModeHidesDuplicateUnansweredRows</code>; the user-channel veto is
+pinned by <code>TestTreeUserModeShowsOnlyGenuineUserMessages</code> and, against a real
+daemon for both <code>[user]</code> and <code>/fork</code>,
+<code>TestUserChannelRowsFromTheDaemonStayOutOfTreeUserAndFork</code>
+(<code>internal/tui2/app/tree_user_only_test.go</code>).)</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="file-mentions.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">The @ file menu</span></a></li><li><a class="rel__item" href="sandbox.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Sandboxed execution</span></a></li><li><a class="rel__item" href="harness-notices.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Harness notices</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="tui-queue-and-selection.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Waiting messages, the activity line, and selecting text</span></a></li><li><a class="rel__item" href="tui-settings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Terminal settings</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="tui-settings.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Terminal settings</span></a><a class="pager__link pager__link--next" href="file-mentions.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">The @ file menu</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#commands-match-by-prefix-arguments-like-a-fuzzy-finder" data-toc-link><span class="toc__n mono">01</span><span>Commands match by prefix, arguments like a fuzzy finder</span></a></li><li class="toc__item toc__item--2"><a href="#tab-completes-commands-and-cycles-arguments" data-toc-link><span class="toc__n mono">02</span><span>Tab completes commands and cycles arguments</span></a></li><li class="toc__item toc__item--2"><a href="#the-first-option-is-what-the-bare-command-does" data-toc-link><span class="toc__n mono">03</span><span>The first option is what the bare command does</span></a></li><li class="toc__item toc__item--2"><a href="#the-argument-menu-opens-with-the-space" data-toc-link><span class="toc__n mono">04</span><span>The argument menu opens with the space</span></a></li><li class="toc__item toc__item--2"><a href="#how-many-rows-the-menus-show" data-toc-link><span class="toc__n mono">05</span><span>How many rows the menus show</span></a></li><li class="toc__item toc__item--2"><a href="#the-session-tree-selector" data-toc-link><span class="toc__n mono">06</span><span>The session tree selector</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

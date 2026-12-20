@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>The desktop app — Yazi docs</title>
+<meta name="description" content="yazi-desktop shows yazi&#x27;s existing web UI in a frameless native window (Wails v3, the system web view: WebKit on macOS)." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html" aria-current="page">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#clients">Web, desktop and remote</a>
+      </nav>
+      <h1 class="docs__title">The desktop app</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#clients">Web, desktop and remote</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>16 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>13</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/desktop.md" rel="noopener">docs/desktop.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#build-run-package"><span class="toc__n mono">01</span><span>Build, run, package</span></a></li><li class="toc__item toc__item--2"><a href="#first-run-the-daemon-and-pairing"><span class="toc__n mono">02</span><span>First run: the daemon and pairing</span></a></li><li class="toc__item toc__item--2"><a href="#the-window-and-its-controls"><span class="toc__n mono">03</span><span>The window and its controls</span></a></li><li class="toc__item toc__item--3"><a href="#the-page-bridge"><span>The page bridge</span></a></li><li class="toc__item toc__item--2"><a href="#version-skew-an-older-daemons-web-ui"><span class="toc__n mono">04</span><span>Version skew: an older daemon&#x27;s web UI</span></a></li><li class="toc__item toc__item--2"><a href="#shortcuts"><span class="toc__n mono">05</span><span>Shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#notifications-badge-links-files"><span class="toc__n mono">06</span><span>Notifications, badge, links, files</span></a></li><li class="toc__item toc__item--2"><a href="#what-differs-from-the-browser"><span class="toc__n mono">07</span><span>What differs from the browser</span></a></li><li class="toc__item toc__item--2"><a href="#security-boundary"><span class="toc__n mono">08</span><span>Security boundary</span></a></li><li class="toc__item toc__item--2"><a href="#performance"><span class="toc__n mono">09</span><span>Performance</span></a></li><li class="toc__item toc__item--2"><a href="#troubleshooting"><span class="toc__n mono">10</span><span>Troubleshooting</span></a></li><li class="toc__item toc__item--2"><a href="#packaging-and-signing"><span class="toc__n mono">11</span><span>Packaging and signing</span></a></li><li class="toc__item toc__item--2"><a href="#the-manual-checklist-what-needs-a-window"><span class="toc__n mono">12</span><span>The manual checklist (what needs a window)</span></a></li><li class="toc__item toc__item--3"><a href="#launch-with-a-guis-environment-finder-dock-spotlight"><span>Launch with a GUI&#x27;s environment (Finder, Dock, Spotlight)</span></a></li><li class="toc__item toc__item--2"><a href="#layout"><span class="toc__n mono">13</span><span>Layout</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p><code>yazi-desktop</code> shows yazi's existing web UI in a frameless native window (Wails
+v3, the system web view: WebKit on macOS). It is not a second UI: the window
+loads the web server the daemon already serves, byte for byte the build a
+browser gets (<code>TestTheDesktopModuleShipsNoWebAssets</code> in
+<code>cmd/yazi-desktop/internal/desktop/assets_test.go</code>).</p>
+<p>macOS is the shipped platform. The Linux window (frameless, yazi-drawn
+controls) is built but not shipped yet: Wails' GTK backend has no
+document-start hook, so the page bridge is not installed there
+(<code>native_linux.go</code>).</p>
+</div>
+<section class="prose-section"><h2 id="build-run-package">Build, run, package<a class="prose-anchor" href="#build-run-package" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>scripts/desktop/build.sh                 # dev build -&gt; cmd/yazi-desktop/bin/
+DEV=1 scripts/desktop/build.sh           # with the web inspector
+RELEASE=1 scripts/desktop/build.sh       # production runtime, no devtools
+                                        # (RELEASE and DEV together is an error)
+scripts/desktop/package.sh              # Yazi.app + .dmg (see below)</code></pre></div>
+<p><code>build.sh</code> builds three binaries from this tree into the same output
+directory: <code>yazi-desktop</code>, and <code>yazi-runtime</code> and <code>yazi</code> beside it. A dev or
+packaged launch therefore starts a daemon of its own version through the
+sibling lookup, with no installed yazi and no usable <code>PATH</code> needed (a Finder,
+Dock or Spotlight launch gets only <code>/usr/bin:/bin:/usr/sbin:/sbin</code>).</p>
+<p><code>cmd/yazi-desktop</code> is its own Go module
+(<code>src.krea.to/kreato/yazi/cmd/yazi-desktop</code>, <code>replace src.krea.to/kreato/yazi =&gt; ../..</code>) so Wails never enters the daemon's <code>go.mod</code> or the flake's <code>vendorHash</code>.
+The module builds with the command line tools only; the <code>wails3</code> CLI is not
+needed.</p>
+<p>Running needs a <code>yazi-runtime</code> (the daemon) and, for the daemon start, the same
+runtime the CLI uses. The app finds it: <code>YAZI_RUNTIME</code>, then beside the app
+binary, then <code>Yazi.app/Contents/Resources/yazi-runtime</code> (and <code>Helpers</code>)
+(<code>runtimeExecutable</code> in <code>daemonexec_unix.go</code>).</p>
+<p>A development build then searches <code>PATH</code> and the yazi CLI's own install
+directories - <code>~/go/bin</code>, <code>~/.nix-profile/bin</code>,
+<code>/etc/profiles/per-user/$USER/bin</code>, <code>/run/current-system/sw/bin</code>,
+<code>/opt/homebrew/bin</code>, <code>/usr/local/bin</code> - because a launch from Finder, Dock or
+Spotlight has almost no <code>PATH</code> and none of a shell's setup. A release build
+(<code>-tags production</code>, what <code>package.sh</code> builds) never does: the environment it
+launches from must not choose the daemon binary. Its error says so and how to
+fix it (put <code>yazi-runtime</code> in <code>Yazi.app/Contents/MacOS</code>, which <code>package.sh</code>
+does, or set <code>YAZI_RUNTIME</code>).</p>
+</section>
+<section class="prose-section"><h2 id="first-run-the-daemon-and-pairing">First run: the daemon and pairing<a class="prose-anchor" href="#first-run-the-daemon-and-pairing" aria-label="Link to this section">#</a></h2>
+<ol class="prose-list--rows"><li>The app reads the same config as the CLI (<code>config.Load</code>: <code>YAZI_CONFIG</code>,
+<code>YAZI_STATE_DIR</code>, <code>YAZI_SOCKET_PATH</code>, defaults under <code>~/.config/yazi</code> and
+<code>~/.local/state/yazi</code>).</li><li>It dials the daemon on that unix socket and does <code>protocol.handshake</code> as
+client <code>yazi-desktop</code> (<code>Daemon.dial</code> in <code>daemon.go</code>).</li><li>If nothing is listening, it starts the daemon detached, exactly as <code>yazi</code>
+does: the CLI's own <code>cli.DaemonServeArgs</code> argv, <code>setsid</code>, output to
+<code>$YAZI_STATE_DIR/daemon.log</code>, then retries the dial (<code>spawnDaemon</code> in
+<code>daemonexec_unix.go</code>; <code>TestConnectStartsTheDaemonWhenAbsent</code>,
+<code>TestConnectReusesARunningDaemon</code> in <code>daemon_test.go</code>).</li><li><code>remote.status</code> decides whether the web chat is up. If not, the app creates
+(or reuses) a session in <code>$HOME</code> and calls <code>remote.start</code> bound to
+<code>127.0.0.1</code> (<code>StartWeb</code>; <code>TestEnsureWebPairsWithoutUserAction</code>). The
+pairing link is then pointed at the address the server actually listens on
+(<code>localWebURL</code>; <code>TestLocalWebURLUsesTheListenerAddress</code>): the daemon
+advertises a LAN address so phones can open it, but this window is on the
+same machine and a loopback-bound server is not reachable there. The session
+is the anchor <code>remote.start</code> requires: the web chat scopes its project to it,
+the same session <code>yazi --web</code> makes for its launch directory.</li><li><code>remote.devices.pair</code> mints a one-time link and the window loads it
+(<code>EnsureWeb</code>). The link's code signs this window in as a normal paired
+device: it appears in Settings &gt; Devices and can be revoked there. The code
+is never logged (<code>RedactPairURL</code> in <code>urls.go</code>).</li><li>There is no user action and no dialog: the pairing code travels over the
+local unix socket, which only the same user can open (the daemon checks peer
+credentials; the app is an ordinary local client of <code>remote.devices.pair</code>,
+an admin method).</li></ol>
+<p>Quitting the app leaves the daemon and its sessions running: the app only ever
+closes its own connection (<code>TestClosingTheAppClientLeavesTheDaemonRunning</code>).</p>
+<p>When the daemon restarts, the page shows the web UI's own reconnecting state
+and recovers by itself; the app's supervisor restarts the web chat if the
+restart lost it, without a relaunch (<code>Supervise</code>; <code>TestSuperviseRestartsTheWebChatAfterADaemonRestart</code>).</p>
+</section>
+<section class="prose-section"><h2 id="the-window-and-its-controls">The window and its controls<a class="prose-anchor" href="#the-window-and-its-controls" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>Frameless: no native title bar is drawn. On macOS the window is a
+full-size-content window with a transparent, hidden title bar
+(<code>MacTitleBarHidden</code> in <code>app.go</code>).</li><li>The controls are the <strong>system traffic lights</strong>, repositioned to the top left
+(12px inset, 8px apart, centred in the 46px bar; <code>nativePlaceTrafficLights</code> in
+<code>native_darwin.go</code>). Their frames are 14pt wide on macOS 27.3, so the box the
+page reserves is 78px from the window's left edge: 12 + 3×14 + 2×8 + the
+mockup's 8px before the logo. The row that holds the reservation has its own
+12px inset, so <code>DesktopControls.svelte</code> pulls the slot back to x=0 rather than
+counting the inset twice. Why the system buttons instead of yazi-drawn ones: hover
+symbols, Option-click, the zoom button's long-press tiling menu, the
+unfocused grey, the macOS 26 style and the accessibility labels all come for
+free and stay correct across OS versions; a drawn copy would have to
+reimplement each. Linux draws its own (the mockup's 18x26 buttons) because
+GTK's controls cannot be restyled into yazi's.</li><li>Full screen hides the controls (AppKit does it), and they come back when the
+pointer reaches the top edge. The page keeps their space reserved, so the
+header does not shift (<code>data-desktop-fullscreen</code> and
+<code>--desktop-controls-width</code> below).</li><li>The sidebar keeps its 264px minimum; that is the web UI's layout (the web
+writer's side), and the window never forces a narrower sidebar.</li></ul>
+<h3 id="the-page-bridge">The page bridge<a class="prose-anchor" href="#the-page-bridge" aria-label="Link to this section">#</a></h3>
+<p>The app installs <code>window.yaziDesktop</code> at document start, before any page
+script runs, with a native <code>WKUserScript</code>
+(<code>nativeInjectDocumentStart</code> in <code>native_darwin.go</code>). This is needed because
+Wails injects its own runtime only after the page finished loading, which is
+too late for a UI that checks the bridge at startup. The script is
+<code>BridgeJS</code> in <code>bridgejs.go</code> and exposes exactly the contract's surface
+(<code>TestBridgeSurfaceMatchesTheContract</code>).</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">ts</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>interface YaziDesktop {
+  platform: &#x27;darwin&#x27; | &#x27;linux&#x27;;
+  version: string;
+  window(action: &#x27;close&#x27; | &#x27;minimise&#x27; | &#x27;zoom&#x27; | &#x27;fullscreen&#x27; | &#x27;exit-fullscreen&#x27;): Promise&lt;void&gt;;
+  windowState(): Promise&lt;{ focused: boolean; fullscreen: boolean; maximised: boolean }&gt;;
+  notify(n: { title: string; body: string; session_id?: string; id?: string }): Promise&lt;void&gt;;
+  setBadge(count: number): Promise&lt;void&gt;;
+  openExternal(url: string): Promise&lt;void&gt;;
+  pickFiles(opts: { multiple?: boolean; directories?: boolean }): Promise&lt;string[]&gt;;
+  on(event: &#x27;window&#x27; | &#x27;command&#x27; | &#x27;open-session&#x27; | &#x27;notification-click&#x27;, cb: (payload: any) =&gt; void): () =&gt; void;
+}</code></pre></div>
+<p>It also sets on <code>&lt;html&gt;</code>: <code>data-desktop=&quot;darwin|linux&quot;</code>,
+<code>data-desktop-fullscreen=&quot;true|false&quot;</code>, <code>data-desktop-focused=&quot;true|false&quot;</code>,
+<code>--desktop-controls-width</code> (78px on macOS, 54px on Linux) and
+<code>--desktop-controls-height</code> (46px).</p>
+<p>The page declares what it can lay out, and the app does not assume it: see
+"Version skew" below.</p>
+<p>Page to app messages are plain JSON strings the app validates: origin (present
+and exactly the daemon's), main frame, size limit, method whitelist, typed
+arguments
+(<code>bridge.go</code>; <code>TestBridgeRefusesOtherOriginsAndChildFrames</code>,
+<code>TestBridgeOpenExternalValidatesBeforeTheHost</code>, <code>TestBridgeNotify</code>,
+<code>TestBridgeSetBadge</code>, <code>TestBridgePickFilesRefusesRelativePaths</code>).</p>
+<p>The app to page direction is <code>window.yaziDesktop.__event(name, payload)</code>,
+delivered through the window's webview directly (<code>evalJS</code> in <code>app.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="version-skew-an-older-daemons-web-ui">Version skew: an older daemon's web UI<a class="prose-anchor" href="#version-skew-an-older-daemons-web-ui" aria-label="Link to this section">#</a></h2>
+<p>The window loads whatever web UI the daemon serves, and a daemon can be older
+than the app. The page therefore declares the desktop layout it implements
+(<code>DESKTOP_UI_VERSION</code> in <code>web/src/lib/desktop.ts</code> writes
+<code>&lt;html data-desktop-ui=&quot;N&quot;&gt;</code> as soon as the bridge is seen), and the app
+requires a version (<code>desktopUIRequired</code> in <code>desktopui.go</code>; both sides are
+bumped together when the bridge or chrome contract changes).</p>
+<p>After <strong>every</strong> page load - not once per launch, because the daemon may be
+upgraded or restarted while the app runs - the app evaluates a probe in the
+page and decides:</p>
+<ul class="prose-list--rows"><li><strong>Declared and new enough</strong>: the frameless window stays, with the traffic
+lights in the page's reserved box.</li><li><strong>Missing or older</strong>: a page from before the desktop web work has no
+<code>DesktopControls</code>, so it reserves nothing and the lights would sit on the
+yazi logo. The app restores a standard title bar instead: the content moves
+below it and the lights go back to their system place. The page is also
+told to reserve no controls box (<code>data-desktop-ui-fallback</code>), and the
+window's own controls are not used.</li><li>The user is told once, passively, in the window <strong>subtitle</strong> ("Older yazi
+daemon: update yazi for the frameless window"): unlike a dialog it never
+interrupts, it sits where the mismatch is visible, and it disappears when a
+newer daemon's page is loaded. There is no notification.</li></ul>
+<p>The probe retries for up to five seconds while the document is still loading
+(<code>readyState</code> is <code>interactive</code> when the webview reports the navigation
+finished, so the page's own modules may not have run yet); a declaration seen
+late is still honoured, and a page that never declares falls back when it is
+complete. A result from an older load is dropped by a generation counter.</p>
+</section>
+<section class="prose-section"><h2 id="shortcuts">Shortcuts<a class="prose-anchor" href="#shortcuts" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Shortcut</th><th>Command event</th><th>Action</th></tr></thead><tbody><tr><td>⌘N</td><td><code>new-chat</code></td><td>New chat</td></tr><tr><td>⌘F</td><td><code>search</code></td><td>Search</td></tr><tr><td>⌘K</td><td><code>palette</code></td><td>Command palette</td></tr><tr><td>⌘B</td><td><code>toggle-sidebar</code></td><td>Toggle sidebar</td></tr><tr><td>⌘,</td><td><code>settings</code></td><td>Settings</td></tr><tr><td>⌘+ / ⌘- / ⌘0</td><td><code>zoom-in</code> / <code>zoom-out</code> / <code>zoom-reset</code></td><td>Web view zoom (applied natively, and announced)</td></tr></tbody></table></div>
+<p>The Edit menu is the standard macOS one, so undo, cut, copy, paste, delete and
+select all go to the web view; the Window menu has minimise, zoom and bring all
+to front; the Help menu opens the docs site in the default browser
+(<code>buildMenu</code> in <code>app.go</code>). Menu items push <code>command</code> events with the names above
+(<code>Commands</code> in <code>commands.go</code>).</p>
+</section>
+<section class="prose-section"><h2 id="notifications-badge-links-files">Notifications, badge, links, files<a class="prose-anchor" href="#notifications-badge-links-files" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>The page's notifications go to <code>notify()</code> and become macOS notifications
+(<code>notifications</code> service, <code>Notify</code> in <code>app.go</code>). Clicking one emits
+<code>notification-click</code> and <code>open-session</code> for its <code>session_id</code>.</li><li><code>setBadge(count)</code> sets the dock badge (<code>dock</code> service); 0 removes it
+(<code>SetBadge</code>).</li><li><code>openExternal</code> accepts <code>http</code>, <code>https</code> and <code>mailto</code> only, with no embedded
+credentials; everything else is refused (<code>ValidateExternalURL</code>;
+<code>TestValidateExternalURL</code>). Links in the page are guarded both by the
+injected script and by that check.</li><li><code>pickFiles</code> opens the native open panel and returns absolute, user-chosen
+paths only (<code>PickFiles</code>; relative paths are refused in
+<code>TestBridgePickFilesRefusesRelativePaths</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="what-differs-from-the-browser">What differs from the browser<a class="prose-anchor" href="#what-differs-from-the-browser" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>The window has the desktop controls and the drag region; the browser and the
+phone UI have neither (<code>data-desktop</code> is absent there).</li><li>External links open in the default browser instead of navigating the window
+(<code>ClassifyLink</code>; <code>TestClassifyLink</code>). In-page navigation is locked to the
+daemon's origin.</li><li>Notifications are native, the dock badge replaces the page's badge, and file
+picking uses the native panel.</li><li>Devtools are off in release builds (<code>devToolsEnabled</code> in
+<code>devtools_release.go</code>; the View menu's inspector entry is compiled in only
+with the <code>dev</code> tag, <code>devtools_dev.go</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="security-boundary">Security boundary<a class="prose-anchor" href="#security-boundary" aria-label="Link to this section">#</a></h2>
+<p>The window is a browser for exactly one site: the daemon's own web UI. The
+boundary is enforced in Go or natively, never only by the page's JavaScript.</p>
+<ul class="prose-list--rows"><li><strong>Origin lock.</strong> The macOS webview gets a <code>WKNavigationDelegate</code> policy
+(<code>native_darwin.go</code>) that wraps Wails' own delegate, so Wails' navigation
+callbacks keep running. For every main-frame navigation it compares scheme,
+host and port with the daemon origin (<code>NavigationDecisionFor</code> in
+<code>navigation.go</code>; <code>TestNavigationDecisionFor</code>): the daemon's origin is
+allowed, <code>http</code>, <code>https</code> and <code>mailto</code> anywhere else are cancelled and handed
+to the default browser, and every other scheme (<code>about:</code>, <code>data:</code>, <code>file:</code>,
+<code>javascript:</code>, <code>yazi:</code>) is cancelled. Child frames are left to WebKit (the
+bridge is main-frame only), and a new window is never created: a
+<code>target=_blank</code> link, same origin included, goes to the browser. The
+injected click/submit hooks stay as defence in depth. A second line checks
+the webview's URL when a navigation finishes (<code>onDaemonPage</code> in <code>app.go</code>):
+off the daemon's origin, the bridge is kept not-ready and the window is sent
+back.</li><li><strong>Bridge origin.</strong> A page message is accepted only when Wails reports a
+non-empty origin exactly equal to the daemon's
+(<code>Bridge.HandleRawMessage</code>). A nil origin, and the empty origin of
+<code>about:blank</code>, <code>data:</code> and <code>file:</code> documents, is refused; there is no
+empty-origin grace, because the bridge is installed only once the daemon URL
+is known (<code>TestBridgeRefusesOtherOriginsAndChildFrames</code>).</li><li><strong>Single instance.</strong> Wails' second-instance channel is encrypted with a
+random 32-byte key created once per user and stored 0600 in the state dir
+(<code>loadSingleInstanceKey</code> in <code>state.go</code>), so a local process cannot forge a
+launch that focuses the window and injects a <code>yazi://</code> argument
+(<code>TestSingleInstanceKeyIsStableAndPrivate</code>).</li><li><strong>Runtime lookup.</strong> A release build never takes <code>yazi-runtime</code> from <code>PATH</code>
+(<code>TestRuntimeExecutablePrefersTheBundleAndReleaseRefusesPath</code>).</li><li><strong>Pairing code.</strong> It travels only in the window URL fragment and is redacted
+from every error and log (<code>RedactPairURL</code>; <code>TestPairErrorRedactsThePairURL</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="performance">Performance<a class="prose-anchor" href="#performance" aria-label="Link to this section">#</a></h2>
+<p><code>scripts/desktop/measure.sh</code> measures the app on the yazi rig (the same
+isolated, seeded daemon and session as the spike): cold start is the time from
+process start to the chat painted, reported by a token-guarded poller
+(<code>measure.go</code>) the app injects only when <code>YAZI_DESKTOP_MEASURE_FILE</code> is set;
+RSS and footprint are summed for the app, its descendants and the WebKit
+processes that appeared after launch.</p>
+<p>Measured on macOS 27.3, Apple Silicon, 281-session seeded rig:</p>
+<div class="prose-table"><table><thead><tr><th>Measure</th><th>Result</th><th>Target</th></tr></thead><tbody><tr><td>Cold start, landing page painted</td><td>0.614-0.693 s (<code>RUN cold_start_ms</code>)</td><td>≤ 1.0 s</td></tr><tr><td>Cold start, seeded session painted</td><td>0.661-0.699 s warm; 23.9 s on the first cold WebKit launch</td><td>≤ 1.0 s</td></tr><tr><td>RSS, app + WebKit, session open</td><td>290.4-292.6 MB</td><td>≤ 300 MB (spike: 266 MB)</td></tr><tr><td>RSS, landing page</td><td>278.8-283.3 MB</td><td>-</td></tr><tr><td>Footprint, session open</td><td>258.8-278.1 MB</td><td>-</td></tr><tr><td>Typing latency</td><td>not measured</td><td>no slower than Safari</td></tr></tbody></table></div>
+<p>The navigation-policy change was re-measured on the rig (one
+<code>scripts/desktop/measure.sh</code> run, 3 landing runs + the session): cold start
+614/669/673 ms landing and 699 ms session, session RSS 292.6 MB, landing RSS
+278.8-283.3 MB. No regression against the targets.</p>
+<p>The cold-start target is met once WebKit's own caches are warm; the first launch
+after a boot or rebuild paid 3.6 s for WebKit's first process start, which the
+app cannot influence. The session number is dominated by the web UI loading the
+seeded 25-agent session, not by the shell.</p>
+</section>
+<section class="prose-section"><h2 id="troubleshooting">Troubleshooting<a class="prose-anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>The window shows "yazi could not start" with the error, the app and daemon
+log paths, and Retry: the socket from <code>YAZI_SOCKET_PATH</code> /
+<code>~/.local/state/yazi/daemon-v2.sock</code> is not answering and <code>yazi-runtime</code> was
+not found or failed. Install yazi, set <code>YAZI_RUNTIME</code>, or press Retry after
+fixing it. The same failure is in <code>$YAZI_STATE_DIR/desktop.log</code> and the
+daemon's output in <code>$YAZI_STATE_DIR/daemon.log</code>.</li><li>The window shows the browser UI without the desktop controls: the bridge was
+not installed (no cgo, or Linux). Check the build uses cgo on macOS.</li><li>The window has a normal title bar and the subtitle "Older yazi daemon": the
+daemon's web UI does not declare the desktop layout (it predates it, or the
+daemon was built from an older tree). Update yazi; the frameless window
+returns on the next page load.</li><li>Notifications do nothing: they need the <code>.app</code> bundle and a signature macOS
+accepts; a bare binary logs "notifications need the .app bundle" and the
+bridge reports them as unavailable.</li><li>A stale window position: delete <code>$YAZI_STATE_DIR/desktop-window.json</code>; a
+window whose display is gone is already reopened on the main display
+(<code>RestoreWindow</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="packaging-and-signing">Packaging and signing<a class="prose-anchor" href="#packaging-and-signing" aria-label="Link to this section">#</a></h2>
+<p><code>scripts/desktop/package.sh</code> builds <code>Yazi.app</code> (Info.plist with the <code>yazi://</code>
+URL scheme, bundle id <code>to.krea.yazi.desktop</code>) and a <code>.dmg</code>. <code>build.sh</code> puts
+<code>yazi-desktop</code>, <code>yazi-runtime</code> and <code>yazi</code> from this tree into
+<code>Contents/MacOS</code>, so the packaged app is self-contained: no installed yazi and
+no <code>PATH</code> is needed to start its daemon.</p>
+<p>Every nested Mach-O (<code>Contents/MacOS/yazi-runtime</code>, <code>Contents/MacOS/yazi</code>)
+is signed first with the same identity, <code>--options runtime</code> and <code>--timestamp</code>,
+then the app, then the dmg: notarisation rejects an unsigned nested executable.
+With <code>CODESIGN_IDENTITY</code> the identity is a Developer ID; without it the build is
+ad-hoc. Notarisation runs only when <code>NOTARY_PROFILE</code> (or <code>APPLE_ID</code> +
+<code>APPLE_TEAM_ID</code> + <code>APPLE_PASSWORD</code>) is set.</p>
+<p>A release with no Developer ID identity or no notary profile is refused unless
+<code>ALLOW_UNSIGNED=1</code> is set:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>ALLOW_UNSIGNED=1 scripts/desktop/package.sh   # local, ad-hoc, unnotarised</code></pre></div>
+<p><code>ALLOW_UNSIGNED=1</code> is for local testing only: an ad-hoc <code>.dmg</code> runs on the
+machine that built it and nowhere else.</p>
+</section>
+<section class="prose-section"><h2 id="the-manual-checklist-what-needs-a-window">The manual checklist (what needs a window)<a class="prose-anchor" href="#the-manual-checklist-what-needs-a-window" aria-label="Link to this section">#</a></h2>
+<p>Run against the rig (<code>/private/tmp/yazi-rig</code>, macOS 27.3). Screenshots are in
+<code>/tmp/desktop-shots/</code>.</p>
+<ul><li><span class="prose-task">☑</span> The window loads the daemon's web UI and signs in with the pair link.
+Observed: <code>connected</code> in <code>run-*.jsonl</code> of a measure run; <code>04-main-focused.png</code>.</li><li><span class="prose-task">☑</span> Frameless window; traffic lights at the top left, coloured when focused,
+grey when not. <code>04-main-focused.png</code> (coloured, at x=17/38/61pt) and
+<code>01-main-window.png</code> (unfocused, grey).</li><li><span class="prose-task">☑</span> Full screen from the View menu hides the controls; toggling back restores
+the window (1512x949 -&gt; 1000x700). <code>03-fullscreen.png</code>.</li><li><span class="prose-task">☑</span> Single instance: a second launch exited in 0.42 s and the first instance
+received its <code>yazi://</code> argument (<code>second-instance</code> and <code>open-session</code>
+marks; see "Run it" above).</li><li><span class="prose-task">☑</span> <code>yazi://</code> link opens a session: <code>open -a Yazi.app yazi://session/&lt;id&gt;</code> reached the running app (<code>open-session</code> mark).</li><li><span class="prose-task">☑</span> Menu command reaches the page: Chat &gt; New Chat produced a <code>command</code>
+event with <code>new-chat</code>.</li><li><span class="prose-task">☑</span> Window state: normal restore, maximised restore (normal frame kept),
+fullscreen restore, and the off-screen/display-gone fallback (a saved
+-3000,-3000 frame on display "gone-display" reopened centred at 256,157).</li><li><span class="prose-task">☐</span> Dock badge: the page called <code>setBadge(1)</code> and the app called the dock
+service without error, but the badge was not visually confirmed.</li><li><span class="prose-task">☐</span> Native notification and its click: refused in the ad-hoc dev bundle
+("Notifications are not allowed for this application"); needs a signed
+app.</li><li><span class="prose-task">☐</span> Edit menu reaching the composer: the menu is present with the standard
+roles; select-all + copy did not put page text on the clipboard in this
+session.</li><li><span class="prose-task">☐</span> Drag by the top bar and double-click zoom: both are Wails' runtime
+behaviour on the web side's <code>--wails-draggable: drag</code> region; not
+exercised (no pointer automation here).</li><li><span class="prose-task">☐</span> File dialog: not exercised.</li></ul>
+<p>Version skew and the sidebar (real window, 1440x900, macOS 27.3):</p>
+<ul class="prose-list--rows"><li><span class="prose-task">☑</span> New daemon (this tree), sidebar open and collapsed, dark and light,
+focused and unfocused: <code>new-{dark,light}-{focused,unfocused}- {open,collapsed}.png</code> in <code>/tmp/desktop-shots-2/</code>.</li><li><span class="prose-task">☑</span> Old daemon (<code>649bc321</code>, a worktree rigged with <code>YAZI_REPO</code>): its page
+declares no desktop layout, so the app restores the standard title bar
+and the subtitle, and the lights are in their system place above the
+content: <code>old-dark-focused-open.png</code>, <code>old-light-focused-open.png</code>.</li><li><span class="prose-task">☑</span> Measured: the light frames are 14pt wide on macOS 27.3 and sit at
+x=12, 34, 56, so the page reserves 78px. The logo starts at x=80 in
+the sidebar (78px slot + the row's 2px gap) and x=84 in the main header
+(4px gap + the mark's 2px margin); no light overlaps the logo, the
+wordmark or a button in any crop.</li></ul>
+<h3 id="launch-with-a-guis-environment-finder-dock-spotlight">Launch with a GUI's environment (Finder, Dock, Spotlight)<a class="prose-anchor" href="#launch-with-a-guis-environment-finder-dock-spotlight" aria-label="Link to this section">#</a></h3>
+<p>Isolated state dir, <code>env -i PATH=/usr/bin:/bin HOME=...</code>, no daemon running,
+<code>YAZI_STATE_DIR</code> / <code>YAZI_SOCKET_PATH</code> / <code>YAZI_CONFIG</code> pointed at a scratch
+directory. Shots in <code>/tmp/desktop-shots-3/</code>.</p>
+<ul class="prose-list--rows"><li><span class="prose-task">☑</span> Dev build with <code>yazi-runtime</code> beside it: the daemon starts from the
+sibling runtime and the UI loads (<code>live-a-minimal-path.png</code>; the measure
+log has <code>page-loaded</code> and <code>connection: open</code>).</li><li><span class="prose-task">☑</span> Nothing findable (no sibling, empty home, minimal PATH): the window shows
+the error page with the failure, both log paths and Retry
+(<code>live-b-error.png</code>).</li><li><span class="prose-task">☑</span> Then <code>yazi-runtime</code> is put in <code>$HOME/go/bin</code> - an install directory the
+minimal PATH does not contain - and Retry starts the daemon and loads the
+UI (<code>live-b-retry-loaded.png</code>).</li></ul>
+<p>Security boundary (probed on the rig):</p>
+<ul class="prose-list--rows"><li><span class="prose-task">☑</span> Origin lock: from the daemon page, <code>location.href</code> to a foreign http
+origin, a meta refresh, <code>form.submit()</code>, a history entry and
+<code>about:blank</code> were all tried; the window stayed on the daemon origin
+(<code>/tmp/desktop-go-fix/probe-measure.jsonl</code>: <code>location-after</code>,
+<code>meta-after</code>, <code>form-after</code>, <code>history-after</code>, <code>blank-after</code> each report
+the daemon URL, and there is a single <code>page-loaded</code>, so the native policy
+cancelled them before the second line was needed). The http attempt
+opened in the default browser, not in the window.</li><li><span class="prose-task">☑</span> Same-origin <code>target=_blank</code> link: the window stayed on the daemon
+(<code>blank-link-after</code>); the link went to the browser.</li><li><span class="prose-task">☑</span> Bridge origin: in a /tmp probe copy with the native lock disabled, both
+the foreign page and the <code>about:blank</code> document it opened got no reply
+(<code>windowState()</code> stayed pending; <code>/tmp/desktop-go-fix/evil.log</code>). The
+earlier review probe had the <code>about:blank</code> document receive the real
+window state, which the flipped bridge test now pins.</li><li><span class="prose-task">☑</span> Packaging: without <code>ALLOW_UNSIGNED</code> an ad-hoc build is refused; with it,
+both nested binaries carry <code>flags=0x10002(adhoc,runtime)</code> and the dmg is
+signed. A Developer ID + notarised run needs credentials this host does
+not have.</li><li><span class="prose-task">☐</span> Second-instance forgery: needs a second process and a signed bundle to
+check end to end; the key file (0600, stable) is covered by
+<code>TestSingleInstanceKeyIsStableAndPrivate</code>.</li></ul>
+</section>
+<section class="prose-section"><h2 id="layout">Layout<a class="prose-anchor" href="#layout" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>Path</th><th>What</th></tr></thead><tbody><tr><td><code>cmd/yazi-desktop/main.go</code></td><td>the entry point</td></tr><tr><td><code>cmd/yazi-desktop/internal/desktop/app.go</code></td><td>Wails app, window, menus, services, events</td></tr><tr><td><code>.../bridge.go</code>, <code>bridgejs.go</code></td><td>the page boundary and the injected script</td></tr><tr><td><code>.../daemon.go</code>, <code>daemonexec_unix.go</code></td><td>the daemon client, start and supervisor</td></tr><tr><td><code>.../state.go</code></td><td>window state file and restore maths</td></tr><tr><td><code>.../urls.go</code></td><td>link classification and validation</td></tr><tr><td><code>.../measure.go</code></td><td>the measurement poller (off unless asked)</td></tr><tr><td><code>.../desktopui.go</code></td><td>the page's desktop-layout declaration check and the title-bar fallback</td></tr><tr><td><code>.../native_darwin.go</code></td><td>document-start injection, traffic lights, screens (cgo)</td></tr><tr><td><code>scripts/desktop/build.sh</code>, <code>package.sh</code>, <code>measure.sh</code></td><td>build, package, measure</td></tr></tbody></table></div></section>
+      </div>
+      
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="mermaid-web.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Mermaid diagrams in the web UI</span></a><a class="pager__link pager__link--next" href="remote.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Yazi remote</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#build-run-package" data-toc-link><span class="toc__n mono">01</span><span>Build, run, package</span></a></li><li class="toc__item toc__item--2"><a href="#first-run-the-daemon-and-pairing" data-toc-link><span class="toc__n mono">02</span><span>First run: the daemon and pairing</span></a></li><li class="toc__item toc__item--2"><a href="#the-window-and-its-controls" data-toc-link><span class="toc__n mono">03</span><span>The window and its controls</span></a></li><li class="toc__item toc__item--3"><a href="#the-page-bridge" data-toc-link><span>The page bridge</span></a></li><li class="toc__item toc__item--2"><a href="#version-skew-an-older-daemons-web-ui" data-toc-link><span class="toc__n mono">04</span><span>Version skew: an older daemon&#x27;s web UI</span></a></li><li class="toc__item toc__item--2"><a href="#shortcuts" data-toc-link><span class="toc__n mono">05</span><span>Shortcuts</span></a></li><li class="toc__item toc__item--2"><a href="#notifications-badge-links-files" data-toc-link><span class="toc__n mono">06</span><span>Notifications, badge, links, files</span></a></li><li class="toc__item toc__item--2"><a href="#what-differs-from-the-browser" data-toc-link><span class="toc__n mono">07</span><span>What differs from the browser</span></a></li><li class="toc__item toc__item--2"><a href="#security-boundary" data-toc-link><span class="toc__n mono">08</span><span>Security boundary</span></a></li><li class="toc__item toc__item--2"><a href="#performance" data-toc-link><span class="toc__n mono">09</span><span>Performance</span></a></li><li class="toc__item toc__item--2"><a href="#troubleshooting" data-toc-link><span class="toc__n mono">10</span><span>Troubleshooting</span></a></li><li class="toc__item toc__item--2"><a href="#packaging-and-signing" data-toc-link><span class="toc__n mono">11</span><span>Packaging and signing</span></a></li><li class="toc__item toc__item--2"><a href="#the-manual-checklist-what-needs-a-window" data-toc-link><span class="toc__n mono">12</span><span>The manual checklist (what needs a window)</span></a></li><li class="toc__item toc__item--3"><a href="#launch-with-a-guis-environment-finder-dock-spotlight" data-toc-link><span>Launch with a GUI&#x27;s environment (Finder, Dock, Spotlight)</span></a></li><li class="toc__item toc__item--2"><a href="#layout" data-toc-link><span class="toc__n mono">13</span><span>Layout</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

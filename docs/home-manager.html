@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Home Manager module — Yazi docs</title>
+<meta name="description" content="The flake exports homeManagerModules.default and homeManagerModules.yazi-agent." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group open><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html" aria-current="page">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#start">Get started</a>
+      </nav>
+      <h1 class="docs__title">Home Manager module</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#start">Get started</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>22 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>7</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/home-manager.md" rel="noopener">docs/home-manager.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#secrets"><span class="toc__n mono">01</span><span>Secrets</span></a></li><li class="toc__item toc__item--2"><a href="#turning-a-managed-mcp-server-off-for-a-session"><span class="toc__n mono">02</span><span>Turning a managed MCP server off for a session</span></a></li><li class="toc__item toc__item--2"><a href="#managed-settings"><span class="toc__n mono">03</span><span>Managed settings</span></a></li><li class="toc__item toc__item--3"><a href="#what-managed-means"><span>What &quot;managed&quot; means</span></a></li><li class="toc__item toc__item--3"><a href="#automatic-compaction-threshold"><span>Automatic compaction threshold</span></a></li><li class="toc__item toc__item--3"><a href="#session-cost"><span>Session cost</span></a></li><li class="toc__item toc__item--3"><a href="#a-runnable-example"><span>A runnable example</span></a></li><li class="toc__item toc__item--3"><a href="#where-the-value-lives-and-when-it-applies"><span>Where the value lives and when it applies</span></a></li><li class="toc__item toc__item--3"><a href="#managed-vs-overlapping-plain-options"><span>Managed vs overlapping plain options</span></a></li><li class="toc__item toc__item--3"><a href="#pictures-in-replies"><span>Pictures in replies</span></a></li><li class="toc__item toc__item--3"><a href="#push-tokens"><span>Push tokens</span></a></li><li class="toc__item toc__item--3"><a href="#why-pin-at-all-the-multi-machine-case"><span>Why pin at all (the multi-machine case)</span></a></li><li class="toc__item toc__item--2"><a href="#the-configjson-contract"><span class="toc__n mono">04</span><span>The config.json contract</span></a></li><li class="toc__item toc__item--2"><a href="#themes"><span class="toc__n mono">05</span><span>Themes</span></a></li><li class="toc__item toc__item--2"><a href="#main-options"><span class="toc__n mono">06</span><span>Main options</span></a></li><li class="toc__item toc__item--2"><a href="#ssh-access-from-the-sandbox"><span class="toc__n mono">07</span><span>SSH access from the sandbox</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The flake exports <code>homeManagerModules.default</code> and <code>homeManagerModules.yazi-agent</code>.
+The option namespace is <code>programs.yazi-agent</code> because Home Manager already uses
+<code>programs.yazi</code> for the unrelated terminal file manager.</p>
+<p>Import the module through one of those attributes. It reads the flake's package
+set from a module argument named <code>yaziFlake</code>, which the exported modules supply,
+so a direct <code>import ./nix/home-manager.nix</code> must pass it explicitly:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>imports = [ (import ./nix/home-manager.nix { yaziFlake = yazi; }) ];</code></pre></div>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{
+  inputs.yazi.url = &quot;git+https://src.krea.to/kreato/yazi&quot;;
+  inputs.yazi.inputs.nixpkgs.follows = &quot;nixpkgs&quot;;
+
+  outputs = { home-manager, yazi, ... }: {
+    homeConfigurations.me = home-manager.lib.homeManagerConfiguration {
+      # ...
+      modules = [
+        yazi.homeManagerModules.default
+        {
+          programs.yazi-agent = {
+            enable = true;
+            package = yazi.packages.${pkgs.system}.default;
+
+            skills = {
+              project-helper = ./skills/project-helper;
+            };
+
+            providers.my-gateway = {
+              baseURL = &quot;https://llm.example.com/v1&quot;;
+              models.my-model = {
+                contextWindow = 200000;
+                images = true;
+                reasoning = true;
+                reasoningLevels = [ &quot;low&quot; &quot;medium&quot; &quot;high&quot; ];
+              };
+            };
+
+            mcps.github = {
+              transport = &quot;http&quot;;
+              endpoint = &quot;https://mcp.example.com&quot;;
+              tokenFile = config.sops.secrets.github-mcp-token.path;
+            };
+            mcps.local = {
+              command = &quot;${pkgs.example-mcp}/bin/example-mcp&quot;;
+              args = [ &quot;serve&quot; ];
+              envFiles.API_TOKEN = config.sops.secrets.example-token.path;
+            };
+
+            keybindings = {
+              &quot;app.exit&quot; = [ &quot;ctrl+x&quot; ];
+            };
+
+            settings = {
+              configDir = &quot;${config.home.homeDirectory}/.config/yazi-agent&quot;;
+              provider = {
+                id = &quot;my-gateway&quot;;
+                model = &quot;my-model&quot;;
+                baseURL = &quot;https://llm.example.com/v1&quot;;
+              };
+              credentialsFile = config.sops.secrets.yazi-auth.path;
+              packages = [ &quot;example/package&quot; ];
+              agents = {
+                maxDepth = 2;
+              };
+              sandbox = {
+                backend = &quot;runc&quot;;
+                bindings = [
+                  {
+                    type = &quot;filesystem&quot;;
+                    source = &quot;${config.home.homeDirectory}/datasets&quot;;
+                    dest = &quot;/data&quot;;
+                    access = &quot;ro&quot;;
+                  }
+                  {
+                    type = &quot;hostport&quot;;
+                    source = &quot;:8765&quot;;
+                    dest = &quot;127.0.0.1:9765&quot;;
+                  }
+                ];
+              };
+            };
+          };
+        }
+      ];
+    };
+  };
+}</code></pre></div>
+</div>
+<section class="prose-section"><h2 id="secrets">Secrets<a class="prose-anchor" href="#secrets" aria-label="Link to this section">#</a></h2>
+<p>Do not put API keys or tokens directly in normal Nix option values. Nix values
+and generated derivations are readable from the Nix store.</p>
+<p>Use runtime paths supplied by sops-nix, agenix, or another secret manager:</p>
+<ul><li><code>settings.credentialsFile</code> copies a complete Yazi <code>auth.json</code> into the state directory
+with mode <code>0600</code> during Home Manager activation.</li><li><code>mcps.&lt;name&gt;.tokenFile</code> injects a bearer token into <code>config.json</code> during
+activation.</li><li><code>mcps.&lt;name&gt;.envFiles.&lt;VARIABLE&gt;</code> injects a secret environment value
+during activation.</li></ul>
+<p>The generated non-secret base configuration can enter the Nix store. Secret
+contents do not.</p>
+</section>
+<section class="prose-section"><h2 id="turning-a-managed-mcp-server-off-for-a-session">Turning a managed MCP server off for a session<a class="prose-anchor" href="#turning-a-managed-mcp-server-off-for-a-session" aria-label="Link to this section">#</a></h2>
+<p>The <code>mcps</code> block is generated into <code>config.json</code> during activation, so the file
+is owned by NixOS/Home Manager: hand edits are undone on the next activation,
+and the daemon treats these servers as read-only. You can still turn one off
+for the current daemon run with the TUI command</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>/mcp disable &lt;name&gt;</code></pre></div>
+<p>or from a terminal with <code>yazi mcp disable &lt;name&gt;</code>. <code>/mcp enable &lt;name&gt;</code> turns
+it back on, and <code>/mcp list</code> and <code>/mcp get &lt;name&gt;</code> report the server as
+<code>Disabled</code> while it is off.</p>
+<p>The decision lives in daemon memory only, never in a settings file:</p>
+<ul><li>it applies to the session that ran the command and to that session's
+subagents; a different or newly started top-level session begins with the
+configured state again;</li><li>it is gone when the daemon restarts, so a fresh daemon starts with the
+configured state again, and it is forgotten when the session is deleted;</li><li>a session that declares its own MCP connection under the same id still uses
+its own connection;</li><li>a session the server is turned off for cannot restart it either: <code>mcp.reload</code>,
+<code>mcp.connect</code>, <code>mcp.reconnect</code> and <code>mcp.verify</code> are refused for that session
+(<code>service_handle.go</code>, <code>host_requests.go</code>), because restarting the shared
+client would drop the live connection every other session is still using. A
+session that kept the server on, and a request that names no session, are
+unaffected;</li><li><code>/mcp remove &lt;name&gt;</code> stays refused for managed servers, because removing one
+would have to write the read-only file.</li></ul>
+<p><code>yazi mcp disable &lt;name&gt;</code> without <code>--session &lt;id&gt;</code> is refused, because a
+terminal command has no session for the decision to apply to; pass
+<code>yazi mcp disable --session &lt;session-id&gt; &lt;name&gt;</code> to scope it.</p>
+<p>This is a behaviour change from earlier releases, which turned a managed
+server off for every session when no session was named. The refusal is now
+explicit: the command fails with the JSON-RPC error code <code>bad_request</code> and the
+message "this connection's settings are read-only; enable and disable apply to
+one session and its subagents, so the request must carry the session_id to
+scope it to" (see <code>mcp.disable</code> in <code>internal/app/mcp_runtime.go</code>,
+<code>requireMCPRuntimeSession</code>). To turn a managed server off daemon-wide, remove
+it from the NixOS/Home Manager <code>mcps</code> block instead.</p>
+<p>Three rules apply to plugins. A plugin that records this runtime-only decision
+(through <code>mcp.disable</code>, which needs the <code>admin</code> grant) may only scope it to a
+session it is bound to - and a plugin is bound to a session only when the
+daemon dispatched session-scoped work to it for that session: a tool call, a
+hook, a plugin command, or a seam/provider serving it
+(<code>internal/app/plugin_session_bindings.go</code>). Naming a session in
+<code>events.subscribe</code> filters which events it receives and does not bind it, and
+neither does registering a tool for it. <code>/mcp enable</code> and <code>/mcp disable</code> apply
+the same rule. A plugin cannot disable a user-configured connection (one
+that comes from the daemon's settings file) at all through <code>mcp.disable</code>:
+that change is daemon-wide and persists in the settings file, so it is a
+client or admin act. And the disable of a managed server is a routing decision
+only: the shared connection stays connected, because other sessions still use
+it.</p>
+</section>
+<section class="prose-section"><h2 id="managed-settings">Managed settings<a class="prose-anchor" href="#managed-settings" aria-label="Link to this section">#</a></h2>
+<p>Three blocks of the configuration are <strong>managed</strong> settings: values the daemon
+always answers with and refuses to let a user change at runtime. They exist so
+one home-manager configuration can pin how yazi behaves on every machine it is
+deployed to, while a user keeps everything you did not pin:</p>
+<ul class="prose-list--rows"><li><code>settings.preferences</code> - one typed option per <code>/settings</code> preference (the
+keys <code>ui.preferences</code> stores, <code>internal/uiprefs</code>), plus <code>preferences.notifications</code>
+for the whole notification settings object;</li><li><code>settings.sandbox.permissions</code> and <code>settings.sandbox.permissionsExclusive</code> -
+sandbox permission rules.</li></ul>
+<h3 id="what-managed-means">What "managed" means<a class="prose-anchor" href="#what-managed-means" aria-label="Link to this section">#</a></h3>
+<p>A preference key you set here is written into config.json's <code>preferences</code>
+object. From then on:</p>
+<ul class="prose-list--rows"><li>reads (<code>ui.preferences</code>, the settings bridge, the notification settings) always
+answer with the configuration value, even if the user saved a different value
+from <code>/settings</code> or the web earlier;</li><li>a write to a managed key is refused: <code>preference &quot;traces&quot; is managed by config.json (home-manager); change it there and reload</code>. The user's own saved
+value is <strong>not</strong> deleted - it stays in the daemon's store untouched. The
+same sentence answers every door a managed key can be written through, not
+just the settings panel: a single <code>/settings</code> write or a batch
+(<code>ui.preferences</code>), and <code>/traces on|off|manual</code> when <code>traces</code> is managed
+(<code>internal/app/traces_live.go</code>). One door only half-refuses: a model pick's
+saved-default batch (<code>session.settings</code>) is skipped while the default
+model pair is managed, but the session's own model still switches, and the
+answer carries a <code>note</code> field: <em>the session model changed, but the saved
+default pair (default_provider, default_model) is managed by config.json
+(home-manager) and was not updated; change it there and reload</em>
+(<code>internal/app/session_settings.go</code>, <code>managedDefaultNote</code>);</li><li>the default model pair is all-or-nothing. <code>default_provider</code> and
+<code>default_model</code> are stored and removed atomically
+(<code>uiprefs.DefaultModelPair</code>, <code>internal/uiprefs/schema.go</code>), so a
+configuration that manages exactly one of them fails the daemon's load with
+<code>default_provider and default_model must be managed together: &lt;set key&gt; is managed but &lt;missing key&gt; is not</code> (<code>config.validateManagedPreferences</code>,
+<code>internal/config/config.go</code>) - and the module refuses a half-set pair at
+evaluation, before anything is written (<code>nix/home-manager.nix</code>
+<code>assertions</code>, pinned by the red cases in the <code>flake.nix</code>
+<code>home-manager-module</code> check). Without the rule, a managed model half would
+merge with a provider half the user still had stored, and new sessions
+would start on a pair nobody chose;</li><li>removing the key from home-manager and switching again hands the row back: the
+daemon answers with the user's saved value again, or the built-in default when
+they never saved one.</li></ul>
+<p>Keys you do not set are ordinary user settings, exactly as before.</p>
+<p>The same works for the notification settings object: while
+<code>preferences.notifications</code> is set, <code>notifications.settings.put</code> is refused as a
+whole and the panel shows the configuration's values. Its <code>matrix</code> is keyed by
+category id (<code>sandbox</code>, <code>agent_blocked</code>, <code>agent_input</code>, <code>agent_done</code>,
+<code>turn_finished</code>, <code>turn_failed</code>, <code>spec_review</code>, <code>usage_limits</code>; the list is
+<code>notifyCategories</code> in <code>nix/home-manager.nix</code>) and output id (<code>browser</code>,
+<code>terminal</code>, <code>ntfy</code>, <code>gotify</code>); the example above turns on <code>usage_limits</code>, the
+plan-limit notification described in <a href="usage.html#the-usage-limits-notification">usage.md</a>,
+which is off by default (<code>TestUsageLimitsCategoryIsOffByDefault</code>,
+<code>TestValidateSettingsJSONAcceptsTheUsageLimitsRow</code> in
+<code>internal/notify/usage_limits_test.go</code>). And for sandbox
+permissions: managed rules are loaded read-only, are listed with a <code>managed</code>
+flag, and can be neither edited nor revoked from a prompt dialog or a settings
+panel. They join the store with the same precedence as any other global rule -
+<strong>a session-scoped grant still beats a managed global rule</strong>, and a deny still
+beats an allow - so a managed rule is not a superpower, just a rule you wrote.
+A destination rule is read the way one you approve from the UI is stored: it is
+canonicalized into the broker's <code>host:port</code> form, and a destination the daemon
+cannot enforce (a <code>network.private</code> address without a port, for example)
+refuses the daemon start or the reload and names the rule, instead of sitting
+in the store inert. The rules live in the daemon's memory only and are never
+written into <code>sandbox-permissions.json</code>, so removing one from your
+configuration and switching again removes it for good, including after a
+restart (<code>canonicalizeManagedGrants</code> and <code>refuseUnsafeManagedGrants</code> in
+<code>internal/app/sandbox_permissions.go</code>, <code>Store.ReplaceSnapshot</code> in
+<code>internal/permission/permission.go</code>).
+With <code>sandbox.permissionsExclusive = true</code> the daemon also refuses <em>new</em>
+global-scope grants from the UI (session and project scope still work), so
+global permissions cannot drift from your configuration.</p>
+<h3 id="automatic-compaction-threshold">Automatic compaction threshold<a class="prose-anchor" href="#automatic-compaction-threshold" aria-label="Link to this section">#</a></h3>
+<p><code>settings.preferences.compaction_threshold_percent</code> pins the share of the
+model's context window at which a background compaction starts: an integer from
+<code>10</code> to <code>95</code>, <code>75</code> by default. The daemon computes the trigger as
+<code>max(min(window * percent / 100, hard - 1), 1)</code> so the configured share never
+reaches the blocking hard budget (<code>proactiveCompactionThreshold</code> in
+<code>internal/app/compaction_summary.go</code>). A session can still override the global
+value through <code>session.settings</code> (<code>compaction_threshold_percent</code>; resolved in
+<code>internal/app/runtime_settings.go:runtimePreferences</code>), and the setting is
+ignored for a model whose context window is unknown, exactly like the rest of
+automatic compaction. While home-manager manages the key, the <strong>Auto-compact
+at</strong> row in both clients is locked read-only until the key is removed and the
+daemon reloads.</p>
+<h3 id="session-cost">Session cost<a class="prose-anchor" href="#session-cost" aria-label="Link to this section">#</a></h3>
+<p><code>settings.preferences.cost_display</code> pins how both clients word a session's
+cost (the Appearance <strong>Session cost</strong> row, <a href="usage.html#session-cost">usage.md</a>):
+<code>&quot;plan&quot;</code> words it <code>plan</code> on a subscription and <code>$X + plan</code> for a session with
+some billed calls, <code>&quot;cost&quot;</code> shows the money alone (the plan calls priced at
+API prices) and <code>&quot;cost_plan&quot;</code> shows that money with <code> (plan)</code> after it. The
+daemon's default is <code>&quot;plan&quot;</code>; <code>null</code> leaves the row to the user.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent.settings.preferences.cost_display = &quot;cost&quot;;</code></pre></div>
+<p>The module writes the value into config.json's <code>preferences</code> object
+(<code>nix/home-manager.nix</code> <code>preferenceDefs</code>; the option is a <code>nullOr</code> enum that
+follows <code>uiprefs.Validate</code>), and while it is set both clients lock the row
+until the key is removed and the daemon reloads (the managed list reaches the
+web through <code>settings.get</code>, <code>TestAPIBridgeSettingsGetCarriesManagedList</code> in
+<code>internal/remoteui/api_web_test.go</code>; the web row's managed state is pinned in
+<code>web/tests/cost_display.test.ts</code>). The daemon refuses a runtime write with the
+ordinary managed sentence: <code>managedPreferenceRefusal</code>
+(<code>internal/app/ui_preferences.go</code>), pinned by
+<code>TestManagedPreferenceWinsLocksAndReleases</code>
+(<code>internal/app/managed_preferences_test.go</code>).</p>
+<h3 id="a-runnable-example">A runnable example<a class="prose-anchor" href="#a-runnable-example" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent = {
+  enable = true;
+  settings = {
+    provider = {
+      id = &quot;my-gateway&quot;;
+      model = &quot;my-model&quot;;
+    };
+    preferences = {
+      compaction_enabled = true;
+      compaction_threshold_percent = 80;
+      steering_mode = &quot;one-at-a-time&quot;;
+      default_provider = &quot;my-gateway&quot;;
+      default_model = &quot;my-model&quot;;
+      notifications = {
+        outputs.ntfy = {
+          enabled = true;
+          server = &quot;https://ntfy.example&quot;;
+          topic = &quot;yazi-private-topic&quot;;
+          titlesOnly = true;
+        };
+        matrix.turn_finished.ntfy = true;
+        # opt in to the 90% / 100% plan-limit notification (off by default)
+        matrix.usage_limits = { browser = true; ntfy = true; };
+        awayOnly = true;
+        quietHours = {
+          enabled = true;
+          start = &quot;23:00&quot;;
+          end = &quot;08:00&quot;;
+          tz = &quot;Europe/Berlin&quot;;
+        };
+        agentRatePerHour = 12;
+      };
+    };
+    sandbox = {
+      permissions = [
+        {
+          permission = &quot;filesystem.read&quot;;
+          resource = &quot;/data/**&quot;;
+          decision = &quot;deny&quot;;
+          comment = &quot;no dataset reads&quot;;
+        }
+      ];
+      permissionsExclusive = true;
+    };
+    notifications.tokenFiles.ntfy = config.sops.secrets.ntfy-token.path;
+  };
+};</code></pre></div>
+<h3 id="where-the-value-lives-and-when-it-applies">Where the value lives and when it applies<a class="prose-anchor" href="#where-the-value-lives-and-when-it-applies" aria-label="Link to this section">#</a></h3>
+<p>home-manager writes config.json <strong>at <code>home-manager switch</code></strong>. The daemon reads
+config.json <strong>at start and on <code>/reload</code></strong>; there is no watcher and no reload
+hook. A switch therefore never restarts your running daemon: the changed values
+take effect when the user runs <code>/reload</code>, or at the next daemon restart. Until then the old configuration still applies.</p>
+<h3 id="managed-vs-overlapping-plain-options">Managed vs overlapping plain options<a class="prose-anchor" href="#managed-vs-overlapping-plain-options" aria-label="Link to this section">#</a></h3>
+<p>Several settings already have a plain option that writes a <em>default</em> into
+config.json. Those stay. The precedence is the same in every case: managed
+preference &gt; value the user saved from /settings &gt; plain config key &gt; built-in
+default.</p>
+<div class="prose-table"><table><thead><tr><th>Managed preference</th><th>Plain option writing the config key</th><th>Notes</th></tr></thead><tbody><tr><td><code>default_provider</code> + <code>default_model</code></td><td><code>settings.provider.id</code> / <code>settings.provider.model</code></td><td>Set the pair as one (both keys or neither); the pair is stored/removed atomically. A batch clearing both halves means "unset": new sessions fall back to <code>settings.provider</code>. A half-set pair fails the daemon load and the module evaluation. A <code>settings.provider.model</code> without <code>settings.provider.id</code> is refused at evaluation too (the module assertion); a provider without a model is a legitimate pin the daemon resolves from that provider.</td></tr><tr><td><code>rlm_idle_timeout</code></td><td><code>settings.agents.idleTimeout</code></td><td>The config key is the base the /settings row paints; the managed preference overrides it and the row locks.</td></tr><tr><td><code>rlm_max_depth</code></td><td><code>settings.agents.maxDepth</code></td><td>Same shape.</td></tr><tr><td><code>mermaid</code></td><td><code>settings.mermaid</code></td><td>Use one, not both: the managed preference beats the config key, which beats the built-in <code>true</code>.</td></tr></tbody></table></div>
+<p><code>settings.speed</code> is not lockable: it is a footer default and the readout is
+per-session.</p>
+<h3 id="pictures-in-replies">Pictures in replies<a class="prose-anchor" href="#pictures-in-replies" aria-label="Link to this section">#</a></h3>
+<p>Two preferences decide whether an OpenUI <code>Image</code> or <code>ImageGallery</code> in a reply
+shows its real picture (<a href="reply-pictures.html">Pictures in replies</a>):</p>
+<ul class="prose-list--rows"><li><code>settings.preferences.load_images_in_replies</code>: <code>&quot;ask&quot;</code>, <code>&quot;on&quot;</code> or <code>&quot;off&quot;</code>.
+Unset, the daemon's default <code>ask</code> applies: a site's pictures load after the
+user allows that site.</li><li><code>settings.preferences.image_hosts</code>: a list of sites whose pictures load
+without asking. Each entry is a lowercase host (punycode for international
+names) or an IP address (IPv6 in brackets), with <code>:port</code> only for a port that
+is not the default; at most 200. The module joins the list with <code>,</code> into the
+one string the daemon stores.</li></ul>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent.settings.preferences = {
+  load_images_in_replies = &quot;ask&quot;;
+  image_hosts = [ &quot;upload.wikimedia.org&quot; &quot;www.gstatic.com&quot; ];
+};</code></pre></div>
+<p>The options are typed in <code>nix/home-manager.nix</code> (<code>load_images_in_replies</code> is an
+enum, <code>image_hosts</code> a <code>listOf</code> matching <code>[]a-z0-9_.:[-]+</code>, joined in
+<code>preferencesJSON</code>); the daemon validates the joined string the same way the
+settings rows do (<code>ValidateImageHosts</code> in <code>internal/uiprefs/image_hosts.go</code>,
+<code>TestImageHostsPreferenceValidates</code>), and <code>internal/surfaces/surfaces.go</code> lists
+both keys as typed home-manager options. While <code>image_hosts</code> is managed, the
+user cannot add a site from a reply: the daemon answers "the allowed image
+sites are managed" (<code>TestImageFetchManagedHosts</code> in
+<code>internal/app/image_fetch_test.go</code>), and both clients drop the <strong>Load from</strong>
+button. Listing a site here never lets the daemon fetch from a private or
+loopback address; that check has no exception.</p>
+<h3 id="push-tokens">Push tokens<a class="prose-anchor" href="#push-tokens" aria-label="Link to this section">#</a></h3>
+<p>Notification push tokens (ntfy, Gotify) are secrets and are <strong>never</strong> part of
+<code>preferences.notifications</code> or config.json. Set them with
+<code>settings.notifications.tokenFiles.&lt;output&gt; = &lt;file&gt;</code>; each file is read at
+activation and merged into the state directory's notifications credential file
+(<code>notifications-credentials.json</code>, mode <code>0600</code>) under that file's own
+cross-process lock, so the merge is safe while a daemon is running and the token
+never enters the Nix store. While the notification settings object is managed,
+this is the only way to set a token, because the panel cannot write tokens
+either.</p>
+<h3 id="why-pin-at-all-the-multi-machine-case">Why pin at all (the multi-machine case)<a class="prose-anchor" href="#why-pin-at-all-the-multi-machine-case" aria-label="Link to this section">#</a></h3>
+<p>The point of managed settings is deployment: the same home-manager
+configuration on a laptop, a desktop and a server can pin the compaction
+switch, the steering mode, the default model pair and a deny rule for
+<code>/data/**</code>, and every machine starts with those values and keeps them across
+<code>/reload</code> and restarts. A user on one machine can still tune every key you did
+not pin, and un-pinning a key restores their own saved value on all of them.</p>
+</section>
+<section class="prose-section"><h2 id="the-configjson-contract">The config.json contract<a class="prose-anchor" href="#the-configjson-contract" aria-label="Link to this section">#</a></h2>
+<p>Everything this module writes is read by the daemon's own loader, which
+refuses a file it does not understand: config.json is decoded strictly (an
+unknown key fails the load), every managed preference and the notification
+settings object are validated at load, and MCP servers, managed sandbox rules,
+the model catalog and the tool policy are checked when the daemon starts. A
+module that writes a shape the daemon refuses leaves you with no running
+daemon, so the module and the daemon are held together by tests on both
+sides:</p>
+<ul class="prose-list--rows"><li><code>nix/hm-contract/fixture.nix</code> is a home-manager configuration that sets
+every option of the module to a valid, non-default value.</li><li><code>nix/hm-contract/default.nix</code> evaluates it and <strong>runs the module's
+activation for real</strong> in a scratch home directory (the secret injection
+into config.json, the push-token merge, the keybindings, theme and
+credential installs), then collects the files it wrote with every
+<code>/nix/store</code> hash replaced by <code>HASH</code>. It needs no yazi build.</li><li>The result is committed as <code>internal/surfaces/testdata/hm-contract</code>
+(<code>config.json</code>, <code>models.json</code>, <code>keybindings.json</code>, the generated theme, the
+two credential stores, the links and the file modes).</li><li><code>go test ./internal/surfaces/ -run TestHMContract</code> loads that golden through
+<code>config.Load</code> with an isolated home and state directory, then runs the
+checks the daemon runs at start (<code>mcpcontrol.New</code>, the managed-rule
+canonicalization and <code>permission.Store.SetManaged</code>, the tool policy,
+<code>serviceconfig.New</code> on <code>models.json</code>, <code>uiprefs.TLSPair</code>), parses the
+keybindings and the theme with the TUI's own loaders, and requires every
+file holding configuration or a secret to be mode <code>0600</code>. It also holds the
+key tables in <code>internal/surfaces</code> to the golden: every key the module
+writes must be one the daemon declares, and every key classified as typed
+for home-manager must actually be in the golden.</li><li>The flake check <code>checks.&lt;linux system&gt;.home-manager-contract</code> regenerates the
+same output and diffs it against the committed golden, so the golden cannot
+go stale when the module changes. It also evaluates the configurations in
+<code>nix/hm-contract/refused.nix</code> (an unknown notification category, a plugin
+sandbox key the daemon does not know, an <code>https</code> profile picture, half a
+curio TLS pair, an MCP server with both tool filters, and others) and fails
+if the module accepts any of them.</li></ul>
+<p>After changing the module, regenerate the golden from the repository root (on
+Linux, or with a Linux builder) and run the Go test on it:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>rm -rf internal/surfaces/testdata/hm-contract &amp;&amp; cp -r --no-preserve=mode &quot;$(nix build --no-link --print-out-paths &#x27;path:.#legacyPackages.x86_64-linux.yazi-hm-contract&#x27;)&quot; internal/surfaces/testdata/hm-contract
+go test ./internal/surfaces/ -run TestHMContract</code></pre></div>
+<p>A new option goes into <code>nix/hm-contract/fixture.nix</code> too:
+<code>TestHMContractCoversEveryTypedKey</code> fails while a key the classification table
+calls typed is missing from the golden.</p>
+<p>What the contract found and the module now does:</p>
+<ul class="prose-list--rows"><li>config.json stays <code>0600</code> after <code>mcps.&lt;name&gt;.tokenFile</code> and <code>envFiles</code> are
+injected. Before, the injection rewrote it with the default umask (<code>0644</code>),
+so the file holding the MCP secrets was world-readable. The notifications
+credential lock file is created <code>0600</code> as well, like the daemon creates it.</li><li><code>settings.preferences.profile_picture</code> must be a
+<code>data:image/png</code>, <code>data:image/jpeg</code> or <code>data:image/webp</code> base64 URL (at
+most 48 KiB decoded and 1024x1024 pixels). An <code>https</code> URL was accepted by
+the module and refused by the daemon at load.</li><li><code>settings.preferences.notifications.matrix</code> takes only the daemon's
+categories (<code>sandbox</code>, <code>agent_blocked</code>, <code>agent_input</code>, <code>agent_done</code>,
+<code>turn_finished</code>, <code>turn_failed</code>, <code>spec_review</code>) and outputs (<code>browser</code>,
+<code>terminal</code>, <code>ntfy</code>, <code>gotify</code>); <code>spec_review</code> was missing.</li><li>The string preferences with a fixed shape are typed by that shape:
+<code>rlm_idle_timeout</code> (a Go duration, <code>&quot;0&quot;</code> or <code>&quot;off&quot;</code>), <code>curio_ports</code>
+(<code>MIN-MAX</code>) and <code>curio_tls_cert</code>/<code>curio_tls_key</code> (absolute paths, set
+together). <code>mcps.&lt;name&gt;.startupTimeout</code> and <code>callTimeout</code> must be positive
+durations.</li><li>MCP server names, custom provider IDs and ACP agent IDs must have the shape
+the daemon accepts, an MCP server cannot set both <code>allowTools</code> and
+<code>denyTools</code>, and a <code>stdio</code> server needs <code>command</code> (an <code>http</code> or <code>sse</code> one
+needs <code>endpoint</code>).</li></ul>
+</section>
+<section class="prose-section"><h2 id="themes">Themes<a class="prose-anchor" href="#themes" aria-label="Link to this section">#</a></h2>
+<p><code>themes</code> accepts either a ready JSON file or a palette written in Nix. The
+module expands the twelve semantic colours below to every TUI token and writes
+<code>&lt;name&gt;.json</code> into <code>settings.themeDir</code> (or <code>settings.configDir/themes</code> when that
+option is unset):</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent = {
+  themes.work = {
+    palette = {
+      background = &quot;#1e1e2e&quot;; # transcript background
+      surface = &quot;#181825&quot;;    # panels, tool boxes
+      overlay = &quot;#313244&quot;;    # selection, user-message background
+      foreground = &quot;#cdd6f4&quot;;
+      muted = &quot;#a6adc8&quot;;
+      dim = &quot;#6c7086&quot;;
+      border = &quot;#45475a&quot;;
+      accent = &quot;#89b4fa&quot;;
+      success = &quot;#a6e3a1&quot;;
+      warning = &quot;#f9e2af&quot;;
+      error = &quot;#f38ba8&quot;;
+      info = &quot;#89dceb&quot;;
+    };
+    # Optional overrides after the palette is expanded:
+    colors.mdHeading = &quot;#cba6f7&quot;;
+    vars.toolDiffAddedBg = &quot;#12351f&quot;;
+  };
+  settings.theme = &quot;work&quot;;
+};</code></pre></div>
+<p><code>vars</code> names reusable variables, <code>colors</code> names token colours, and <code>export</code>
+adds background tokens for consumers outside the TUI. A <code>themes.&lt;name&gt;</code> path
+still works for a complete JSON file you manage elsewhere.</p>
+</section>
+<section class="prose-section"><h2 id="main-options">Main options<a class="prose-anchor" href="#main-options" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><code>skills</code>: named skill directories installed into Yazi’s global skill directory.</li><li><code>themes</code>: named themes linked into <code>settings.themeDir</code>, or
+<code>settings.configDir/themes</code> when that option is unset. Each entry is a JSON
+path or a <code>palette</code> written in Nix; see <a href="#themes">Themes</a>.</li><li><code>settings.theme</code>: initial interface theme. A <code>/theme</code> choice stored in the
+database wins over it.</li><li><code>settings.themeDir</code>: directory of custom theme JSON files, exported as
+<code>YAZI_THEME_DIR</code>. It defaults to <code>settings.configDir/themes</code>.</li><li><code>keybindings</code>: native action-to-key-list mappings written as <code>keybindings.json</code>;
+see <a href="keybindings.html">Keybindings</a> for the syntax, the replace-a-default
+semantics, and the full default table. Listing an action replaces all of its
+default keys, so <code>keybindings = { &quot;app.exit&quot; = [ &quot;ctrl+x&quot; ]; }</code> moves exit to
+<code>Ctrl+X</code> and retires <code>Ctrl+D</code>/<code>Ctrl+Q</code>.</li><li><code>settings.provider</code>: selected provider ID, model ID, and compatible API base URL.
+<code>id</code> and <code>model</code> default to empty, the daemon's own default: a new session
+then starts from the provider and model the newest session used, and from
+<code>openai</code> when there is none. Earlier versions of the module wrote
+<code>openai</code>/<code>gpt-4o-mini</code> here even when you set nothing, which pinned every
+new session to that pair; set them explicitly if you relied on it.</li><li><code>providers</code>: local provider/model catalog metadata.</li><li><code>mcps</code>: stdio, HTTP, or SSE MCP declarations. <code>transport</code> defaults to the
+daemon's own choice: <code>stdio</code> when <code>command</code> is set, <code>http</code> otherwise (the
+module used to write <code>stdio</code> for every server, so an endpoint-only server
+became a stdio server without a command and the daemon did not start). Set <code>mcps.&lt;name&gt;.bindToSandbox = true</code>
+for a loopback HTTP(S) endpoint that sandboxed processes must reach directly.</li><li><code>settings.plugins</code>: subprocess plugins and sandbox requirements. A plugin's
+<code>sandbox</code> takes exactly <code>filesystem</code> and <code>network</code> (booleans); any other
+name is refused at evaluation, because the daemon refuses it when it loads
+config.json.</li><li><code>settings.packages</code>: Yazi capability packages.</li><li><code>settings.python</code>, <code>settings.tools</code>, and <code>settings.sandbox</code>: runtime settings. <code>settings.tools.mode</code> is one of <code>&quot;&quot;</code> (all tools), <code>all</code>, <code>custom</code> or <code>disabled</code>, and <code>settings.sandbox.backend</code> one of <code>runc</code>, <code>seatbelt</code> or <code>&quot;&quot;</code> (no sandbox); other values are refused at evaluation, since every session would fail on them. <code>settings.python.executable</code> defaults to the packaged <code>python3</code>, because a host-mode session runs its kernel with a host interpreter and NixOS keeps none on <code>PATH</code>; set it only to override, and leave it empty for that default rather than writing <code>python3</code>.</li><li><code>settings.sandbox.bindings</code>: local Linux <code>runc</code> bindings. <code>filesystem</code> maps an
+absolute host path to an absolute sandbox path (<code>access</code> is <code>ro</code> or <code>rw</code>);
+<code>hostport</code> maps <code>localhost</code>/<code>127.0.0.1</code> ports and generates the relay path
+automatically. <code>bindToSandbox</code> MCP ports are added to the same relay.</li><li><code>settings.sandbox.sshKeys</code>: opt-in sharing of private SSH keys with local
+sandboxed sessions. See <a href="#ssh-access-from-the-sandbox">SSH access from the sandbox</a>.</li><li><code>settings.sandbox.extraDNS</code>: Docker-like DNS server IP list for local <code>runc</code>
+sandboxes; when set, these replace the default sandbox resolver in the
+generated <code>/etc/resolv.conf</code>.</li><li><code>settings.rememberLastSelection</code>: start a new session from the provider, model, and effort the previous session settled on, instead of <code>settings.provider</code>. It is the <code>remember_last_selection</code> key in <code>config.json</code> and defaults to on. Disable it to always follow configuration.</li><li><code>settings.provider.effort</code>: default reasoning effort for new sessions (<code>low</code>, <code>medium</code>, <code>high</code>, and any level the model advertises). A level the selected model does not advertise falls back to <code>low</code>, and a model without reasoning keeps no level instead of failing the session. It is the <code>default_effort</code> key in <code>config.json</code> and the <code>--thinking</code> flag overrides it.</li><li><code>settings.startOnFirstPrompt</code>: keep the session runtime cold until the first submitted prompt. Opening the TUI then builds no Python kernel and unpacks no sandbox image; those start with the first message. While a launch session holds no message it is also left out of session listings. Explicit targets (<code>--continue</code>, <code>--resume</code>, <code>session new</code>) still start their runtime as usual.</li><li><code>settings.speed</code>: show the footer output tok/s readout by default. It writes the <code>speed</code> key in <code>config.json</code> and defaults to on. <code>/speed</code> toggles the readout for the current session without changing the configured default.</li><li><code>settings.mermaid</code>: render <code>```mermaid</code> fences as drawings in the terminal UI (see <a href="mermaid.html">Mermaid diagrams</a>). It writes the <code>mermaid</code> key in <code>config.json</code> and defaults to on. A value the user saved from the "Mermaid diagrams" row in <code>/settings</code> overrides it for that user. The web UI always renders diagrams and ignores this option (<a href="mermaid-web.html">Mermaid diagrams in the web UI</a>).</li><li><code>settings.agents.maxDepth</code>: recursive-agent depth limit. Public depth is root <code>0</code>, child <code>1</code>, and grandchild <code>2</code>; the default is maximum depth <code>2</code>. Live fan-out is intentionally unbounded and has no settings option.</li><li><code>settings.agents.idleTimeout</code>: how long an idle subagent may sit before the daemon suspends its runtime — the actor, kernel and sandbox are released while the identity and history stay, and a message or parent wake revives it. It applies to every subagent the daemon owns, defaults to <code>30m</code>, and writes the <code>agents.idle_timeout</code> key in <code>config.json</code>; <code>&quot;0&quot;</code> or <code>&quot;off&quot;</code> disables the sweep. A value the user saved from the "Subagent idle" row in <code>/settings</code> overrides it.</li><li>Context files: an <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or <code>GEMINI.md</code> in the configuration directory applies to every session and is part of the system prompt. Place it next to the generated <code>config.json</code> (<code>settings.configDir</code>, or <code>~/.config/yazi</code> by default); no option is needed. Project files are read from the filesystem root down to the session directory and arrive as the first append-only user notice of the session, outside the cached system prompt, so a changed project file is re-sent rather than rewriting the prefix. Each file enters the prompt under a <code>## &lt;path&gt;</code> heading and the files are concatenated rather than merged, so a rule can be attributed to its source. A directory contributes one file, in the order <code>AGENTS.md</code>, <code>AGENTS.MD</code>, <code>CLAUDE.md</code>, <code>CLAUDE.MD</code>, <code>GEMINI.md</code>; the first name present wins, the same precedence Prime Agent uses. <code>--no-context-files</code> disables both kinds.</li><li><code>settings.extra</code>: escape hatch for config fields not yet typed by the module.</li><li><code>settings.configDir</code>: directory containing the generated <code>config.json</code> and optional <code>models.json</code>. The module exports <code>YAZI_CONFIG</code> for this path.</li><li><code>settings.stateDir</code>, <code>settings.databasePath</code>, and <code>settings.socketPath</code>: persistent runtime locations. Unless separately overridden, the database and socket follow <code>settings.stateDir</code>; <code>auth.json</code>, <code>skills/</code>, <code>.home-manager-skills</code>, and <code>keybindings.json</code> are also managed beneath it.</li></ul>
+</section>
+<section class="prose-section"><h2 id="ssh-access-from-the-sandbox">SSH access from the sandbox<a class="prose-anchor" href="#ssh-access-from-the-sandbox" aria-label="Link to this section">#</a></h2>
+<p>A local sandboxed session can reach the host's SSH setup only when the session
+holds an SSH permission grant, and what it receives depends on the host:</p>
+<ul class="prose-list--rows"><li>If an SSH agent is running on the host, the session shares the agent socket
+only. Private key files are never copied, no matter how this option is set.</li><li>If the host runs no agent and <code>settings.sandbox.sshKeys</code> is <code>false</code> (the
+default), the sandbox receives no private key material. The session is told
+that no agent is present and that <code>settings.sandbox.sshKeys</code> can be enabled,
+or that a one-off command can run on the host instead.</li><li>If the host runs no agent and <code>settings.sandbox.sshKeys</code> is <code>true</code>, the
+daemon copies the private key files the user's <code>~/.ssh/config</code> points at via
+<code>IdentityFile</code>, plus the default key names (<code>id_ed25519</code>, <code>id_ecdsa</code>,
+<code>id_rsa</code>, and their hardware-token variants) into the session's sandbox SSH
+directory with mode <code>0600</code>. Only regular files inside <code>~/.ssh</code> are eligible,
+files above 1 MiB are skipped, and public <code>.pub</code> files are shared regardless
+of this option. The copied keys are removed when the SSH grant is revoked or
+the sandbox is rebuilt without it.</li></ul>
+<p>Passphrase-protected keys cannot be unlocked inside the sandbox: an encrypted
+key is reported as such rather than silently failing at use time. Every share
+or refusal records an audit entry with the key file names only — never key
+contents. Set the option with:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">nix</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>programs.yazi-agent.settings.sandbox.sshKeys = true;</code></pre></div>
+<p>It writes the <code>sandbox_ssh_keys</code> key in <code>config.json</code> and is read on every
+configuration reload. The enforcement lives in the daemon's SSH grant
+handling (internal/app); the Home Manager module only writes the setting.</p>
+<p>The former flat names (<code>customProviders</code>, <code>mcpServers</code>, <code>defaultConfigDir</code>,
+<code>provider</code>, and the other runtime-setting options) remain compatibility aliases.
+Home Manager emits rename warnings so configurations can migrate gradually.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="usage.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Usage: plan limits and token totals</span></a></li><li><a class="rel__item" href="reply-pictures.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Pictures in replies</span></a></li><li><a class="rel__item" href="keybindings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Keybindings</span></a></li><li><a class="rel__item" href="mermaid.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Mermaid diagrams in the terminal</span></a></li><li><a class="rel__item" href="mermaid-web.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Mermaid diagrams in the web UI</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="keybindings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Keybindings</span></a></li><li><a class="rel__item" href="notifications.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Notifications</span></a></li><li><a class="rel__item" href="reply-pictures.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Pictures in replies</span></a></li><li><a class="rel__item" href="runtime-reload.html"><span class="rel__cat mono">Execution and safety</span><span class="rel__title">Runtime reload: the daemon side</span></a></li><li><a class="rel__item" href="tui-notifications.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Notifications in the terminal</span></a></li><li><a class="rel__item" href="tui-settings.html"><span class="rel__cat mono">The terminal UI</span><span class="rel__title">Terminal settings</span></a></li><li><a class="rel__item" href="usage.html"><span class="rel__cat mono">Models and providers</span><span class="rel__title">Usage: plan limits and token totals</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="platforms.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Platforms and release builds</span></a><a class="pager__link pager__link--next" href="tmux.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">tmux Setup</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#secrets" data-toc-link><span class="toc__n mono">01</span><span>Secrets</span></a></li><li class="toc__item toc__item--2"><a href="#turning-a-managed-mcp-server-off-for-a-session" data-toc-link><span class="toc__n mono">02</span><span>Turning a managed MCP server off for a session</span></a></li><li class="toc__item toc__item--2"><a href="#managed-settings" data-toc-link><span class="toc__n mono">03</span><span>Managed settings</span></a></li><li class="toc__item toc__item--3"><a href="#what-managed-means" data-toc-link><span>What &quot;managed&quot; means</span></a></li><li class="toc__item toc__item--3"><a href="#automatic-compaction-threshold" data-toc-link><span>Automatic compaction threshold</span></a></li><li class="toc__item toc__item--3"><a href="#session-cost" data-toc-link><span>Session cost</span></a></li><li class="toc__item toc__item--3"><a href="#a-runnable-example" data-toc-link><span>A runnable example</span></a></li><li class="toc__item toc__item--3"><a href="#where-the-value-lives-and-when-it-applies" data-toc-link><span>Where the value lives and when it applies</span></a></li><li class="toc__item toc__item--3"><a href="#managed-vs-overlapping-plain-options" data-toc-link><span>Managed vs overlapping plain options</span></a></li><li class="toc__item toc__item--3"><a href="#pictures-in-replies" data-toc-link><span>Pictures in replies</span></a></li><li class="toc__item toc__item--3"><a href="#push-tokens" data-toc-link><span>Push tokens</span></a></li><li class="toc__item toc__item--3"><a href="#why-pin-at-all-the-multi-machine-case" data-toc-link><span>Why pin at all (the multi-machine case)</span></a></li><li class="toc__item toc__item--2"><a href="#the-configjson-contract" data-toc-link><span class="toc__n mono">04</span><span>The config.json contract</span></a></li><li class="toc__item toc__item--2"><a href="#themes" data-toc-link><span class="toc__n mono">05</span><span>Themes</span></a></li><li class="toc__item toc__item--2"><a href="#main-options" data-toc-link><span class="toc__n mono">06</span><span>Main options</span></a></li><li class="toc__item toc__item--2"><a href="#ssh-access-from-the-sandbox" data-toc-link><span class="toc__n mono">07</span><span>SSH access from the sandbox</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Harness benchmarks — Yazi docs</title>
+<meta name="description" content="bench/harnesses/ compares Yazi with other coding-agent harnesses on one machine, with one scripted model, so the numbers can be reproduced and argued with." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html" aria-current="page">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#internals">Internals</a>
+      </nav>
+      <h1 class="docs__title">Harness benchmarks</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#internals">Internals</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>5 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>4</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/benchmarks.md" rel="noopener">docs/benchmarks.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#latest-results-2026-11-08"><span class="toc__n mono">01</span><span>Latest results (2026-11-08)</span></a></li><li class="toc__item toc__item--2"><a href="#what-is-measured"><span class="toc__n mono">02</span><span>What is measured</span></a></li><li class="toc__item toc__item--2"><a href="#why-you-can-trust-the-comparison-and-why-you-should-still-read-the-limits"><span class="toc__n mono">03</span><span>Why you can trust the comparison, and why you should still read the limits</span></a></li><li class="toc__item toc__item--2"><a href="#run-it-yourself"><span class="toc__n mono">04</span><span>Run it yourself</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p><code>bench/harnesses/</code> compares Yazi with other coding-agent harnesses on one machine, with one scripted model, so the numbers
+can be reproduced and argued with. It measures start-up, CPU, memory and streaming cost. It does not measure answer
+quality, token use or price.</p>
+<p>Compared: Pi-Bolt, Pi, prime-agent, Claude Code, Codex, deepseek-harness and Yazi, each at the version pinned in
+<code>bench/harnesses/versions.json</code>. For Yazi the pin is the commit of the repository checkout the run was started from:
+<code>run.py</code> writes it into the results' <code>versions.json</code> and <code>meta.json</code>. The method follows Pi-Bolt's <code>bench/</code> (1.1.4). Results are published under
+<code>bench/harnesses/results/&lt;date&gt;/</code>: <code>REPORT.md</code> (tables, charts, versions, commands, the list of things the run does not
+control for, and a Disclosures section), <code>runs.csv</code> (every run, including FAILs and the discarded warm-up round), <code>commands.txt</code>, <code>versions.json</code>,
+and <code>*.svg</code>/<code>*.png</code> charts.</p>
+</div>
+<section class="prose-section"><h2 id="latest-results-2026-11-08">Latest results (2026-11-08)<a class="prose-anchor" href="#latest-results-2026-11-08" aria-label="Link to this section">#</a></h2>
+<p><img src="https://src.krea.to/kreato/yazi/raw/branch/main/bench/harnesses/results/2026-11-08/overview.png" alt="overview" loading="lazy" /></p>
+<p>Median of 5 rounds, lower is better. Full report, charts, raw data and disclosures:
+<a href="https://src.krea.to/kreato/yazi/src/branch/main/bench/harnesses/results/2026-11-08/REPORT.md" rel="noopener"><code>bench/harnesses/results/2026-11-08/REPORT.md</code></a>.</p>
+<div class="prose-table"><table><thead><tr><th>Harness</th><th>Ready to type (ms)</th><th>400 KB write (s)</th><th>60k answer CPU (s)</th><th>CPU per prompt (ms)</th><th>Interactive CPU (ms)</th><th>Memory (MB)</th></tr></thead><tbody><tr><td>pi-bolt 1.1.4</td><td><strong>23.1</strong></td><td><strong>0.154</strong></td><td><strong>1.34</strong></td><td><strong>22.6</strong></td><td><strong>92.4</strong></td><td><strong>78.7</strong></td></tr><tr><td>yazi 822901bd</td><td>44.7</td><td>0.753</td><td>2.80</td><td>336</td><td>1,550</td><td>320</td></tr><tr><td>prime-agent 0.10.2</td><td>27.3</td><td>0.540</td><td>4.66</td><td>353</td><td>1,473</td><td>1,177</td></tr><tr><td>codex 0.167.0</td><td>84.8</td><td>0.287</td><td>5.73</td><td>273</td><td>2,432</td><td>658</td></tr><tr><td>claude 2.1.319</td><td>196</td><td>0.493</td><td>5.27</td><td>377</td><td>2,249</td><td>837</td></tr><tr><td>pi 1.5.0</td><td>258</td><td>0.528</td><td>9.84</td><td>160</td><td>719</td><td>1,451</td></tr><tr><td>deepseek-harness 0.2.2-rc.1</td><td>n/a</td><td>1.32</td><td>~2.09</td><td>~192</td><td>~2,064</td><td>~740</td></tr></tbody></table></div>
+<p>Pi-Bolt is the fastest harness on every metric. Yazi is second on memory and on the 60,000-character
+answer (among exact measurements), third on ready-to-type, fourth on interactive CPU, fifth on CPU
+per prompt and sixth on the 400 KB write. <code>~</code> marks deepseek-harness figures measured without a
+terminal UI; they are never ranked.</p>
+<p>Before quoting these numbers, read the report's Disclosures: Yazi's build was optimised against this
+benchmark the night before the run (a pre-tuning Yazi row is given there), the load gate was skipped
+(load 4-8), "ready to type" means a slightly different moment for each harness, and an earlier run
+without Pi-Bolt was discarded. An independent audit of the method and results is in
+<a href="https://src.krea.to/kreato/yazi/src/branch/main/bench/harnesses/results/2026-11-08/AUDIT.md" rel="noopener"><code>AUDIT.md</code></a>.</p>
+</section>
+<section class="prose-section"><h2 id="what-is-measured">What is measured<a class="prose-anchor" href="#what-is-measured" aria-label="Link to this section">#</a></h2>
+<div class="prose-table"><table><thead><tr><th>#</th><th>Metric</th><th>How</th></tr></thead><tbody><tr><td>1</td><td>Ready to type (ms)</td><td>spawn on a pseudo-terminal until the ready text is on the screen. Yazi and prime-agent are measured with a <strong>cold</strong> daemon (nothing running) as the headline; a warm-daemon row is shown separately</td></tr><tr><td>2</td><td>400 KB write (s)</td><td>headless <code>-p</code>; the model streams one <code>write</code> call 16 characters at a time, then <code>wc -c</code>; the file must be exactly 409,600 bytes</td></tr><tr><td>3</td><td>CPU of a 60,000-character answer (s)</td><td>TUI on a pseudo-terminal; the answer is Markdown, 24 characters every 20 ms</td></tr><tr><td>4</td><td>CPU per prompt, prompts 21-40 (ms)</td><td>(CPU at prompt 40 - CPU at prompt 20) / 20 in one session; each prompt reads four files</td></tr><tr><td>5</td><td>Interactive CPU (ms)</td><td>launch, 5 prompts, quit</td></tr><tr><td>6</td><td>Memory after 40 prompts (MB)</td><td>sum of resident sizes of the live process tree</td></tr></tbody></table></div>
+<p>CPU is the whole process tree: the client, the harness's own daemon and kernel processes, and every live descendant.
+Yazi's daemon and Python kernel, prime-agent's daemon, worker and kernel, and Codex's helper shells are counted.</p>
+</section>
+<section class="prose-section"><h2 id="why-you-can-trust-the-comparison-and-why-you-should-still-read-the-limits">Why you can trust the comparison, and why you should still read the limits<a class="prose-anchor" href="#why-you-can-trust-the-comparison-and-why-you-should-still-read-the-limits" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li>Same mock model, same prompts, same repetitions, same machine for every harness. Each run has a fresh isolated home and
+dummy keys; defaults everywhere except what is needed to point the harness at the mock, and every such flag is listed
+in the report next to the harness.</li><li>One discarded warm-up round, then 5 measured rounds. The order of runs is shuffled in every round with a logged seed.
+Medians with min-max are reported. No outlier is dropped and no run is repeated to get a better number.</li><li>A run that writes the wrong file size or never shows <code>Done (prompt N)</code> is a FAIL and stays in <code>runs.csv</code>. When 3 of 5
+runs of a metric FAIL, the report shows <code>n/a (reason)</code>. A metric that cannot be measured for a harness (for example,
+deepseek-harness has no TUI) is <code>n/a (reason)</code>, never silently left out.</li><li>The run waits for AC power and a one-minute load average below 1.5 before each round, unless it was started with
+<code>--skip-gate</code>. In that case the report says so, lists the load average at the start of every round, states that absolute
+values are upper bounds at that load, and "Valid" in its rounds table then means AC power only.</li><li>The report has a Disclosures section: hand-written notes from <code>DISCLOSURES.md</code> in the results directory (included
+verbatim: for example, that a harness was tuned against this workload), what "ready to type" means for each harness, and how
+much each harness sent to the mock.</li><li>Yazi's losses are reported the same way as its wins: the report lists, per harness, the metrics where it is not
+the fastest.</li></ul>
+<p>Limits you should keep in mind: the mock has no latency; each harness sends its own system prompt and tool list (not
+normalised, and shown in the report); prime-agent and Yazi write files through a Python tool while the others have a
+native write tool; macOS cannot pin processes to cores; CPU a daemon spends after the client exits is only counted if the
+adapter names that daemon; memory is resident size, which counts shared pages. The report ends with the full list.</p>
+</section>
+<section class="prose-section"><h2 id="run-it-yourself">Run it yourself<a class="prose-anchor" href="#run-it-yourself" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>python3 -m venv /tmp/bench-venv &amp;&amp; /tmp/bench-venv/bin/pip install matplotlib
+/tmp/bench-venv/bin/python bench/harnesses/run.py --rounds 5</code></pre></div>
+<p>A full run takes about 1.5 to 2 hours, needs about 1 GB of disk and the network once (the harnesses are installed into
+<code>bench/harnesses/.install/</code>, never into your home). Plug the laptop in and leave it alone. Use <code>--only yazi,pi-bolt</code> for
+a subset and <code>--out DIR</code> to keep the results elsewhere; <code>python3 bench/harnesses/report.py &lt;results dir&gt;</code> rebuilds the charts
+and <code>REPORT.md</code> from <code>runs.csv</code>. Nothing touches your real homes, keys or daemons: every harness gets its own <code>HOME</code>,
+<code>XDG_*</code>, socket and state directory under <code>/tmp/yb-*</code>, and the runner refuses to start a run whose environment points
+elsewhere. Details, the file layout and how to add a harness are in <code>bench/harnesses/README.md</code>.</p>
+<p>What proves the pipeline: <code>bench/harnesses/tests/</code> (<code>test_mock.py</code> for the mock's profiles and wire formats,
+<code>test_measure.py</code> for the process-tree accounting and screen matching, <code>test_pipeline.py</code> for a full run and report with
+fake harnesses). Run them with <code>cd bench/harnesses &amp;&amp; python3 -m unittest discover -s tests -t .</code>.</p></section>
+      </div>
+      
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="plugin-platform-plan.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Plugin platform plan</span></a><a class="pager__link pager__link--next" href="benchmarks-endpoints.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Endpoint benchmark (E10)</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#latest-results-2026-11-08" data-toc-link><span class="toc__n mono">01</span><span>Latest results (2026-11-08)</span></a></li><li class="toc__item toc__item--2"><a href="#what-is-measured" data-toc-link><span class="toc__n mono">02</span><span>What is measured</span></a></li><li class="toc__item toc__item--2"><a href="#why-you-can-trust-the-comparison-and-why-you-should-still-read-the-limits" data-toc-link><span class="toc__n mono">03</span><span>Why you can trust the comparison, and why you should still read the limits</span></a></li><li class="toc__item toc__item--2"><a href="#run-it-yourself" data-toc-link><span class="toc__n mono">04</span><span>Run it yourself</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

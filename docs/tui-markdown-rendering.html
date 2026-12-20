@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Transcript rendering in the TUI — Yazi docs</title>
+<meta name="description" content="The transcript paints every reply through the markdown renderer (internal/tui2/widgets/markdown)." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html" aria-current="page">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#terminal">The terminal UI</a>
+      </nav>
+      <h1 class="docs__title">Transcript rendering in the TUI</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#terminal">The terminal UI</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>18 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>6</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/tui-markdown-rendering.md" rel="noopener">docs/tui-markdown-rendering.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#links"><span class="toc__n mono">01</span><span>Links</span></a></li><li class="toc__item toc__item--2"><a href="#markdown-tables"><span class="toc__n mono">02</span><span>Markdown tables</span></a></li><li class="toc__item toc__item--2"><a href="#openui-component-blocks"><span class="toc__n mono">03</span><span>OpenUI component blocks</span></a></li><li class="toc__item toc__item--2"><a href="#fill-in-buttons-tocomposer"><span class="toc__n mono">04</span><span>Fill-in buttons (@ToComposer)</span></a></li><li class="toc__item toc__item--2"><a href="#openui-tier-1-every-component-and-the-keyboard"><span class="toc__n mono">05</span><span>OpenUI tier 1: every component, and the keyboard</span></a></li><li class="toc__item toc__item--3"><a href="#reading-and-working-a-block"><span>Reading and working a block</span></a></li><li class="toc__item toc__item--3"><a href="#narrow-terminals"><span>Narrow terminals</span></a></li><li class="toc__item toc__item--3"><a href="#images-and-charts-in-a-terminal"><span>Images and charts in a terminal</span></a></li><li class="toc__item toc__item--3"><a href="#pictures-in-replies"><span>Pictures in replies</span></a></li><li class="toc__item toc__item--3"><a href="#security-and-bounds"><span>Security and bounds</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it"><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#mermaid-fences"><span class="toc__n mono">06</span><span>Mermaid fences</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>The transcript paints every reply through the markdown renderer
+(<code>internal/tui2/widgets/markdown</code>). This page describes links (the same in the
+web chat), the three block kinds with special handling — tables, OpenUI
+component blocks and Mermaid fences — and what a reader sees when a block
+arrives slightly malformed.</p>
+</div>
+<section class="prose-section"><h2 id="links">Links<a class="prose-anchor" href="#links" aria-label="Link to this section">#</a></h2>
+<p>A reply's links are clickable in both clients. A written link
+(<code>[label](https://...)</code>) links its label, and a bare <code>http://</code> or <code>https://</code>
+address links itself, also inside bold text, lists and table cells:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>The PR is open: **https://src.krea.to/kreato/yazi/pulls/95**.</code></pre></div>
+<p>Both clients read a bare address the same way: it starts at <code>http://</code> or
+<code>https://</code> that is not inside a word, runs to the next space, and leaves
+sentence punctuation and closing brackets (<code>.</code> <code>,</code> <code>)</code> <code>&gt;</code> and the like) outside
+the link, so <code>&lt;https://example.com&gt;</code> and <code>(https://example.com).</code> link the
+address alone. An <code>_</code> or <code>*</code> inside the address is part of it, not emphasis. An
+address inside a code span, or inside a written link's label, stays text. In the
+terminal a click (or <code>Enter</code> on a focused link) opens it; in the web chat a link
+opens in a new tab, so the chat stays where it was. Other schemes
+(<code>javascript:</code>, <code>file:</code>) never become links.</p>
+<p>(<code>bareLink</code> in <code>internal/tui2/widgets/markdown/inline.go</code>, <code>TestLinks</code>;
+<code>bareLinkAt</code> and the link renderer in <code>web/src/lib/markdown.ts</code>,
+<code>web/tests/markdownlinks.test.ts</code>.)</p>
+</section>
+<section class="prose-section"><h2 id="markdown-tables">Markdown tables<a class="prose-anchor" href="#markdown-tables" aria-label="Link to this section">#</a></h2>
+<p>A table is a header row followed by a delimiter row (<code>| --- | --- |</code>, with
+optional <code>:</code> alignment markers). Columns are sized to their widest cell and
+shrunk together when the terminal is too narrow; a cell wraps inside its
+column instead of being cut, so a sentence in a table stays a sentence.</p>
+<p>Two details about cell content:</p>
+<ul class="prose-list--rows"><li>A pipe inside a code span never splits a cell: <code>`a|b`</code> is one cell. A
+backtick opens a code span only when a later run of the same length closes
+it, so a stray backtick is literal text and does not swallow the pipes after
+it, and a code span whose text holds a doubled backtick still ends at the
+matching single run. To write a literal pipe outside a code span, escape it
+as <code>\|</code>; the backslash does not reach the screen.</li><li>A tab has no printable width of its own, so it is expanded to four spaces in
+every cell before the column is measured, keeping the separator lined up.</li><li>A column is never shrunk below the widest single character it contains. A
+two-column-wide glyph (emoji, CJK) in a one-column-wide cell would paint
+over the column separator and push the columns after it out of line —
+earlier builds could leave the last column of such a table empty. When the
+terminal is too narrow to hold every column even at that minimum, the table
+falls back to one prose line per row so no cell is lost.</li></ul>
+</section>
+<section class="prose-section"><h2 id="openui-component-blocks">OpenUI component blocks<a class="prose-anchor" href="#openui-component-blocks" aria-label="Link to this section">#</a></h2>
+<p>A <code>```openui</code> fenced block (or a bare <code>root = Card([...])</code> paragraph) renders
+as components — cards, tables, buttons and forms — instead of as code. The
+renderer is deliberately forgiving, because agents emit small syntax slips:</p>
+<ul><li>A statement may continue onto the next line when it was reflowed, whether
+the break fell between arguments or inside a string literal.</li><li>A missing closing parenthesis, a stray closing one, or a trailing comma
+before a closer are repaired.</li><li>A button action written as a quoted string — <code>Button(&quot;Label&quot;, &quot;@ToAssistant(&#x27;Why?&#x27;)&quot;)</code> — still becomes a clickable send link, and
+<code>@ToComposer</code> becomes a clickable fill link. A plain string with no call —
+<code>Button(&quot;Label&quot;, &quot;Send this&quot;)</code> — is the message itself, the same as an
+<code>@ToAssistant</code> call.</li><li>A label that contains unescaped quotes is recovered whole.</li><li>A component name the renderer does not know is shown as plain text built
+from its string arguments.</li><li>A statement nothing can recover is shown as raw text after the rendered
+parts, and a block with no usable <code>root</code> falls back to its raw source. No
+malformed block ever disappears without a trace.</li><li>References are expanded with a bounded budget: a block whose graph expands
+past the depth or size limit falls back to its raw source instead of
+spending seconds laying out an exponentially large tree.</li></ul>
+</section>
+<section class="prose-section"><h2 id="fill-in-buttons-tocomposer">Fill-in buttons (<code>@ToComposer</code>)<a class="prose-anchor" href="#fill-in-buttons-tocomposer" aria-label="Link to this section">#</a></h2>
+<p>Most buttons send a message: <code>Button(&quot;Add places to eat&quot;, @ToAssistant(&quot;Add places to eat&quot;))</code> puts that text in the transcript as your
+next turn. Some buttons instead ask <em>you</em> for a value. "Şu değişkenleri
+tanımla: " is the start of a sentence, not a turn, and clicking it used to send
+that half-sentence as a prompt. A button like that now fills your input
+instead, and sends nothing:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">openui</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>root = Card([head, ask])
+head = TextContent(&quot;Deploy needs three variables&quot;, &quot;title&quot;)
+ask = Button(&quot;Şu değişkenleri tanımla&quot;, @ToComposer(&quot;Şu değişkenleri tanımla: {}&quot;))</code></pre></div>
+<ul class="prose-list--rows"><li>The text lands in the composer — the TUI draft, or the web chat's message
+box — and nothing is sent. You finish the sentence and press Enter.</li><li>The text must carry a literal <code>{}</code>: it marks where the caret lands, and
+the marker itself is removed. A button without <code>{}</code> sends its text, even
+when it is written <code>@ToComposer</code>; the marker is the only signal, because
+ordinary send buttons end in a colon or an ellipsis too.</li><li>If you had already typed something, the text is inserted at the caret
+instead of replacing your draft, with one space added when the two pieces
+would otherwise run together.</li><li>A fill button is drawn with a trailing pencil — <code>[Şu değişkenleri tanımla ✎]</code> — so you can tell it from a send button before clicking.</li><li>An <code>@ToAssistant</code> message that carries <code>{}</code> fills the input the same way,
+for a model that never learned <code>@ToComposer</code>. A colon, an ellipsis or a
+question mark at the end changes nothing: without <code>{}</code> the button sends.</li><li>The action argument may also be a plain string instead of a call:
+<code>Button(&quot;Define the variables&quot;, &quot;Define {}&quot;)</code> is read as the message it
+holds, under the same <code>{}</code> rule. With the marker the click fills, without
+it the click sends, so the web chat and the TUI do the same thing with the
+same button.</li></ul>
+<p>The same rules apply in both surfaces. The TUI renderer emits a
+<code>yazi://composer/&lt;text&gt;</code> link and the click handler in
+<code>internal/tui2/app/root_key.go</code> prefills the draft and moves the caret; the web
+chat reads the action in <code>web/src/openui/action.ts</code> and hands the text to the
+composer through the draft inbox. The web renderer's language has no
+<code>ToComposer</code> built-in, so a block's <code>@ToComposer</code> is read as <code>@ToAssistant</code>
+before parsing (<code>web/src/openui/render.ts</code>); the two calls are the same rule,
+and only the <code>{}</code> marker decides. The behaviour is proven by
+<code>TestOpenUIComposerButtonFillsTheDraft</code>, <code>TestOpenUIComposerPrefill</code> and
+<code>TestOpenUIComposerButtonPrefillsTheDraftAndCaret</code> (Go) and by
+<code>web/tests/openui_composer.test.ts</code>.</p>
+</section>
+<section class="prose-section"><h2 id="openui-tier-1-every-component-and-the-keyboard">OpenUI tier 1: every component, and the keyboard<a class="prose-anchor" href="#openui-tier-1-every-component-and-the-keyboard" aria-label="Link to this section">#</a></h2>
+<p>An <code>```openui</code> block can reach the whole OpenUI component library, not only the
+original ten (<code>docs/openui.md</code> is the component reference; <code>AccordionItem</code>,
+<code>Chips</code>, <code>Slider</code>, the seven charts and the rest are in it). The terminal draws
+every one of them from the same program the web chat draws: a tab strip with
+<code>←</code>/<code>→</code>, an accordion that opens and folds, a numbered step list, a coloured
+callout, tag rows, a boxed code block with a copy gesture, metric rows, image
+tiles, lists, follow-up suggestions, form fields, chips, option cards and the
+charts.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">openui</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>root = Card([head, tabs, pick, go])
+head = TextContent(&quot;Which model for the review?&quot;, &quot;title&quot;)
+tabs = Tabs([t1, t2])
+t1 = TabItem(&quot;model&quot;, &quot;Model&quot;, [pick])
+pick = OptionCards(&quot;model&quot;, &quot;single&quot;, [o1, o2], null, &quot;opus&quot;)
+o1 = OptionCard(&quot;opus&quot;, &quot;opus&quot;, &quot;Deepest review · slower&quot;)
+o2 = OptionCard(&quot;flash&quot;, &quot;flash&quot;, &quot;Fast · cheap · your default&quot;)
+t2 = TabItem(&quot;notes&quot;, &quot;Notes&quot;, [note])
+note = TextArea(&quot;notes&quot;, &quot;What changed&quot;, 3)
+go = Button(&quot;Review with opus&quot;, @ToAssistant(&quot;Review the change with opus&quot;))</code></pre></div>
+<h3 id="reading-and-working-a-block">Reading and working a block<a class="prose-anchor" href="#reading-and-working-a-block" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><strong><code>Alt+B</code> focuses the newest block</strong> and <code>Esc</code> leaves it. A click on any
+control also focuses it. <code>Tab</code> and <code>Shift+Tab</code> move between the controls on
+screen, the way they move between fields in a form.</li><li><code>←</code>/<code>→</code> switch a tab, move a radio choice, step a select or a slider.
+<code>↑</code>/<code>↓</code> do the same inside a group, and otherwise leave the group.</li><li><code>Space</code> ticks a checkbox, flips a switch, chooses a chip or a card, and
+opens or folds an accordion section. <code>Enter</code> does the same, and also presses
+a button, runs a follow-up and opens an image.</li><li>Typing goes into the focused field — a text field, a text area or a date. A
+date accepts digits and <code>-</code> only. <code>Backspace</code> deletes; nothing here moves a
+caret inside a field, because the field is a value, not a document.</li><li><code>y</code> copies the focused code block's source or the focused chart's CSV; <code>t</code>
+switches a chart between its plot and its numbers, and back — the table is the
+same control in another shape, so the focus, <code>t</code> and <code>y</code> all keep working.
+<code>Enter</code> on a chart copies its CSV.</li><li>A button paints the keyboard's place like every other control: the focused
+button carries the selection background, and a form's first button is filled
+over exactly its own label (brackets and the composer's pencil included).</li><li><strong>Nothing is sent on its own.</strong> A field only holds its answer in the block.
+The button that follows carries the reader's answers (<code>Label: value</code>, one
+per answered field) and only a press sends or fills the composer. A
+follow-up sends its own text verbatim; the <code>{}</code> caret marker is a <code>Button</code>'s
+<code>@ToComposer</code> rule and means nothing to a follow-up.</li></ul>
+<p>The focus and the answers are the entry's own state, keyed by a hash of the
+block's source, so a repaint, a resize, a relayout or a scrolled-away block
+does not lose them. <code>Alt+B</code> is a rebindable action (<code>tui.openui.focus</code>, see
+<code>docs/keybindings.md</code>); every other key belongs to the block while it is
+focused, except the quit chord, which always quits.</p>
+<h3 id="narrow-terminals">Narrow terminals<a class="prose-anchor" href="#narrow-terminals" aria-label="Link to this section">#</a></h3>
+<p>At 40 columns a block still shows every value: a tab strip drops its key
+legend, a table cell wraps, a step's details move under the step, a form's
+label column narrows and a wide label goes on its own row, an image gallery
+puts one tile per row (one row of up to three pictures once they load), a bar chart prints one row per label, and every row is
+measured in cells so a wide glyph cannot spill. No row is ever clipped: a tab's
+panel and an accordion's body wrap in the columns they have left after their
+indent, so a full row keeps its last word.</p>
+<h3 id="images-and-charts-in-a-terminal">Images and charts in a terminal<a class="prose-anchor" href="#images-and-charts-in-a-terminal" aria-label="Link to this section">#</a></h3>
+<p>While pictures are off, or before one has loaded, an image is a framed tile:
+its alt text on the rule, two rows of a colour picked from the image's own
+address, and every cell linked to the address — <code>Enter</code> opens it in the
+browser. With the default setting the tile is replaced by the real picture
+once you allow its site; see <a href="#pictures-in-replies">Pictures in replies</a>
+below. Unsafe schemes (<code>javascript:</code>, <code>file:</code>, <code>blob:</code>, SVG data URLs) never
+become a link; the alt text is shown instead.</p>
+<p>Every chart names itself: the plot's first row carries the component name at
+the right (the chart package paints it beside the agent's heading, or alone when
+there is none), and the table view paints the same tag over its numbers.</p>
+<p>Charts are drawn by <code>internal/tui2/widgets/chart</code>: eighth-block bars, braille
+lines and areas, points for a scatter, percentage bars for a pie and a table
+for a radar. A value the model wrote as <code>null</code> is a gap, never a zero. The
+corner tag names the chart, so an unlabelled plot still says what it is.</p>
+<h3 id="pictures-in-replies">Pictures in replies<a class="prose-anchor" href="#pictures-in-replies" aria-label="Link to this section">#</a></h3>
+<p>An OpenUI <code>Image</code> or <code>ImageGallery</code> can show its real picture in the
+transcript. Whether it loads is the <strong>Load images in replies</strong> setting (ask,
+on, off; ask by default) and the <strong>Allowed image sites</strong> list; the daemon
+fetches and cleans the picture. Both settings, the privacy reasons and the
+daemon's limits are in <a href="reply-pictures.html">Pictures in replies</a>. This section
+is what the terminal draws.</p>
+<p><strong>What a picture goes through.</strong> A picture is fetched only once its box is on
+screen (<code>PicturePlacements</code> in <code>internal/tui2/app/root_pictures.go</code>,
+<code>TestPicturesFetchOnlyWhatIsInView</code>). Until the answer comes it is the framed
+tile with <code>Loading…</code> in it. In ask mode, a picture whose site is not allowed
+yet is the tile with <strong>Load from &amp;lt;site&amp;gt;</strong> in it
+(<code>TestPictureAskTileNamesTheSiteAndHasABox</code> in
+<code>internal/tui2/widgets/markdown/picture_test.go</code>). A picture that fails for
+any reason goes back to the plain tile and is not retried on its own
+(<code>TestPictureFailureFallsBackToTheTile</code>, <code>TestRefusedApproveAsksAgainWithoutLooping</code>).
+With the setting off nothing is fetched and the tiles are drawn exactly as
+before (<code>TestPicturesOffKeepTheTile</code>, <code>TestPictureTilesUnchangedWhenTheAppAnswersTile</code>).</p>
+<p><strong>Size.</strong> A picture keeps its shape, is as wide as its block at most, and is
+at most 12 rows tall (<code>MaxPictureRows</code> in
+<code>internal/tui2/widgets/markdown/picture.go</code>,
+<code>TestPictureRowsAreBoundedAndRectangular</code>). Its caption is drawn under it. A
+gallery with loaded pictures is one row of up to three pictures side by side,
+each up to 24 columns wide; items past the third keep the framed tiles below
+it, so every image is still on screen and <code>Tab</code> still reaches each one
+(<code>imageGallery</code> in <code>internal/tui2/widgets/markdown/openui_content.go</code>,
+<code>TestPictureGalleryKeepsOneRow</code>, <code>TestPictureGalleryNarrowFitsAtLeastOne</code>).</p>
+<p><strong>How it is drawn.</strong> Under every loaded picture the terminal paints a preview
+in coloured half blocks (<code>▀</code>, two pixels per cell) made from the same PNG
+(<code>term.PictureRowsEnv</code> in <code>internal/tui2/term/halfblock.go</code>). On a terminal
+with a graphics protocol the real pixels are placed over that preview. The
+protocol is the one the startup probe found for the header logo, including
+the tmux rules and <code>YAZI_IMAGE_PROTOCOL</code> (see
+<a href="platforms.html#the-header-brand-mark">the header brand mark</a>):</p>
+<div class="prose-table"><table><thead><tr><th>Terminal</th><th>Loaded picture</th><th>Partly scrolled out or covered</th></tr></thead><tbody><tr><td>kitty graphics</td><td>real pixels</td><td>real pixels, cropped to the rows still visible</td></tr><tr><td>iTerm2 inline images</td><td>real pixels</td><td>half-block preview until it is wholly visible again</td></tr><tr><td>sixel, cell size known</td><td>real pixels</td><td>half-block preview until it is wholly visible again</td></tr><tr><td>sixel, cell size unknown</td><td>half-block preview</td><td>half-block preview</td></tr><tr><td>kitty or iTerm2 through tmux passthrough, fullscreen</td><td>real pixels, as above</td><td>as above</td></tr><tr><td>tmux passthrough, inline mode or pane position not yet known</td><td>half-block preview</td><td>half-block preview</td></tr><tr><td>colour, no graphics protocol</td><td>half-block preview</td><td>half-block preview, cut at the edge</td></tr><tr><td><code>NO_COLOR</code> set</td><td>the framed tile; nothing is fetched</td><td>the framed tile</td></tr></tbody></table></div>
+<p>The protocol choice is <code>pictureProtocol</code> in <code>internal/tui2/app/root_pictures.go</code>
+(sixel needs a measured cell size); the cropping rules are <code>term.Place</code>
+(<code>TestPlaceKittyCropsToTheClip</code>, <code>TestPlaceCellProtocolsAreWholeOnly</code> in
+<code>internal/tui2/term/place_test.go</code>); the lifecycles are
+<code>TestKittyReplyPictureLifecycle</code> and <code>TestCellProtocolReplyPictureLifecycle</code>;
+the fallback is <code>TestPictureHalfBlockFallback</code>; <code>NO_COLOR</code> is
+<code>picturesActive</code>, <code>TestPictureNoColor</code> and <code>TestPictureRowsEnvHonoursNoColor</code>.</p>
+<p><strong>Inside tmux.</strong> With <code>allow-passthrough on</code>, tmux hands a wrapped picture to
+the outer terminal at the outer terminal's cursor, which a cursor move sent to
+the pane does not reach. So each placement carries its own move inside the
+wrapper, to the pane's position on the outer terminal plus the picture's
+cell. The TUI asks tmux where the pane is (<code>tmux display-message</code>) at startup
+and again after every settled resize; until the answer arrives, if tmux cannot
+be asked, and in the inline (non-fullscreen) mode, whose rows on the outer
+terminal are unknown, pictures and the header mark show their half-block
+preview instead of guessing (<code>pixelsBlocked</code> and <code>placeAt</code>;
+<code>TestTmuxPassthroughPlacementMovesInsideTheWrapper</code>,
+<code>TestTmuxPassthroughWithoutAPaneOffsetPlacesNoPixels</code>). A sixel that tmux
+draws itself is unaffected.</p>
+<p>tmux also drops a passthrough, silently, while it is still catching up on a
+redraw of the pane (a burst of output to a slow client), and it never replays
+one. So inside tmux a kitty picture is sent whole with every placement: its
+pixels and the placement travel in one passthrough, on the frame it appears
+or moves (not on every frame), and arrive together or not at all. One that is
+dropped leaves the half-block preview under it showing until the picture next
+moves or scrolls; the preview cells are never cleared under a picture in tmux,
+the header mark's included. A picture too large for one passthrough (tmux
+reads at most 1 MiB) keeps its preview (<code>placeAtWith</code> in
+<code>internal/tui2/app/logo_place.go</code>; <code>TestTmuxKittyPlacementCarriesItsPixels</code>,
+<code>TestTmuxKittyPictureTooLargeKeepsItsPreview</code>,
+<code>TestTmuxPixelMarkKeepsItsHalfBlockCells</code>). A pane that moves without
+changing size (<code>swap-pane</code>) is noticed only at the next resize.</p>
+<p>A sixel or iTerm2 picture inside tmux (the header logo and reply pictures)
+also needs the frames around it written without a synchronized update.
+tmux 3.8 repaints, whole, every row a synchronized update touched once the
+update ends, and that repaint erases the outer terminal's pixels of a picture
+on those rows without drawing the picture again; it came back only with
+tmux's next full redraw (its status refresh). That was the logo vanishing on a
+mouse wheel over the start page, or on any repaint, and reappearing a few
+seconds later. Inside tmux those frames are therefore plain writes, which tmux
+batches for the outer terminal anyway; outside tmux, and for kitty inside it,
+every frame stays one synchronized update (<code>cellPictureInTmux</code> in
+<code>internal/tui2/app/loop.go</code>, <code>term.Options.NoSync</code>;
+<code>TestTmuxKeepsTheCellPictureOnAWheelOverTheStartPage</code>,
+<code>TestFramesStaySynchronizedOutsideTmuxAndForKitty</code>, against a terminal model
+that applies tmux 3.8's repaint rule; checked against a real tmux 3.8 with a
+foot-like sixel client).</p>
+<ul class="prose-list--rows"><li>At most six pictures are placed as pixels per screen, top to bottom; the
+rest show their half-block preview (<code>maxPlacedPictures</code>,
+<code>TestAtMostSixPicturesArePlaced</code>).</li><li>A picture is placed only on cells that still belong to it in the frame being
+drawn, so it never paints over the header, the composer, the footer or a
+dialog (<code>TestPicturesNeverPaintOverChromeOrAModal</code>).</li><li>A picture is written when it appears, moves or changes, not on every frame,
+and it waits for a window resize to settle
+(<code>internal/tui2/app/picture_place.go</code>,
+<code>TestReplyPicturesWaitForTheResizeToSettle</code>). Kitty pictures are removed
+before an editor hand-off and a screen switch
+(<code>TestEditorHandoffDeletesKittyPictures</code>,
+<code>TestScreenSwitchDeletesKittyPicturesBeforeTheSwitch</code>).</li><li>Fetched pictures are kept in memory for the open conversation (64 pictures,
+32 MiB) and dropped when you switch conversations or turn the setting off and on again
+(<code>pictureCacheEntries</code>, <code>pictureCacheBytes</code>, <code>syncPictureRows</code>).</li></ul>
+<p><strong>Keys and clicks.</strong> Focus a picture like any other block control (<code>Alt+B</code>,
+then <code>Tab</code>).</p>
+<div class="prose-table"><table><thead><tr><th>Gesture</th><th>On a picture</th><th>On a "Load from &amp;lt;site&amp;gt;" tile</th></tr></thead><tbody><tr><td><code>Enter</code> or <code>Space</code></td><td>opens the larger view</td><td>allows the site and loads the picture</td></tr><tr><td><code>o</code></td><td>opens the address in the browser</td><td>opens the address in the browser</td></tr><tr><td>click</td><td>opens the address in the browser</td><td>allows the site and loads the picture</td></tr></tbody></table></div>
+<p>The larger view is a panel the width of the screen with the picture fetched
+again at that size; it shows the caption and a hint naming the close key and <code>o open in browser</code>.
+<code>Esc</code> closes it, <code>o</code> opens the address, and a terminal resize fetches the
+right size again (<code>internal/tui2/app/root_picture_overlay.go</code>;
+<code>TestPictureOverlayEnterEscAndO</code>, <code>TestLargerViewRefetchesOnResize</code>).
+Turning pictures off closes it (<code>TestTurningPicturesOffClosesTheLargerView</code>).
+Only <code>http</code> and <code>https</code> addresses open in a browser; a <code>data:</code> picture does
+not (<code>browserURL</code>, <code>TestOpenUIImageClickNeverOpensADataURL</code>).</p>
+<p>A click counts only inside the picture's own box. The cells of a picture carry
+a private <code>yazi://picture/</code> link, and an agent can write that link into plain
+text too; a click on such text neither loads a site nor opens anything
+(<code>pictureAt</code>; <code>TestPictureClickOpensItsAddressAndForgedLinksDoNot</code>,
+<code>TestForgedPictureLinkToAnAskingPictureDoesNothing</code>). A press on <strong>Load from</strong>
+is the only way a site is allowed (<code>TestAskTileLoadsTheSiteAfterEnter</code>,
+<code>TestAskTileClickLoadsAndOOpens</code>). While the allowed sites are managed by
+home-manager there is no <strong>Load from</strong>: the tile is the plain one and <code>Enter</code>
+or a click opens the address (<code>TestManagedSitesShowThePlainTile</code>). Nothing a
+picture does is sent to the agent.</p>
+<p><strong>Not yet checked on a real screen.</strong> The protocol behaviour above is proven
+against recorded escape sequences in the tests. Checking it by eye in kitty,
+iTerm2, WezTerm, a sixel terminal and inside tmux is still to be done.</p>
+<h3 id="security-and-bounds">Security and bounds<a class="prose-anchor" href="#security-and-bounds" aria-label="Link to this section">#</a></h3>
+<p>A block is model output, so the terminal treats it as untrusted in both
+directions:</p>
+<ul class="prose-list--rows"><li><strong>A hostile block cannot exhaust the client.</strong> Component nesting is bounded in
+the parser (128 levels; a deeper reply falls back to its source instead of
+exhausting the stack), a block paints at most 400 rows, a table at most 200
+rows and 24 columns, one authored string is cut at 4,000 characters, a code
+body at 20,000, and a button's message at 4,096. Every list and group has its
+contract ceiling as well.</li><li><strong>Text is text.</strong> C0/C1 controls, DEL and the bidi/format controls
+(<code>U+202E</code> and its family) are removed before a cell is painted and before a
+value is copied, so a label cannot re-order the cells around it and a copied
+CSV cannot carry an override.</li><li><strong>A field is one line.</strong> A form's summary writes a newline as the two
+characters <code>\n</code>, so a value cannot forge an extra "System: …" line in the
+message the reader sends; two fields with one name are one answer, and the
+first is the one sent.</li><li><strong>State belongs to the reply.</strong> A block's key mixes the entry's identity into
+the hash of its source, so the same program sent twice has two state maps, and
+a click on the older reply cannot change the newer one's hidden answers.</li><li><strong>Only the renderer's gestures act.</strong> A <code>yazi://openui/</code> link changes state or
+copies something only when it names a control that entry actually painted, and
+a copy is the control's own source — never the URL's payload. Agent prose can
+contain such a URL; clicking one does nothing.</li><li><strong>Only web addresses open.</strong> Every open path — a markdown link, an image tile,
+a button, a sign-in — passes the same <code>http</code>/<code>https</code> check before a process is
+started, and an image is a link only for <code>http(s)</code> and base64 raster data URLs
+(never SVG).</li><li><strong>The keyboard belongs to one thing.</strong> A click in the draft or a panel opening
+ends a block's focus, so typing goes to the message and <code>Enter</code> sends it.</li></ul>
+<h3 id="what-proves-it">What proves it<a class="prose-anchor" href="#what-proves-it" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li><code>internal/tui2/widgets/markdown/openui_parity_test.go</code> — every component in
+<code>web/src/openui/library.ts</code> has a terminal renderer, one program per
+component renders at 80 and at 40 columns with its text on screen, and each
+chart's table view carries its values.</li><li><code>internal/tui2/app/openui_state_test.go</code> — a form's fields can all be worked
+with no effect and an empty composer; <code>Alt+B</code>/<code>Tab</code>/<code>Space</code>/<code>Enter</code>/<code>Esc</code>, a
+send button carrying the on-screen summary, a follow-up sending its text, a
+click ticking a box, quitting from a focused block, the answers surviving a
+relayout, a form's summary naming exactly what the screen shows (a select
+seeded by an item's value, a multiple choice by <code>defaultValue</code>, a range date,
+one line per field, a duplicate name once), identical blocks in two replies
+keeping separate answers, forged links doing nothing, only web addresses
+opening, the focus ending on a click in the draft or a panel, and the measured
+cost of a keypress in a large block.</li><li><code>internal/tui2/widgets/markdown/openui_security_test.go</code> — control
+characters become visible replacement characters, bidi overrides never reach a
+cell or a copied CSV, a follow-up sends its text verbatim, only safe image
+schemes become links, deeply nested replies fall back instead of crashing, a
+500-tag block and every other container stop at their bound, and a non-finite
+chart value never reaches the grid.</li><li><code>internal/tui2/app/picture_test.go</code>, <code>internal/tui2/widgets/markdown/picture_test.go</code>,
+<code>internal/tui2/term/place_test.go</code> and <code>internal/tui2/app/transcript/pictures_test.go</code>
+— pictures in replies: what is fetched and when, the ask tile, the cap of six,
+the per-protocol placement and cropping, the half-block fallback, <code>NO_COLOR</code>,
+the larger view, and clicks that count only inside a picture's box.</li><li><code>internal/tui2/render/clean_bidi_test.go</code> — the cell boundary strips the bidi
+and format controls and keeps a zero-width joiner intact.</li><li>Captures at 80 and 40 columns of one block holding every component were
+taken from the renderer for this change; the parity test is the regression
+net that keeps taking them.</li></ul>
+</section>
+<section class="prose-section"><h2 id="mermaid-fences">Mermaid fences<a class="prose-anchor" href="#mermaid-fences" aria-label="Link to this section">#</a></h2>
+<p>A <code>```mermaid</code> fenced block is handed to the diagram renderer
+(<code>internal/tui2/widgets/mermaid</code>). When it can lay the diagram out, the
+picture is drawn as preformatted box-drawing lines in the code-block style —
+unwrapped, and selectable like any code block. When the source cannot be
+rendered, the fence falls back to an ordinary code block, so the source is
+never hidden. The renderer supports flowcharts only and is capped at 400
+nodes and 2000 edges (<code>docs/mermaid.md</code> has the details).</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="reply-pictures.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Pictures in replies</span></a></li><li><a class="rel__item" href="platforms.html"><span class="rel__cat mono">Get started</span><span class="rel__title">Platforms and release builds</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="openui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Generative UI: OpenUI blocks</span></a></li><li><a class="rel__item" href="reply-pictures.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">Pictures in replies</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="tui-compaction.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Compaction in the terminal UI</span></a><a class="pager__link pager__link--next" href="mermaid.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Mermaid diagrams in the terminal</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#links" data-toc-link><span class="toc__n mono">01</span><span>Links</span></a></li><li class="toc__item toc__item--2"><a href="#markdown-tables" data-toc-link><span class="toc__n mono">02</span><span>Markdown tables</span></a></li><li class="toc__item toc__item--2"><a href="#openui-component-blocks" data-toc-link><span class="toc__n mono">03</span><span>OpenUI component blocks</span></a></li><li class="toc__item toc__item--2"><a href="#fill-in-buttons-tocomposer" data-toc-link><span class="toc__n mono">04</span><span>Fill-in buttons (@ToComposer)</span></a></li><li class="toc__item toc__item--2"><a href="#openui-tier-1-every-component-and-the-keyboard" data-toc-link><span class="toc__n mono">05</span><span>OpenUI tier 1: every component, and the keyboard</span></a></li><li class="toc__item toc__item--3"><a href="#reading-and-working-a-block" data-toc-link><span>Reading and working a block</span></a></li><li class="toc__item toc__item--3"><a href="#narrow-terminals" data-toc-link><span>Narrow terminals</span></a></li><li class="toc__item toc__item--3"><a href="#images-and-charts-in-a-terminal" data-toc-link><span>Images and charts in a terminal</span></a></li><li class="toc__item toc__item--3"><a href="#pictures-in-replies" data-toc-link><span>Pictures in replies</span></a></li><li class="toc__item toc__item--3"><a href="#security-and-bounds" data-toc-link><span>Security and bounds</span></a></li><li class="toc__item toc__item--3"><a href="#what-proves-it" data-toc-link><span>What proves it</span></a></li><li class="toc__item toc__item--2"><a href="#mermaid-fences" data-toc-link><span class="toc__n mono">06</span><span>Mermaid fences</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

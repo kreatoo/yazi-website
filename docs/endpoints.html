@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Endpoints: running a session on another machine — Yazi docs</title>
+<meta name="description" content="An endpoint is a machine a session can run on. There are two kinds." />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html" aria-current="page">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#run">Execution and safety</a>
+      </nav>
+      <h1 class="docs__title">Endpoints: running a session on another machine</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#run">Execution and safety</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>43 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>17</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/endpoints.md" rel="noopener">docs/endpoints.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#workspaces"><span class="toc__n mono">01</span><span>Workspaces</span></a></li><li class="toc__item toc__item--3"><a href="#the-endpointsworkspaces-answer"><span>The endpoints.workspaces answer</span></a></li><li class="toc__item toc__item--2"><a href="#progress-what-each-phase-means"><span class="toc__n mono">02</span><span>Progress: what each phase means</span></a></li><li class="toc__item toc__item--3"><a href="#cancelling-an-attempt"><span>Cancelling an attempt</span></a></li><li class="toc__item toc__item--2"><a href="#the-endpoint-agent-one-connection-per-endpoint"><span class="toc__n mono">03</span><span>The endpoint agent: one connection per endpoint</span></a></li><li class="toc__item toc__item--3"><a href="#when-the-agent-cannot-run"><span>When the agent cannot run</span></a></li><li class="toc__item toc__item--3"><a href="#tree-transfers-on-the-connection"><span>Tree transfers on the connection</span></a></li><li class="toc__item toc__item--2"><a href="#security-an-endpoint-value-is-never-an-ssh-option"><span class="toc__n mono">04</span><span>Security: an endpoint value is never an ssh option</span></a></li><li class="toc__item toc__item--2"><a href="#remote-paths-expand-on-the-endpoint"><span class="toc__n mono">05</span><span>Remote paths expand on the endpoint</span></a></li><li class="toc__item toc__item--2"><a href="#describing-an-endpoint-and-refusing-source"><span class="toc__n mono">06</span><span>Describing an endpoint and refusing source</span></a></li><li class="toc__item toc__item--2"><a href="#spawning-a-subagent-on-another-machine"><span class="toc__n mono">07</span><span>Spawning a subagent on another machine</span></a></li><li class="toc__item toc__item--3"><a href="#permission-to-run-on-another-machine"><span>Permission to run on another machine</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-child-is-told"><span>What the child is told</span></a></li><li class="toc__item toc__item--2"><a href="#switching-a-live-session"><span class="toc__n mono">08</span><span>Switching a live session</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-agent-may-send"><span class="toc__n mono">09</span><span>What the agent may send</span></a></li><li class="toc__item toc__item--3"><a href="#building-test-binaries-for-an-endpoint"><span>Building test binaries for an endpoint</span></a></li><li class="toc__item toc__item--2"><a href="#bringing-files-back"><span class="toc__n mono">10</span><span>Bringing files back</span></a></li><li class="toc__item toc__item--2"><a href="#yazi-endpoint-test-checks-four-things"><span class="toc__n mono">11</span><span>yazi endpoint test checks four things</span></a></li><li class="toc__item toc__item--2"><a href="#the-endpoint-daemon-commands-are-internal"><span class="toc__n mono">12</span><span>The endpoint daemon commands are internal</span></a></li><li class="toc__item toc__item--2"><a href="#terminal-ui"><span class="toc__n mono">13</span><span>Terminal UI</span></a></li><li class="toc__item toc__item--3"><a href="#describing-machines-in-settings"><span>Describing machines in Settings</span></a></li><li class="toc__item toc__item--3"><a href="#ctrle-the-endpoint-panel"><span>Ctrl+E: the endpoint panel</span></a></li><li class="toc__item toc__item--3"><a href="#connect-progress"><span>Connect progress</span></a></li><li class="toc__item toc__item--3"><a href="#with-an-older-daemon"><span>With an older daemon</span></a></li><li class="toc__item toc__item--2"><a href="#web-ui"><span class="toc__n mono">14</span><span>Web UI</span></a></li><li class="toc__item toc__item--3"><a href="#the-rail"><span>The rail</span></a></li><li class="toc__item toc__item--3"><a href="#the-endpoint-chip-and-its-progress"><span>The endpoint chip and its progress</span></a></li><li class="toc__item toc__item--3"><a href="#switching-endpoints-takes-as-long-as-it-takes"><span>Switching endpoints takes as long as it takes</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-web-cannot-do"><span>What the web cannot do</span></a></li><li class="toc__item toc__item--3"><a href="#choosing-the-default-endpoint"><span>Choosing the default endpoint</span></a></li><li class="toc__item toc__item--2"><a href="#speed-the-spawn-budgets"><span class="toc__n mono">15</span><span>Speed: the spawn budgets</span></a></li><li class="toc__item toc__item--3"><a href="#first-copy-and-live-switch"><span>First copy and live switch</span></a></li><li class="toc__item toc__item--2"><a href="#troubleshooting"><span class="toc__n mono">16</span><span>Troubleshooting</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-it"><span class="toc__n mono">17</span><span>What proves it</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>An <strong>endpoint</strong> is a machine a session can run on. There are two kinds:</p>
+<ul class="prose-list--rows"><li><code>local</code> - this computer. Every session starts here, and it always exists.</li><li>a <strong>named SSH endpoint</strong> - another machine you reach over ssh. The models,
+credentials, conversation history and session database stay on this computer;
+only the tools (bash, file reads and edits, the Python kernel) run over there.</li></ul>
+<p>That split is the point: the control plane never leaves your machine, so an
+endpoint that is unreachable costs you the tools, not the conversation.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># add a machine
+yazi endpoint add tulip rocky@tulip --remote-cwd /home/rocky/project
+
+# see what is registered, and which one new sessions use
+yazi endpoint list
+
+# check that it works before you rely on it
+yazi endpoint test tulip
+
+# make it the default for new sessions
+yazi endpoint set-default tulip</code></pre></div>
+<p>Endpoints live in <code>~/.config/yazi/endpoints.json</code>. You can read it, and the
+daemon validates it every time it loads it: an unknown field, a bad version, or
+a value that would be read as an ssh option is refused with a message rather
+than half-applied.</p>
+</div>
+<section class="prose-section"><h2 id="workspaces">Workspaces<a class="prose-anchor" href="#workspaces" aria-label="Link to this section">#</a></h2>
+<p>A <strong>workspace</strong> is a directory on an endpoint. It is not a new concept you have
+to maintain: the daemon merges two sources and de-duplicates them by path.</p>
+<ul class="prose-list--rows"><li><strong>registry</strong> - the endpoint's configured working directory (<code>--remote-cwd</code>,
+stored as <code>remote_cwd</code>). The local endpoint has none: this machine is not a
+directory.</li><li><strong>session</strong> - the distinct directories the endpoint's sessions work in. For a
+session on an SSH endpoint that is its directory <em>on that machine</em>; for a local
+session it is the session's own working directory.</li></ul>
+<p>So adding an endpoint with <code>--remote-cwd /srv/api</code> gives you <code>/srv/api</code> under
+that endpoint before anything runs there, and starting a session in
+<code>/srv/other</code> on the same endpoint adds a second workspace.</p>
+<p>Version 1 never scans a remote filesystem. A listing shows what the daemon
+already knows, which is why it is instant and why it works for an endpoint that
+is currently unreachable - the machine you are trying to diagnose is exactly the
+one you cannot list.</p>
+<p>One consequence worth knowing: a remote session's <em>local</em> working directory is
+where you launched yazi, not where the work happens. Clients group and title a
+remote session by its directory on the endpoint (<code>remote_cwd</code> in the roster),
+never by the local path.</p>
+<h3 id="the-endpointsworkspaces-answer">The <code>endpoints.workspaces</code> answer<a class="prose-anchor" href="#the-endpointsworkspaces-answer" aria-label="Link to this section">#</a></h3>
+<p>Clients read the tree from one daemon method:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{
+  &quot;default&quot;: &quot;local&quot;,
+  &quot;endpoints_error&quot;: &quot;&quot;,
+  &quot;endpoints&quot;: [
+    {
+      &quot;name&quot;: &quot;local&quot;,
+      &quot;type&quot;: &quot;local&quot;,
+      &quot;workspaces&quot;: [
+        { &quot;path&quot;: &quot;/home/you/project&quot;, &quot;source&quot;: &quot;session&quot;, &quot;sessions&quot;: 2, &quot;running&quot;: 1,
+          &quot;last_active_at&quot;: &quot;2026-11-09T21:14:03Z&quot; }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;tulip&quot;,
+      &quot;type&quot;: &quot;ssh&quot;,
+      &quot;target&quot;: &quot;rocky@tulip&quot;,
+      &quot;workspaces&quot;: [
+        { &quot;path&quot;: &quot;/srv/api&quot;, &quot;source&quot;: &quot;registry&quot;, &quot;sessions&quot;: 1, &quot;running&quot;: 1 }
+      ],
+      &quot;status&quot;: {
+        &quot;endpoint&quot;: &quot;tulip&quot;, &quot;attempt&quot;: &quot;9f3c...&quot;, &quot;phase&quot;: &quot;binary_upload&quot;,
+        &quot;message&quot;: &quot;uploading the runtime&quot;, &quot;done&quot;: 42188, &quot;total&quot;: 120000,
+        &quot;started_at&quot;: &quot;2026-11-09T21:14:01Z&quot;, &quot;updated_at&quot;: &quot;2026-11-09T21:14:04Z&quot;
+      }
+    }
+  ]
+}</code></pre></div>
+<p><code>local</code> is always present and always first; registered endpoints follow in name
+order, <strong>including ones with no sessions at all</strong>. That is what makes the header's
+"endpoints N total" a count of machines rather than a count of machines in use: a
+registry with three endpoints and one busy session says four, not one.</p>
+<p><code>endpoints_error</code> is set when the registry could not be read. The tree is still
+usable - local, plus whatever the sessions say - so a client shows the reason and
+keeps working instead of painting an empty registry as a fact.</p>
+</section>
+<section class="prose-section"><h2 id="progress-what-each-phase-means">Progress: what each phase means<a class="prose-anchor" href="#progress-what-each-phase-means" aria-label="Link to this section">#</a></h2>
+<p>Connecting to an endpoint is several steps, and each one is reported by name, so a
+client can show where a slow connect is stuck instead of a spinner.</p>
+<div class="prose-table"><table><thead><tr><th>Phase</th><th>What is happening</th><th>What a failure means</th></tr></thead><tbody><tr><td><code>ssh_connect</code></td><td>The first ssh to the endpoint: TCP, authentication, the multiplexing master.</td><td>The host is unreachable, or the key or port is wrong.</td></tr><tr><td><code>host_key</code></td><td>The host key check.</td><td>The key is not in <code>known_hosts</code> (a first connection), or it changed.</td></tr><tr><td><code>platform_probe</code></td><td>Asking the endpoint for its OS, architecture and home directory.</td><td>The endpoint cannot run a shell, or answers nonsense.</td></tr><tr><td><code>binary_build</code></td><td>Compiling the endpoint agent (or the runtime binary) for the endpoint's platform on this host.</td><td>No Go toolchain and no source checkout, or the cached agent cannot be built.</td></tr><tr><td><code>binary_upload</code></td><td>Copying that binary over, gzip-compressed for the agent. <code>done</code>/<code>total</code> are bytes.</td><td>The endpoint's state directory is not writable, or the link dropped.</td></tr><tr><td><code>binary_verify</code></td><td>Verifying the uploaded binary (the agent's sha in the handshake, or running the runtime once).</td><td>The upload was truncated, or the CPU cannot run it.</td></tr><tr><td><code>runtime_upload</code></td><td>Copying the Python runtime the kernel needs. <code>done</code>/<code>total</code> are bytes.</td><td>The state directory is not writable, or the disk is full.</td></tr><tr><td><code>sandbox_image</code></td><td>Preparing the sandbox image or container on the endpoint.</td><td>The image cannot be pulled or unpacked there.</td></tr><tr><td><code>daemon_start</code></td><td>Starting the endpoint daemon and waiting for it to answer.</td><td>The port is taken, or the daemon crashed (its log says why).</td></tr><tr><td><code>handshake</code></td><td>Authenticating to that daemon with the endpoint token.</td><td>The state directory was replaced, so the token does not match.</td></tr><tr><td><code>ready</code></td><td>The endpoint answers.</td><td>-</td></tr><tr><td><code>failed</code></td><td>The attempt ended. <code>message</code> is the error.</td><td>Read the message.</td></tr><tr><td><code>waiting_for_turn</code></td><td>A live session switch was queued because a turn is running.</td><td>It starts when the turn ends, or is dropped if cancelled.</td></tr><tr><td><code>stopping_processes</code></td><td>The switch is stopping the session's background processes on request.</td><td>A process could not be stopped; the switch did not run.</td></tr><tr><td><code>connect</code></td><td>A live switch is connecting to the target endpoint (the connection phases above are folded into this step).</td><td>The target is unreachable or its agent could not start.</td></tr><tr><td><code>sync</code></td><td>A live switch is copying the project to the target and reporting the file count and milliseconds.</td><td>The copy failed; the session stays where it was.</td></tr><tr><td><code>kernel</code></td><td>A live switch is building the new tools and kernel and restoring kernel state.</td><td>The new runtime could not be built.</td></tr><tr><td><code>done</code></td><td>A live switch completed.</td><td>-</td></tr></tbody></table></div>
+<p>Steps that do not apply are skipped, not reported empty: an endpoint with a
+pre-installed binary never reports <code>binary_build</code>, and a session that does not use
+the sandbox never reports <code>sandbox_image</code>. A live switch reports its own steps
+(<code>waiting_for_turn</code>, <code>stopping_processes</code>, <code>connect</code>, <code>sync</code>, <code>kernel</code>, <code>done</code>)
+with explicit <code>steps</code> entries (<code>name</code>, <code>files</code>, <code>ms</code>), so clients can paint the
+steps card with per-phase times.</p>
+<p>Byte progress (<code>binary_upload</code>, <code>runtime_upload</code>) is reported at most every 250 ms,
+so a fast upload does not flood every connected client, and the last report of a
+stream carries the full size so a bar lands on 100% instead of stopping wherever
+the last interval fell.</p>
+<p>One attempt belongs to one endpoint, not to a session, so every connected client
+sees it. Progress reaches a client two ways:</p>
+<ul class="prose-list--rows"><li>the daemon broadcasts <strong><code>endpoint.progress</code></strong> on every phase change, with one
+status object as its payload;</li><li>a client that attached mid-connect asks <strong><code>endpoint.status</code></strong>
+(<code>{&quot;endpoint&quot;: &quot;tulip&quot;}</code> to narrow it, <code>{}</code> for all of them) and gets the latest
+status per endpoint for any attempt in the last ten minutes.</li></ul>
+<p>The terminal UI receives the broadcast through its daemon connection
+(<code>internal/connection</code> <code>deliverGlobalEvent</code>), like the web UI does through its
+bridge. Until that forwarding existed the terminal dropped the broadcast and its
+activity line only showed what its <code>endpoint.status</code> read returned when it
+attached, so a connect started after that showed no live phase or byte progress. Pinned by
+<code>TestGlobalBroadcastsReachTheSubscriber/endpoint.progress</code>
+(<code>internal/connection/global_event_test.go</code>) and <code>TestIngestEndpointProgressEvent</code>
+(<code>internal/tui2/host/endpoint_progress_ingest_test.go</code>).</p>
+<h3 id="cancelling-an-attempt">Cancelling an attempt<a class="prose-anchor" href="#cancelling-an-attempt" aria-label="Link to this section">#</a></h3>
+<p><strong><code>endpoint.cancel</code></strong> takes <code>{&quot;endpoint&quot;: &quot;...&quot;, &quot;attempt&quot;: &quot;...&quot;}</code> and answers
+<code>{&quot;cancelled&quot;: true}</code> when it stopped the attempt. The attempt ends with phase
+<code>failed</code> and the error <code>cancelled</code>, and the ssh or upload it was in the middle of
+is cancelled with it.</p>
+<p>The attempt id matters: a client that read a status ten seconds ago and cancels
+with a stale id gets <code>{&quot;cancelled&quot;: false}</code> rather than stopping the newer attempt
+that has since replaced it. <code>false</code> is not an error - the attempt may have
+finished, or been replaced.</p>
+<p>Cancelling is a user action, so it is <code>user-only</code> on the plugin surface: a plugin
+holding <code>sessions:write</code> cannot stop your connection attempt, and only an explicit
+full-access (<code>unsafe</code>) grant reaches it. The two reads beside it -
+<code>endpoints.workspaces</code> and <code>endpoint.status</code> - are client-shaped reads a plugin
+may make under <code>unsafe</code>, gated by <code>sessions:read</code>.</p>
+</section>
+<section class="prose-section"><h2 id="the-endpoint-agent-one-connection-per-endpoint">The endpoint agent: one connection per endpoint<a class="prose-anchor" href="#the-endpoint-agent-one-connection-per-endpoint" aria-label="Link to this section">#</a></h2>
+<p>Sessions on a remote endpoint run through <strong>one persistent connection</strong> to a
+small <code>yazi-agent</code> process on that machine, shared by every session, subagent and
+tool that uses the endpoint. The local daemon starts it on demand; you do not
+install anything by hand.</p>
+<ul class="prose-list--rows"><li><strong>One ssh exec on the warm path.</strong> The daemon runs
+<code>ssh -T -o BatchMode=yes ... -- &lt;target&gt; &#x27;&lt;connect command&gt;&#x27;</code>. The remote
+command checks for <code>&lt;state-dir&gt;/agent/yazi-agent-&lt;sha&gt;</code>, execs it in <code>connect</code>
+mode, or prints <code>YAZI_AGENT_MISSING</code> so the daemon can install it. Every tool
+call after that is a frame on the open connection: no ssh process and no
+<code>python3</code> per call. <code>bash</code> output streams as it is produced, so the first
+byte reaches the tool before the command exits.</li><li><strong>Install once, cached locally.</strong> When the binary is missing (or is a
+different protocol version), the daemon probes <code>uname -s -m</code> and <code>$HOME</code> in one
+ssh call, cross-builds <code>yazi-agent</code> for that OS/architecture into
+<code>&lt;local-state&gt;/agents/&lt;os&gt;-&lt;arch&gt;/&lt;build-key&gt;/yazi-agent</code> (the key is this
+yazi's VCS revision, modified flag and Go version, so a cache hit builds
+nothing), and uploads it gzip-compressed in one ssh call: the archive goes to
+<code>yazi-agent-&lt;sha&gt;.tmp</code>, is fsynced, <code>chmod 700</code>, and renamed into place.
+Older agent binaries are pruned once no running process references them.</li><li><strong>The agent owns processes and kernels.</strong> A command keeps running across a
+dropped tunnel; the daemon reconnects with backoff (0.2, 0.5, 1, 2, then 5 s)
+and re-attaches to open process streams with <code>proc.attach</code> from their last
+byte offset. Other in-flight calls fail with "connection to <code>&lt;endpoint&gt;</code> was
+lost" rather than retrying a write or an edit that may already have run.</li><li><strong>The Python runtime is checked by hash.</strong> <code>rt.ensure</code> asks the agent whether
+the runtime for the current hash is unpacked; present is one round trip, and
+only when absent does the compressed archive cross the wire.</li><li><strong>Warm and idle.</strong> A connection stays up while it is used and closes after 15
+minutes idle. The daemon pre-warms the registry's default remote endpoint when
+it starts. <code>endpoint.warm</code> (<code>{&quot;endpoint&quot;: &quot;tulip&quot;}</code> or
+<code>{&quot;endpoint&quot;: &quot;tulip&quot;, &quot;kernel&quot;: true}</code>) opens or reuses the connection
+explicitly; with <code>kernel: true</code> it also ensures the Python runtime and a
+ready pooled kernel on the endpoint. Endpoint values are still validated as
+before, and the agent token never leaves the endpoint.</li></ul>
+<h3 id="when-the-agent-cannot-run">When the agent cannot run<a class="prose-anchor" href="#when-the-agent-cannot-run" aria-label="Link to this section">#</a></h3>
+<p>If the agent cannot be installed or run - an unsupported platform, a state
+directory that is not writable, a unix socket path too long for the system, a
+<code>noexec</code> mount - the endpoint falls back to the older per-call ssh tools for
+that session. It keeps working, and <code>endpoint.status</code> carries
+<code>agent unavailable: &lt;reason&gt;</code> on the ready phase so you can see why the faster
+path was not used. The unavailable answer is cached briefly (one minute) so a
+fallback session does not re-probe the endpoint on every tool call.</p>
+<h3 id="tree-transfers-on-the-connection">Tree transfers on the connection<a class="prose-anchor" href="#tree-transfers-on-the-connection" aria-label="Link to this section">#</a></h3>
+<p>The same endpoint connection carries directory trees, for the agent's
+<code>send=&quot;project&quot;</code> and <code>send=[paths]</code> options and for <code>bring_back</code>. Three wire
+methods sit beside the file and process tools: <code>fs.manifest</code> (a recursive
+listing, with SHA-256 hashes when asked), <code>fs.put_tree</code> (a tar stream in, with
+deletions applied first and the folder created when missing) and <code>fs.get_tree</code>
+(a tar stream out, capped by bytes). They are available only on an agent whose
+hello advertises the <code>tree</code> capability; a client that calls one on an older
+agent gets a clear <code>endpointconn.ErrNoTreeCapability</code>, and the pool replaces the
+old agent on the next reconnect. Compression is per DATA frame on the existing
+streams (<code>z: true</code>), and data flows through the existing flow control rather
+than being buffered whole. Confinement rules match the other file tools: paths
+are relative and cleaned, nothing outside the root, and symlinks are never
+followed.</p>
+</section>
+<section class="prose-section"><h2 id="security-an-endpoint-value-is-never-an-ssh-option">Security: an endpoint value is never an ssh option<a class="prose-anchor" href="#security-an-endpoint-value-is-never-an-ssh-option" aria-label="Link to this section">#</a></h2>
+<p>Every value that reaches ssh as an argument is validated before it is used, because
+ssh reads a bare argument starting with <code>-</code> as an option:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># refused: this would run `touch /tmp/pwned` on YOUR machine, before any connection
+yazi endpoint add evil &#x27;-oProxyCommand=touch /tmp/pwned&#x27;</code></pre></div>
+<p>The rule covers the SSH target, the identity file, the <code>known_hosts</code> file and the
+remote binary, and it is one validator shared by the CLI, the store and the web
+bridge, so a value cannot get in through one door that another refuses. The
+registry file is checked on load as well, so hand-editing one in does not work
+either. On top of that, every ssh invocation puts <code>--</code> before the destination, so
+the argv itself cannot express the bug.</p>
+<p>A target must look like <code>user@host</code>: letters, digits, <code>.</code>, <code>_</code>, <code>-</code>, <code>:</code> and
+bracketed IPv6, with an optional <code>user@</code> prefix. Anything else - spaces, quotes,
+shell punctuation - is refused with a message naming the rule.</p>
+</section>
+<section class="prose-section"><h2 id="remote-paths-expand-on-the-endpoint">Remote paths expand on the endpoint<a class="prose-anchor" href="#remote-paths-expand-on-the-endpoint" aria-label="Link to this section">#</a></h2>
+<p>A remote state directory or working directory may start with <code>~</code> or <code>$HOME</code>, and it
+expands <strong>on the endpoint</strong>, not here:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi endpoint add tulip rocky@tulip --remote-state-dir &#x27;~/.local/state/yazi&#x27;</code></pre></div>
+<p>The default is <code>~/.local/state/yazi</code> on the endpoint. Only the home prefix expands:
+the rest of the path is quoted, so a directory whose name contains <code>$(...)</code> or a
+quote stays a directory name and never becomes shell code. The endpoint's own
+Python programs expand <code>~</code> and not <code>$HOME</code>, so a <code>$HOME/...</code> value is normalized to
+<code>~/...</code> before it is handed over.</p>
+</section>
+<section class="prose-section"><h2 id="describing-an-endpoint-and-refusing-source">Describing an endpoint and refusing source<a class="prose-anchor" href="#describing-an-endpoint-and-refusing-source" aria-label="Link to this section">#</a></h2>
+<p>Every endpoint can carry a short description, such as "work mac" or "build
+server with GPU", so you and the agent can tell the machines apart. An endpoint
+can also be marked <strong>Never send source</strong>: the daemon then refuses a project copy
+or a tracked source file for that endpoint, while binaries, testdata and
+untracked build output remain allowed.</p>
+<p>From the CLI:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi endpoint add tulip rocky@tulip --description &quot;build server&quot; --no-source
+yazi endpoint edit tulip --description &quot;build server with GPU&quot;
+yazi endpoint edit tulip --no-source
+yazi endpoint edit tulip --allow-source
+yazi endpoint list
+yazi endpoint show tulip</code></pre></div>
+<p><code>yazi endpoint list</code> prints each endpoint's description and adds
+<code>never send source</code> to a marked row. <code>yazi endpoint show &lt;name&gt;</code> prints the
+description and <code>never send source: true|false</code>, plus the endpoint's other
+fields. Both accept <code>--json</code>, which carries the same values under
+<code>description</code> and <code>no_source</code>. <code>yazi endpoint edit --description &quot;&quot;</code> clears a
+description; <code>--no-source</code> and <code>--allow-source</code> are mutually exclusive.</p>
+<p>In the web chat, open Settings &gt; Endpoints: the add/edit form has a
+<strong>Description (optional)</strong> field, the row menu has a <strong>Never send source</strong>
+check item, and a marked row shows a small <code>no source</code> tag. The TUI shows the
+same description and no-source marker in Settings &gt; Endpoints.</p>
+<p>The two fields are stored in <code>endpoints.json</code> as <code>description</code> and
+<code>no_source</code>. A description is trimmed and limited to 120 characters; control
+characters are refused. The same validation runs for the CLI, the web chat, the
+TUI and a hand-edited registry file.</p>
+<p>The description is also returned to the agent with the endpoint list, so the
+agent can map a phrase like "the work mac" to a registered endpoint and ask when
+a phrase is ambiguous. The <strong>Never send source</strong> rule is enforced by the daemon
+for spawned children and live session switches: a project send and tracked source
+files are refused. Switching a session to an endpoint marked <strong>Never send source</strong>
+without an explicit <code>remote_cwd</code> is refused with <code>&quot;&lt;name&gt; never receives source; switch with an explicit remote folder or not at all&quot;</code>; choose a folder explicitly
+to use that machine without copying the project there.</p>
+</section>
+<section class="prose-section"><h2 id="spawning-a-subagent-on-another-machine">Spawning a subagent on another machine<a class="prose-anchor" href="#spawning-a-subagent-on-another-machine" aria-label="Link to this section">#</a></h2>
+<p>The agent can put a subagent on a registered endpoint with
+<code>await rlm.spawn(prompt, name=..., endpoint=&quot;tulip&quot;, ...)</code>, and it can ask what
+machines exist with <code>await rlm.endpoints()</code>:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>[{&quot;name&quot;: &quot;tulip&quot;, &quot;description&quot;: &quot;build server&quot;, &quot;os&quot;: &quot;linux&quot;, &quot;arch&quot;: &quot;amd64&quot;,
+  &quot;status&quot;: &quot;warm&quot;, &quot;default&quot;: true, &quot;no_source&quot;: true, &quot;folders&quot;: [&quot;/srv/api&quot;]}]</code></pre></div>
+<ul class="prose-list--rows"><li><code>status</code> is <code>warm</code> (a live pooled connection with no error), <code>cold</code>
+(registered but not connected), <code>offline</code> (the last connect attempt failed or
+the connection has an error) or <code>unknown</code> (the registry could not be read, or
+a session names an endpoint the registry lacks). <code>local</code> is always <code>warm</code>.</li><li><code>os</code> and <code>arch</code> come from the last successful handshake (<code>endpointconn.Hello</code>),
+stored under <code>&lt;state&gt;/endpoints/probes.json</code>, so the list never opens a
+connection. <code>folders</code> is the endpoint's configured <code>remote_cwd</code> plus the
+folders sessions on it work in.</li><li>The system prompt lists the registered endpoints, their descriptions and
+known platforms, the default, and the rule of thumb below whenever at least
+one endpoint is registered (one short section, kept under about a dozen
+lines). <code>rlm.endpoints()</code> is the live source of status and folders.</li></ul>
+<p>Besides <code>endpoint</code> and <code>remote_cwd</code>, <code>agent.spawn</code> takes <code>send</code> (<code>&quot;none&quot;</code> -
+the default - <code>&quot;project&quot;</code>, or a list of local paths) and <code>bring_back</code> (a list of
+paths to copy back when the child finishes). The result names where the child
+runs:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{&quot;session_id&quot;: &quot;…&quot;, &quot;name&quot;: &quot;tests&quot;, &quot;depth&quot;: 1, &quot;endpoint&quot;: &quot;tulip&quot;,
+ &quot;remote_cwd&quot;: &quot;/home/rocky/yazi-projects/api-3f9a1c2b&quot;,
+ &quot;sent&quot;: {&quot;files&quot;: 14, &quot;bytes&quot;: 48213, &quot;unchanged&quot;: 0, &quot;deleted&quot;: 0, &quot;elapsed_ms&quot;: 64}}</code></pre></div>
+<p>The folder is chosen in this order (<code>internal/app/agent_endpoint.go</code>):</p>
+<ol><li><code>remote_cwd</code>, validated through the pooled endpoint agent (<code>Conn.ResolveDir</code>,
+behind the <code>resolve</code> capability) and cached per connection generation; without
+a warm agent it falls back to <code>endpoints.ResolveRemoteCWD</code>;</li><li>for <code>send=&quot;project&quot;</code>, <code>~/yazi-projects/&lt;local folder name&gt;-&lt;path hash&gt;</code>, so
+two projects with the same name never share one remote folder;</li><li>for a <code>send</code> list, <code>~/yazi-projects/.scratch/&lt;child id&gt;</code>;</li><li>otherwise the endpoint's default (its configured <code>remote_cwd</code>, else its home
+directory for an unsandboxed child), the same rule a session uses.</li></ol>
+<p><code>agent.spawn</code> waits for the endpoint's warm connection (<code>pool.Get</code>) rather than
+starting a new one, and the child inherits the parent's endpoint when <code>endpoint</code>
+is omitted (<code>&quot;local&quot;</code> means this computer). Several children on different
+endpoints run in parallel: each endpoint has its own connection and its own
+folder, and nothing in the spawn path holds a lock across endpoints
+(<code>TestAgentSpawnParallelOnTwoEndpoints</code>).</p>
+<h3 id="permission-to-run-on-another-machine">Permission to run on another machine<a class="prose-anchor" href="#permission-to-run-on-another-machine" aria-label="Link to this section">#</a></h3>
+<p>When the child's endpoint differs from the parent's, the daemon asks for the
+new <code>endpoint</code> permission with the endpoint name as its resource
+(<code>internal/app/agent_endpoint.go</code>, <code>authorizeEndpointSpawn</code>). That includes a
+child running on a remote endpoint that asks for <code>endpoint=&quot;local&quot;</code>: a machine
+cannot reach this computer's files without the same approval, with the resource
+<code>local</code> (<code>TestRemoteChildNeedsApprovalToSpawnOnLocal</code>). The check is on the
+daemon side, so it applies to unsandboxed sessions too, and it is configurable
+for once, session, project or global scope like every other permission
+(<code>internal/permission/permission.go</code>). The request is raised and waited for the
+same way a treg spend confirmation is (<code>confirmTregCharge</code>), so both clients
+show their existing permission prompt: <strong>Run subagent &lt;child&gt; on &lt;endpoint&gt;</strong>,
+with the child's name in <code>Operation[&quot;child&quot;]</code> and <code>AgentName</code>, and a one-line
+send summary in the reason (<code>will send: nothing</code>, <code>will send: the project (N files)</code>, or <code>will send: N paths: a, b, c</code>). A prompt raised by a child or
+grandchild is answerable on the attached ancestor session. Deny, or no answer,
+fails the spawn with a message naming the endpoint and no child is created. If
+the spawn was already cancelled when the user answers, the decision notice says
+the spawn was not retried and to call <code>rlm.spawn</code> again, rather than claiming
+the sandbox was updated (<code>TestEndpointPromptNoticeAfterCancel</code>). A plugin caller
+that passes <code>endpoint</code> (or a remote folder, <code>send</code> or <code>bring_back</code>) is refused
+before any of that (<code>TestPluginCannotChooseAnEndpointInSpawn</code>).</p>
+<p>Grants are keyed by the endpoint <strong>name</strong> (the permission resource, and
+<code>endpoint</code> for a remote child coming back to <code>local</code>). Re-pointing a name in
+<code>endpoints.json</code> at another host keeps the grants made for that name; remove or
+deny the grant if the machine behind a name changes.</p>
+<h3 id="what-the-child-is-told">What the child is told<a class="prose-anchor" href="#what-the-child-is-told" aria-label="Link to this section">#</a></h3>
+<p>A short preamble is prepended to the child's prompt: the machine name, its
+description and OS/arch, the folder; how many files and bytes it received, or
+that nothing was sent; which of <code>sh</code>, <code>git</code>, <code>go</code>, <code>python3</code>, <code>node</code>, <code>bun</code> are
+present and which are missing (from <code>sys.info</code>); and the instruction to name the
+machine in its report and to say which tool is missing when the work needs one.
+<code>agent.list</code>, <code>agent.status</code>, <code>agent.collect</code>, the completion notices and
+<code>agents.view</code> all carry the child's <code>endpoint</code> and <code>remote_cwd</code>
+(<code>TestUnapprovedEndpointSpawnAsksAndApprovedOneRuns</code>,
+<code>TestAgentChildToolRunsOnEndpoint</code>). Endpoint and copy failures that reach the
+model, <code>agent.collect</code> or a notice are the endpoint name plus a classified
+reason (<code>unreachable</code>, <code>authentication failed</code>, <code>host key mismatch</code>, <code>not enough space</code>, a refusal by rule, <code>too large for the copy limit</code>, <code>timed out</code>,
+<code>agent outdated</code>); raw transport stderr (identity paths, hosts) goes only to
+the daemon log with the session id (<code>TestAgentSpawnProjectsRawEndpointError</code>,
+<code>TestAgentBringBackErrorIsProjected</code>).</p>
+</section>
+<section class="prose-section"><h2 id="switching-a-live-session">Switching a live session<a class="prose-anchor" href="#switching-a-live-session" aria-label="Link to this section">#</a></h2>
+<p>A session can move between <code>local</code> and a registered SSH endpoint through
+<code>session.settings</code> with <code>execution_endpoint</code> (and optionally <code>remote_cwd</code> or
+<code>stop_processes</code>). The conversation, model and credentials stay on this
+computer; only the tools and the Python kernel move. A switch is reported as an
+<code>endpoint.progress</code> attempt with the steps <code>waiting_for_turn</code>,
+<code>stopping_processes</code>, <code>connect</code>, <code>sync</code>, <code>kernel</code> and <code>done</code>, and each phase
+carries its elapsed milliseconds (and the sync file count) so clients can paint
+the steps card.</p>
+<ul class="prose-list--rows"><li><strong>Background processes.</strong> If the session has running background processes,
+the first request answers <code>{&quot;switch&quot;: &quot;needs_confirmation&quot;, &quot;running&quot;: [{&quot;id&quot;, &quot;command&quot;}], &quot;count&quot;: N}</code> and leaves the session where it is. Resend with
+<code>&quot;stop_processes&quot;: true</code> to stop them through the normal process kill path and
+complete the switch. A failed switch leaves the previous process manager,
+tools, preferences and pairing working (<code>TestFailedEndpointSwitchLeavesAWorkingProcessManager</code>,
+<code>TestFailedEndpointSwapRollsBackPreferences</code>).</li><li><strong>During a running turn.</strong> A switch requested while a turn is running is
+queued: the answer is <code>{&quot;switch&quot;: &quot;queued&quot;}</code>, the attempt reports
+<code>waiting_for_turn</code>, and the switch is applied once the turn ends. A newer
+switch request replaces the queued one only after validation/confirmation and
+waits for the replaced attempt to exit (<code>TestQueuedSwitchIsReplacedByNewerRequest</code>);
+<code>endpoint.cancel</code> drops it without changing the session
+(<code>TestEndpointCancelDropsQueuedSwitch</code>).</li><li><strong>Moving to an endpoint with no folder configured.</strong> When neither the session
+nor the endpoint has a <code>remote_cwd</code>, the session uses the project folder
+<code>~/yazi-projects/&lt;local folder name&gt;-&lt;path hash&gt;</code> on the endpoint (the same
+folder rule a spawned child uses). The daemon copies the project there with
+<code>projectcopy.SyncProject</code>, reporting <code>sync</code> with the file count and
+milliseconds, then turns on two-way project sync and swaps the tools and
+kernel. An explicit <code>remote_cwd</code> (on the request or the endpoint) switches to
+that folder without copying the project.</li><li><strong>Two-way sync while paired.</strong> A paired session keeps the local project and
+the endpoint folder in sync through <code>internal/projectsync</code>. Before every tool
+call on the endpoint the daemon flushes local changes to the endpoint, and
+after it flushes and refreshes endpoint changes back, so the model's edit is
+visible in the local working copy and a remote test build is visible locally
+without a manual copy. The daemon calls <code>Syncer.Refresh(ctx)</code> after each
+remote tool call so the tool's own 200 ms-debounced remote writes are pulled
+without waiting for a watch batch; <code>Flush</code> keeps its fast no-change path (no
+remote round trip when neither watcher saw a change). Each call is bounded by
+a timeout, and the sync runs without holding the daemon's service lock.
+Pairing state is keyed by endpoint, local folder and remote folder (not
+session), locked with <code>&lt;state&gt;/projectsync/&lt;hash&gt;.lock</code>; a second live <code>Open</code>
+gets <code>ErrInUse</code>. The daemon shares one syncer per key and serializes the
+initial copy. Each session gets a durable marker under
+<code>&lt;state&gt;/sync-pairings/</code> and the syncer's own base under
+<code>&lt;state&gt;/projectsync/</code>; after a daemon restart or a runtime replacement the
+pairing is reopened from the persisted base rather than copying everything
+again.</li><li><strong>Modify/delete.</strong> If one side edits a file while the other deletes it, the
+edited copy wins and is restored on both sides; it is not a conflict. A
+conflict is only when both sides changed the same path to different content.</li><li><strong>Switching back.</strong> A live switch finishes the old pairing after the new
+runtime and preferences commit: <code>Syncer.Finish</code> runs a final reconcile so
+remote changes are applied locally, removes the persisted pairing state and
+marker once the last session releases it, and writes the new pairing marker
+only afterwards. A failed switch before that commit leaves the old endpoint,
+tools and pairing working. If finalizing the old pairing fails after the swap
+committed, the switch stays committed: the new tools and pairing keep
+working, the failure is logged with the session id, and the old base (and the
+old marker when no new pairing marker replaced it) stays for a later recovery
+attempt (<code>TestFinishFailureAfterSwapKeepsNewToolState</code>,
+<code>TestFailedEndpointSwapRollsBackPreferences</code>). A sandboxed switch does the
+same after its replacement runtime activates successfully; an activation
+failure restores the preferences, old marker/base and old runtime
+(<code>TestSandboxSwitchActivationFailureRestoresOldPairing</code>). An inactive or
+suspended session settles its old pairing before copying or writing the new
+marker, restoring the old marker/base if preparation or the preference commit
+fails (<code>TestInactiveRemoteToRemoteSwitchSettlesOldPairingBeforeCopy</code>). Deleting
+a session removes its marker and, when no other session shares the pairing,
+the projectsync base file. Concurrent activations for one pairing serialize
+and share one syncer (<code>TestConcurrentActivationsShareOnePairing</code>).</li><li><strong>Status and conflicts.</strong> The session event <code>sync_status</code> carries <code>session_id</code>,
+<code>state</code>, <code>done</code>, <code>total</code>, <code>conflicts</code> and <code>error</code> (<code>in_sync</code>, <code>syncing</code>,
+<code>conflict</code>, <code>error</code>, <code>paused</code>); snapshots and <code>session.status</code> also include
+the current <code>sync_status</code>, and closing the pairing (switch back, suspend,
+stop) publishes <code>state: &quot;idle&quot;</code>. Sync transport failures reach the model,
+events and user as the classified endpoint message; raw errors stay in the
+daemon log with the endpoint and session ids.</li><li><strong>Conflict copies and Compare.</strong> A conflict keeps both versions: <code>&lt;path&gt;</code> and
+the first free <code>&lt;path&gt;.&lt;endpoint&gt;</code> (or <code>.2</code>, <code>.3</code>, ...), never overwriting an
+existing or previous copy; <code>Resolve</code> applies the chosen version to both sides
+and deletes the other copy. If a chosen copy is missing locally, sync recovers
+it from the remote; if both sides lack it, <code>Resolve</code> reports a copy-missing
+error and the conflict stays resolvable. The model receives a notice reading
+<code>Sync conflict on &lt;path&gt;: both sides changed it. Kept both: &lt;local copy&gt; (this computer) and &lt;remote copy&gt;. Ask the user which to keep, or merge them.</code>,
+and the user chooses with the user-only method <code>session.sync_resolve</code>
+(<code>{&quot;session_id&quot;, &quot;path&quot;, &quot;keep&quot;: &quot;local&quot;|&quot;remote&quot;}</code>). The user's Compare
+dialog calls the user-only <code>session.sync_compare</code> (<code>{&quot;session_id&quot;, &quot;path&quot;}</code>),
+which returns <code>path</code>, <code>local_copy</code>, <code>remote_copy</code>, <code>local_text</code>, <code>remote_text</code>
+and <code>truncated</code>; each copy is capped at 256 KiB, and a binary copy (NUL or
+invalid UTF-8) returns empty text with <code>local_binary</code> or <code>remote_binary</code> set
+(<code>binary</code> is also set when both sides are binary). Plugins cannot call either method; the user's own client can.</li><li><strong>The moved notice.</strong> After a completed switch the transcript gets an
+<code>endpoint_switch</code> notice with <code>{from, to, folder, children_elsewhere, names}</code>
+and the text <code>Moved to &lt;endpoint&gt; · &lt;folder&gt; · N subagents stay on this computer</code> when subagents were left on another endpoint. Existing children stay
+where they are; new children inherit the parent's new endpoint. The technical
+work lives in <code>internal/app/session_settings.go</code>, <code>internal/app/e4_switch.go</code>,
+<code>internal/app/e4_sync.go</code>, <code>internal/app/e4_compare.go</code> and
+<code>internal/app/e4_resolve.go</code>.</li></ul>
+</section>
+<section class="prose-section"><h2 id="what-the-agent-may-send">What the agent may send<a class="prose-anchor" href="#what-the-agent-may-send" aria-label="Link to this section">#</a></h2>
+<p><code>send</code> is the agent's decision, and the docstrings of <code>rlm.spawn</code>,
+<code>rlm.endpoints</code> and <code>rlm.build_tests</code> plus the system prompt carry the rule of
+thumb:</p>
+<ul><li><strong>build or edit source there</strong> -&gt; <code>send=&quot;project&quot;</code>;</li><li><strong>only run or test</strong> -&gt; build locally for the endpoint's OS/arch with
+<code>await rlm.build_tests(endpoint)</code> and <code>send=[paths]</code>: the returned test
+binaries plus their <code>testdata</code>;</li><li><strong>nothing needed</strong> -&gt; <code>send=&quot;none&quot;</code>, the default.</li></ul>
+<p>An ambiguous machine phrase should make the agent ask the user rather than
+guess; the docstring says so explicitly.</p>
+<h3 id="building-test-binaries-for-an-endpoint">Building test binaries for an endpoint<a class="prose-anchor" href="#building-test-binaries-for-an-endpoint" aria-label="Link to this section">#</a></h3>
+<p>For "only run or test on that machine", the agent calls the host method
+<code>agent.build_tests</code> through <code>await rlm.build_tests(endpoint, packages)</code> (Python
+facade next to <code>rlm.endpoints</code>). It cross-builds Go test binaries for the
+endpoint's OS/arch on this machine, caches them, and returns the absolute paths
+to pass to <code>rlm.spawn(..., endpoint=..., send=[paths])</code>:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>built = await rlm.build_tests(&quot;tulip&quot;, [&quot;./internal/foo&quot;])
+paths = []
+for b in built[&quot;binaries&quot;]:
+    paths.append(b[&quot;path&quot;])
+    if b[&quot;testdata&quot;]:
+        paths.append(b[&quot;testdata&quot;])
+await rlm.spawn(prompt, name=&quot;tests&quot;, endpoint=&quot;tulip&quot;, send=paths)</code></pre></div>
+<p><code>packages</code> is a list of Go package patterns relative to the session's project
+folder; when omitted, the daemon runs <code>git status</code> and builds only the packages
+holding changed or untracked <code>.go</code> files. The result shape is:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{&quot;platform&quot;:&quot;linux/amd64&quot;,
+ &quot;binaries&quot;:[{&quot;package&quot;:&quot;./internal/foo&quot;,&quot;path&quot;:&quot;/abs/state/testbuilds/linux_amd64/&lt;key&gt;/internal_foo.test&quot;,&quot;testdata&quot;:&quot;/abs/project/internal/foo/testdata&quot;,&quot;cached&quot;:false,&quot;build_ms&quot;:1234}],
+ &quot;skipped&quot;:[{&quot;package&quot;:&quot;./internal/notests&quot;,&quot;reason&quot;:&quot;no test files&quot;}],
+ &quot;ms&quot;:1300}</code></pre></div>
+<p><code>testdata</code> is the package's local <code>testdata</code> directory as an absolute path, or
+<code>null</code> when there is none. Binary basenames derive from the package pattern
+(<code>./internal/foo</code> -&gt; <code>internal_foo.test</code>, with a short hash only on a collision)
+because a <code>send</code> list lands at <code>&lt;remote&gt;/&lt;basename&gt;</code>. <code>&quot;local&quot;</code> is refused:
+local tests run directly with <code>go test</code>, not through an endpoint cache.</p>
+<p><code>agent.build_tests</code> is refused for sandboxed sessions and for sessions executing
+on a remote endpoint, because it runs the daemon host's git and Go toolchains
+outside the sandbox. A plugin may call it only with <code>sessions:write</code> and only for
+a session in its bound session family.</p>
+<p>The platform comes from the same source as <code>rlm.endpoints()</code>: the endpoint's
+cached handshake platform when known (no connection, no approval), otherwise the
+daemon connects once like an endpoint switch after the same endpoint permission
+approval <code>rlm.spawn</code> needs. Builds use <code>go test -c -trimpath -o</code> in the project
+folder with <code>GOOS</code>/<code>GOARCH</code> set to that platform and <code>CGO_ENABLED=0</code>,
+<code>GOTOOLCHAIN=local</code>, <code>GOPROXY=off</code>, <code>GOSUMDB=off</code>, <code>GOFLAGS=-mod=readonly</code>,
+<code>GOENV=off</code> and <code>GOWORK=off</code>, so there is no module or toolchain download and
+the user's Go configuration cannot change the result. Every <code>go</code> command,
+including the version probe that fills the cache key, runs with <code>HOME</code> and
+<code>XDG_CONFIG_HOME</code> pointing at a yazi-owned directory under the daemon state
+dir (<code>&lt;state&gt;/testbuilds/gohome</code>) that holds a Go telemetry <code>mode</code> file set to
+<code>off</code> in both layouts Go reads (macOS
+<code>Library/Application Support/go/telemetry/mode</code>, Linux
+<code>.config/go/telemetry/mode</code>): the telemetry mode comes from that file, and
+<code>GOTELEMETRY=off</code> is inert in this Go, so this keeps every telemetry counter
+and upload sidecar out of the user's real home. The user's <code>GOCACHE</code>,
+<code>GOMODCACHE</code> and <code>GOPATH</code> are resolved from the real <code>HOME</code> (process
+environment first, then the user's go env file, then Go's defaults) and passed
+to those commands explicitly, so the host Go build cache stays warm and a
+custom <code>GOPATH</code> keeps its module cache. <code>GOEXPERIMENT</code> and target
+microarchitecture variables such as <code>GOAMD64</code> from the daemon environment are
+not passed through and deterministic defaults apply. Git commands run with
+<code>GIT_CONFIG_NOSYSTEM=1</code>, global config disabled, and <code>core.fsmonitor=false</code>,
+<code>core.hooksPath=/dev/null</code> overrides, so repository configuration cannot run
+commands. At most four packages build concurrently and
+one request times out after five minutes. Errors name the failing package and
+never include the command environment.</p>
+<p>The cache lives at <code>&lt;state&gt;/testbuilds/&lt;goos&gt;_&lt;goarch&gt;/&lt;key&gt;/&lt;name&gt;.test</code> and
+is written atomically. The key is a SHA-256 over the Go version, target
+GOOS/GOARCH, <code>CGO_ENABLED=0</code>, the canonical project root, <code>go.mod</code>, <code>go.sum</code>,
+every involved module's <code>go.mod</code>/<code>go.sum</code>, and the content (through a
+size+mtime+inode+ctime digest cache on platforms that report an inode and
+ctime, so unchanged files are not re-hashed but a same-size same-mtime edit
+still changes the digest; elsewhere every file is hashed) of every file the
+test build reads, as reported by <code>go list -deps -test -json</code> (<code>GoFiles</code>,
+<code>TestGoFiles</code>, <code>XTestGoFiles</code>, <code>EmbedFiles</code>, <code>SFiles</code>, ... of every package and
+module the build involves, including replaced modules outside the project
+root). A cache
+hit runs no build, touches the key directory and reports <code>cached: true</code> with
+<code>build_ms: 0</code>; editing a dependency, changing platform or project root changes
+the key. Packages with no test files are listed under <code>skipped</code> with reason
+<code>no test files</code> and are not built. The cache keeps the newest 64 key directories
+per platform, never prunes an active build or an entry touched in the last hour,
+and prunes before building. A request accepts at most 64 package patterns, a
+platform token at most 32 characters, and a <code>testdata</code> symlink pointing outside
+the project is not returned.</p>
+<p>The proof lives in <code>internal/testbuild</code> (<code>TestSecondBuildIsCacheHitWithInjectedBuilder</code>,
+<code>TestEditingDependencyChangesKeyAndRebuilds</code>,
+<code>TestDifferentPlatformGetsDifferentKey</code>,
+<code>TestOnlyRequestedPackagesBuiltAndNoTestsSkipped</code>,
+<code>TestChangedAndUntrackedGoPackagesWhenPackagesOmitted</code>,
+<code>TestBuildFailureNamesPackage</code>, <code>TestHashCacheAvoidsRehashingUnchangedFiles</code>,
+<code>TestPruneKeepsNewestEntriesPerPlatform</code>, <code>TestExternalReplaceDependencyAndModuleFilesAffectKey</code>,
+<code>TestGOWORKEnvironmentIsDisabled</code>, <code>TestSameSizeSameMtimeContentChangeRebuilds</code>,
+<code>TestAmbientMicroarchAndExperimentAreNotPassedThrough</code>,
+<code>TestPruneDoesNotDeleteActiveBuild</code>, <code>TestCacheHitTouchesKeyDirAndBoundsHashMap</code>,
+<code>TestCrossProjectRootKeyAndTrimpath</code>, <code>TestRealCompileFailureDoesNotLeakEnvironment</code>,
+<code>TestPlatformLengthCapAndTestdataSymlinkContainment</code>,
+<code>TestGitChangedPackagesDisablesRepoFsmonitor</code>,
+<code>TestResolveGoEnvPinsLocalToolchain</code>, <code>TestResolveGoEnvUsesCustomGOPATH</code>,
+<code>TestGoCommandsKeepTelemetryOutOfTheRealHome</code>,
+<code>TestDigestCacheRequiresFileIdentity</code>, <code>TestBuildFromModuleSubdirectory</code>) and
+the real-<code>go</code> host-method end-to-end test
+<code>TestAgentBuildTestsEndToEndCrossBuildAndPlatformFallback</code>,
+<code>TestAgentBuildTestsRefusesSandboxedAndRemoteSessions</code>,
+<code>TestAgentBuildTestsUnknownPlatformRequiresEndpointPermission</code>,
+<code>TestAgentBuildTestsPluginNeedsWriteAndFamilyBinding</code>,
+<code>TestAgentBuildTestsRefusesWhenPreferencesCannotBeRead</code>,
+<code>TestAgentBuildTestsRefusesPluginBoundToSandboxedSession</code>, plus
+<code>TestBuildTestsHostSchema</code> in <code>internal/app</code>.</p>
+<p><code>send=&quot;project&quot;</code> is <code>projectcopy.SyncProject</code> (<code>internal/projectcopy</code>): the
+file set is <code>git ls-files -z -co --exclude-standard</code> plus <code>.git</code> in a git
+project (uncommitted and untracked work included), or a plain walk in a
+non-git folder; credential paths from <code>internal/secretpaths</code> are never sent;
+a project over the 1 GiB default cap fails with a clear message. A hash cache
+under <code>&lt;state&gt;/projectcopy</code> (keyed by endpoint name and remote folder) records
+size, mtime and SHA-256, so a file whose size and mtime did not change is not
+re-hashed or resent; changed and new files travel in one compressed tar and
+removed files are deleted. Without a cache the first send asks <code>fs.manifest</code>
+with hashes and sends only the differences.</p>
+<p>A <code>send</code> list is <code>projectcopy.SendPaths</code>: each path (absolute, or relative to
+the parent's project folder) lands at <code>&lt;remote folder&gt;/&lt;basename&gt;</code>, directories
+recursive and exec bits kept, and only content that differs from the endpoint's
+hashed manifest is sent. Credential paths and symlinks are refused or skipped.
+Secret-looking files inside the project are skipped by default too (never
+opted in from <code>rlm.spawn</code>): the spawn result's <code>sent.skipped</code> carries the count
+and the first ten names, and the child's preamble says how many secret-looking
+files were not sent.
+On an endpoint marked <strong>Never send source</strong>, <code>send=&quot;project&quot;</code> is refused by the
+daemon before anything is copied, and in a list any file tracked by git - or
+anything inside <code>.git</code> - is refused by <code>projectcopy.TrackedSource</code>; untracked
+binaries, testdata and build output are allowed
+(<code>TestAgentSpawnNeverSendSourceRefusesTrackedSource</code>). An explicitly named
+secret-looking path in a list fails the spawn with <code>not sent: &lt;path&gt; looks like a secret; ...</code> and starts no child (<code>TestAgentSpawnRefusesExplicitSecretPath</code>).
+Switching a live session there without an explicit <code>remote_cwd</code> is refused by
+the same rule before anything is copied.</p>
+</section>
+<section class="prose-section"><h2 id="bringing-files-back">Bringing files back<a class="prose-anchor" href="#bringing-files-back" aria-label="Link to this section">#</a></h2>
+<p><code>bring_back=[paths]</code> names files or directories in the child's folder on the
+endpoint (logs, coverage reports, artifacts). When the child settles, the
+daemon calls <code>projectcopy.BringBack</code> (<code>GetTree</code>) into
+<code>&lt;state&gt;/agents/&lt;child id&gt;/bring-back/</code>, capped at 256 MiB, and records the
+result. On success the target folder's previous contents are replaced; on error
+the folder is left untouched. The result is reported as a <code>bring_back</code> object
+with <code>local_path</code>, <code>files</code>, <code>bytes</code>, <code>truncated</code> and <code>missing</code> in
+<code>agent.collect</code>, and in the completion notice the parent receives, alongside
+the endpoint and folder (<code>TestAgentSpawnBringBackReportsResult</code>,
+<code>TestAgentSpawnNeverSendSourceAndBringBackCap</code>). A failed copy is recorded and
+logged with the child id, and the notice says the folder was left untouched
+rather than silently omitting the files.</p>
+</section>
+<section class="prose-section"><h2 id="yazi-endpoint-test-checks-four-things"><code>yazi endpoint test</code> checks four things<a class="prose-anchor" href="#yazi-endpoint-test-checks-four-things" aria-label="Link to this section">#</a></h2>
+<p><code>yazi endpoint test &lt;name&gt;</code> runs the checks an endpoint has to pass to be usable,
+in order, and reports each one:</p>
+<ul class="prose-list--rows"><li><strong><code>ssh</code></strong> - an ssh connection to the endpoint succeeds.</li><li><strong><code>execution</code></strong> - a command runs there and returns its output.</li><li><strong><code>runtime</code></strong> - the Python runtime the kernel needs uploads and unpacks, which is
+the same archive and the same script a session uses. Without this check an
+endpoint could pass the test and then fail the first <code>ipython</code> call.</li><li><strong><code>sandbox</code></strong> - the endpoint's own yazi answers <code>__sandbox probe</code>, so a
+sandboxed session there has a working helper. Without this check an endpoint
+could pass the test and then fail the first sandboxed tool call.</li></ul>
+<p>The steps run in that order and stop at the first one that fails, so the report
+names the step that failed and every step before it that passed - which is what
+tells you where the problem is. The command exits non-zero when a step failed, and
+<code>--json</code> prints the per-step report (the failing step's message is in <code>error</code>).</p>
+</section>
+<section class="prose-section"><h2 id="the-endpoint-daemon-commands-are-internal">The endpoint daemon commands are internal<a class="prose-anchor" href="#the-endpoint-daemon-commands-are-internal" aria-label="Link to this section">#</a></h2>
+<p><code>yazi daemon endpoint-ensure --state-dir &lt;dir&gt; --tcp-port &lt;port&gt;</code> starts the
+endpoint daemon on loopback, prints its token and exits; it is idempotent, so an
+endpoint daemon that already answers is reused. <code>yazi daemon endpoint-serve</code> is the
+same daemon in the foreground, for a supervisor that owns the process. Both are
+what an endpoint runs for itself; you do not normally type them. When one does not
+become ready, the error names the address, the reason (no daemon listening, or the
+token was refused) and the path of the daemon's log.</p>
+<p>There is no <code>--remote-port</code>. It was parsed, validated and stored, and nothing ever
+read it, so it promised a managed daemon port the code never honoured; the endpoint
+daemon's port is chosen by the endpoint itself.</p>
+</section>
+<section class="prose-section"><h2 id="terminal-ui">Terminal UI<a class="prose-anchor" href="#terminal-ui" aria-label="Link to this section">#</a></h2>
+<h3 id="describing-machines-in-settings">Describing machines in Settings<a class="prose-anchor" href="#describing-machines-in-settings" aria-label="Link to this section">#</a></h3>
+<p><code>/settings</code> -&gt; <strong>Endpoints</strong> opens the machine list. Each row shows its
+description under the name and a <code>no source</code> tag when the never-send-source rule
+is set; Enter opens the row menu (<code>Make default</code>, <code>Never send source</code>, <code>Edit</code>,
+<code>Remove</code>), and <code>+ Add endpoint</code> opens the add form with <code>Description (optional)</code>. The Ctrl+E endpoint tree also shows each endpoint's description
+and <code>no source</code> tag. Remote subagent rows in the sessions list append their
+endpoint name, and the session header detail shows the endpoint folder.</p>
+<h3 id="ctrle-the-endpoint-panel">Ctrl+E: the endpoint panel<a class="prose-anchor" href="#ctrle-the-endpoint-panel" aria-label="Link to this section">#</a></h3>
+<p>Press <code>Ctrl+E</code> in the session list to open the endpoint tree. It shows the
+registry as it is: <strong>every</strong> endpoint, whether or not a session runs on it, with
+<code>local</code> first and the rest in name order. The header's "N total" is that same
+count, so the two always agree.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>local                       local · 2 workspaces
+  /home/you/project         session · 1 session, 1 running
+tulip                       ssh you@tulip · 1 workspace
+  /srv/api                  registry · 0 sessions
+rose                        ssh you@rose · no workspaces</code></pre></div>
+<div class="prose-table"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><code>↑</code> / <code>↓</code></td><td>move between rows</td></tr><tr><td><code>→</code> / <code>Enter</code> on an endpoint</td><td>unfold it</td></tr><tr><td><code>←</code></td><td>fold it</td></tr><tr><td><code>Enter</code> on a workspace</td><td>start a new session in that directory, on that endpoint</td></tr><tr><td><code>Enter</code> on a session</td><td>open that session</td></tr><tr><td><code>Esc</code> / <code>Ctrl+C</code></td><td>close the panel</td></tr><tr><td><code>Esc</code> / <code>Ctrl+C</code> on a row whose endpoint is connecting</td><td>cancel that attempt</td></tr><tr><td><code>Esc</code> / <code>Ctrl+C</code> on a row showing a failure</td><td>dismiss the error</td></tr></tbody></table></div>
+<p>Entering a workspace creates the session with that directory and then points it
+at the endpoint, so the first turn already runs there. The endpoint switch is the
+slow part (it may build and upload a runtime); you watch it on the activity line
+below.</p>
+<p>If the registry cannot be read, the panel shows the error above the tree and
+still lists <code>local</code> - a broken registry file does not hide the endpoint you are
+on.</p>
+<h3 id="connect-progress">Connect progress<a class="prose-anchor" href="#connect-progress" aria-label="Link to this section">#</a></h3>
+<p>While an endpoint connects or activates, the line above the prompt shows what it
+is doing, with the spinner it already uses:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>⠋ tulip: uploading the runtime [42K/120K]</code></pre></div>
+<p>The phases are the ones in <a href="#progress-what-each-phase-means">Progress</a>. A failure
+stays on the line until you dismiss it, so a connect that failed while you were
+reading something else is still visible when you look back. Dismiss it with <code>Esc</code>
+on its row in the <code>Ctrl+E</code> panel, or wait for the next attempt on that endpoint to
+replace it.</p>
+<p>Progress is a daemon-wide broadcast, so a client that attaches in the middle of a
+connect picks the attempt up from <code>endpoint.status</code> and shows it without having
+started it.</p>
+<h3 id="with-an-older-daemon">With an older daemon<a class="prose-anchor" href="#with-an-older-daemon" aria-label="Link to this section">#</a></h3>
+<p>Everything here is optional. A daemon that does not have <code>endpoints.workspaces</code>,
+<code>endpoint.status</code> or <code>endpoint.cancel</code> answers "unknown method", and the TUI
+falls back to what it did before: the header counts the endpoints that own a
+session, <code>Ctrl+E</code> opens a panel that says "No endpoints.", and no progress line
+appears. Nothing shows an error for a feature the daemon does not have.</p>
+</section>
+<section class="prose-section"><h2 id="web-ui">Web UI<a class="prose-anchor" href="#web-ui" aria-label="Link to this section">#</a></h2>
+<p>The web chat shows the same endpoints as the TUI, in its sidebar. Where the
+workspace list is, see <a href="web-ui.html#sidebar">The web UI</a>.</p>
+<p>Settings &gt; Endpoints shows each endpoint's description under its name and a
+small <code>no source</code> tag when marked; the add/edit form has a <strong>Description
+(optional)</strong> field with the placeholder <code>e.g. work mac</code>, and the row menu's
+<strong>Never send source</strong> item toggles the rule. A remote child shows an endpoint
+badge in the subagent tree and its endpoint and folder in the subagent pane; the
+endpoint permission prompt reads <strong>Run subagent &lt;child&gt; on &lt;endpoint&gt;</strong> with the
+existing once/session/project/always scopes.</p>
+<h3 id="the-rail">The rail<a class="prose-anchor" href="#the-rail" aria-label="Link to this section">#</a></h3>
+<p>The rail groups conversations by <strong>workspace</strong>: a directory on the machine it
+runs on. There are no endpoint headers.</p>
+<ul class="prose-list--rows"><li>A <strong>workspace</strong> is a directory <em>on that endpoint</em>. A remote session is grouped
+by its directory on the remote machine, not by the local path the session row
+stores, so two conversations in <code>/srv/api</code> on <code>tulip</code> sit in one <code>api</code> row
+however their local rows were created.</li><li>A workspace on a remote endpoint wears a <strong>cloud</strong> glyph, and its tooltip names
+the endpoint. A local workspace shows nothing extra. While an endpoint is
+connecting or has failed to connect, that status shows on its workspaces.</li><li><strong>Session rows</strong> sit under their workspace. A session's state is the glyph in
+its leading slot (spinner, approval ring, or an idle dot), not a grouping: the rail
+has no Running / Idle / Inactive sections, which used to split one directory
+across three of them.</li></ul>
+<p>A workspace holding no live session starts folded, and the one holding the
+conversation you have open stays open. The <code>+</code> on a workspace starts a new
+conversation there; on an SSH endpoint it applies that endpoint to the new
+session immediately, so the first message already runs on the remote machine.</p>
+<p>Where the workspaces come from is the daemon's answer to
+<code>endpoints.workspaces</code> (see <a href="#workspaces">Workspaces</a>): the endpoint's
+configured directory plus the directories its sessions run in. A daemon that
+predates that method answers "unknown method", and the rail then builds the same
+tree from the session list alone - you lose the empty registered workspaces, not
+the grouping.</p>
+<p>If the endpoint registry cannot be read, the rail says so at the top
+(<code>Endpoints: &lt;reason&gt;</code>) instead of quietly listing fewer machines.</p>
+<p>Where this lives: <code>web/src/ui/sidebar/WorkspaceList.svelte</code> (no endpoint headers,
+the folding, <code>Endpoints:</code> notice), <code>web/src/ui/sidebar/WorkspaceRow.svelte</code>
+(cloud glyph, <code>+</code>), <code>web/src/lib/rail.ts</code> (grouping). Tests:
+<code>web/tests/rail.test.ts</code>.</p>
+<h3 id="the-endpoint-chip-and-its-progress">The endpoint chip and its progress<a class="prose-anchor" href="#the-endpoint-chip-and-its-progress" aria-label="Link to this section">#</a></h3>
+<p>The composer's endpoint chip names the machine the conversation runs on. While
+a switch is connecting, the chip shows the phase and, when the daemon reports a
+size, a bar with the percentage:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>tulip · Uploading the runtime   ▓▓▓▓▓░░░░░  52%</code></pre></div>
+<p>The same line appears on the endpoint's row in the chip's menu, beside a <strong>✕</strong>
+that cancels the attempt (<code>endpoint.cancel</code>). Cancelling ends the attempt with
+phase <code>failed</code> and the error <code>cancelled</code>; a failed attempt keeps its error on
+the row until you dismiss it, because a machine that is not reachable is the
+reason its workspace has no sessions.</p>
+<p>The menu also lists every registered endpoint with its type and target, and the
+phase list is the one in <a href="#progress-what-each-phase-means">Progress</a>.</p>
+<p>Progress reaches the page two ways: the daemon's <code>endpoint.progress</code> broadcast
+when the bridge relays it, and a poll of <code>endpoint.status</code> while an attempt is
+live. The poll is what makes the chip move on a bridge that does not relay the
+broadcast, and it stops as soon as nothing is connecting.</p>
+<h3 id="switching-endpoints-takes-as-long-as-it-takes">Switching endpoints takes as long as it takes<a class="prose-anchor" href="#switching-endpoints-takes-as-long-as-it-takes" aria-label="Link to this section">#</a></h3>
+<p>A switch to an SSH endpoint may build, upload and start a remote runtime, and
+the daemon holds the call until the attempt finishes. The page therefore sends
+that one request with a ten-minute budget instead of the one-minute default every
+other request uses. A page that gave up after twenty seconds abandoned a switch
+the daemon was still working on and redialled the socket for nothing.</p>
+<h3 id="what-the-web-cannot-do">What the web cannot do<a class="prose-anchor" href="#what-the-web-cannot-do" aria-label="Link to this section">#</a></h3>
+<ul class="prose-list--rows"><li>It cannot add an endpoint with a target that looks like an ssh option
+(<code>-oProxyCommand=...</code>): the bridge validates the target with the same pattern
+the store does.</li><li>It cannot name a remote binary, state directory or <code>known_hosts</code> file; the
+add dialog sends a name, a target, a port and an identity file, and nothing
+else.</li><li><code>endpoint.cancel</code> is reachable from the web on purpose: the paired browser is
+the user, the same reason <code>session.delete</code> is reachable. It stays <code>user-only</code>
+on the plugin surface, so a plugin cannot cancel your connection attempts.</li><li><code>endpoint.default.set</code> is reachable from the web for the same reason. A plugin
+cannot change the default endpoint: it is <code>user-only</code> too.</li></ul>
+<h3 id="choosing-the-default-endpoint">Choosing the default endpoint<a class="prose-anchor" href="#choosing-the-default-endpoint" aria-label="Link to this section">#</a></h3>
+<p>The default is the endpoint a new session runs on when you have not picked one.
+In the web UI, open <strong>Settings › Endpoints</strong>, click <strong>⋯</strong> on an endpoint's row
+and choose <strong>Make default</strong>; the row then carries the <em>default</em> tag. Under the
+hood that is the daemon method <code>endpoint.default.set</code>. The command line does the
+same thing:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">sh</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>yazi endpoint set-default tulip</code></pre></div>
+<ul class="prose-list--rows"><li>The request is <code>{&quot;id&quot;: &quot;tulip&quot;}</code>. The id is a registered endpoint's name, or
+<code>local</code> to go back to this computer. The answer is <code>{&quot;default&quot;: &quot;tulip&quot;}</code>.</li><li>An id that is not registered is refused with <code>bad_request</code> and the default is
+left as it was. So is a name the validator rejects, such as one that starts
+with <code>-</code>.</li><li>Changes to the registry are serialised by a lock file beside it
+(<code>endpoints.json.lock</code>), so two writers (the CLI and the web) cannot drop each
+other's change. On a platform without <code>flock</code> the lock is a no-op.</li><li>A new conversation starts on the default unless you pick another endpoint. A
+conversation that already exists keeps the endpoint it was given: changing the
+default does not move it.</li></ul>
+</section>
+<section class="prose-section"><h2 id="speed-the-spawn-budgets">Speed: the spawn budgets<a class="prose-anchor" href="#speed-the-spawn-budgets" aria-label="Link to this section">#</a></h2>
+<p>E10 sets two budgets for spawning a child on a second machine: from
+<code>rlm.spawn(endpoint=&quot;tulip&quot;, ...)</code> on a warm endpoint to the child's first tool
+result is at most 1 second, and "test on tulip too" - 14 changed files in the
+project copy - from spawn to the tests starting is at most 2 seconds.</p>
+<p>Measured on <strong>2026-12-16</strong> (real mode, median of 5, real sshd in Docker;
+measured RTT 20.5 ms and 62.0 ms at the two targets; <code>ssh host true</code> baseline
+<strong>459.1 ms / 979.0 ms</strong>):</p>
+<div class="prose-table"><table><thead><tr><th>Metric</th><th style="text-align:right">Budget</th><th style="text-align:right">20 ms RTT</th><th style="text-align:right">60 ms RTT</th></tr></thead><tbody><tr><td><code>spawn_first_tool</code></td><td style="text-align:right">&lt;= 1 s</td><td style="text-align:right"><strong>124.1 ms</strong> pass</td><td style="text-align:right"><strong>270.2 ms</strong> pass</td></tr><tr><td><code>spawn_project14</code></td><td style="text-align:right">&lt;= 2 s</td><td style="text-align:right"><strong>203.3 ms</strong> pass</td><td style="text-align:right"><strong>486.5 ms</strong> pass</td></tr><tr><td><code>projectcopy_sync14</code></td><td style="text-align:right">&lt;= 0.5 s</td><td style="text-align:right"><strong>134.6 ms</strong> pass</td><td style="text-align:right"><strong>174.2 ms</strong> pass</td></tr></tbody></table></div>
+<p>The earlier <code>spawn_first_tool</code> miss (1013.9 ms at 20 ms RTT and 2192.9 ms at
+60 ms RTT) was two fresh ssh connections for folder validation:
+<code>prepareAgentEndpointSpawn</code> called <code>endpoints.ResolveRemoteCWD</code>, and the child's
+activation validated the same <code>remote_cwd</code> again. Folder validation now goes
+through the pooled endpoint connection's <code>Conn.ResolveDir</code> (behind the <code>resolve</code>
+hello capability), with the resolved path cached per <code>(endpoint, connection generation, path, sandboxed)</code>. The child's activation and a switch right after a
+spawn hit that cache, and an endpoint without a warm agent or the capability
+still falls back to <code>endpoints.ResolveRemoteCWD</code>. The spawn and copy budgets are
+logged by <code>TestAgentSpawnE10Budgets</code> in
+<code>internal/app/agent_endpoint_latency_test.go</code>, and the rows above are from
+<code>internal/endpointbench</code> (<code>docs/benchmarks-endpoints.md</code>).</p>
+<p>At <strong>0 ms RTT</strong> on the fake-ssh test environment (<code>newAppEndpointEnv</code>: a warm
+<code>yazi-agent serve</code> over the fake ssh transport), the same path measured <strong>73 ms</strong>
+for spawn to the child's first tool result (budget 1 s) and <strong>62 ms</strong> for 14
+changed files sent to the child's first tool result (budget 2 s). The reference
+copy timing on a 10,000-file project with 14 changed files is <strong>208 ms per
+incremental sync</strong> (<code>BenchmarkSyncProjectIncremental14Of10k</code> in
+<code>internal/projectcopy</code>, budget 0.5 s, quoted from the E5 copy notes).</p>
+<p>Two-way project sync on a 10,000-file project with the real endpoint agent
+(<code>BenchmarkRealAgentSync</code> in <code>internal/projectsync/real_agent_test.go</code>):
+<strong>181 ms per-change Flush</strong> (local save through <code>Flush</code> until the remote copy has
+the new content) and <strong>141 ms watcher-triggered sync</strong> on macOS. Linux endpoints
+use recursive inotify; other systems fall back to the agent's 2 s mtime/size
+scan. The sync uses <code>projectcopy</code>'s file-set rules: tracked and untracked
+non-ignored files, gitignored build output excluded, credential directories,
+project-local secret files and symlinks never synced, git config credentials
+redacted, and the endpoint watcher filters <code>.git</code> internals to <code>refs/**</code>,
+<code>.git/HEAD</code> and <code>.git/index</code>. Remote writes to <code>.git/hooks/**</code> and executable
+files inside <code>.git</code> are refused; any remote <code>.git</code> change triggers a full diff
+so objects, refs and index move together; pulling a remote git config keeps
+local credential sections/headers/URL userinfo while merging non-credential
+changes. If the watch stream ends, sync keeps the error status and
+re-establishes the watch with backoff, then runs a full diff. A file changed
+differently on both sides is kept as both copies (<code>&lt;path&gt;</code> locally and the first
+free <code>&lt;path&gt;.&lt;endpoint&gt;</code> or <code>.2</code>, <code>.3</code>, ...) until <code>session.sync_resolve</code>
+applies <code>keep: &quot;local&quot;</code> or <code>keep: &quot;remote&quot;</code>. A live switch
+to a warm endpoint reuses the endpoint connection and the resolved folder cache,
+so only the project copy, tool/kernel swap and kernel restore are on the critical
+path; the live-switch end-to-end test is
+<code>TestLiveSwitchCopiesProjectAndSyncsAroundToolCalls</code> in
+<code>internal/app/e4_sync_test.go</code>.</p>
+<h3 id="first-copy-and-live-switch">First copy and live switch<a class="prose-anchor" href="#first-copy-and-live-switch" aria-label="Link to this section">#</a></h3>
+<p>Measured on <strong>2026-12-16</strong> in the E10 real-mode run (median of 5, real sshd in
+Docker; measured RTT 20.3 ms and 60.2 ms; <code>ssh host true</code> baseline
+<strong>498.2 ms / 981.5 ms</strong>): E5's <strong>time to first copy</strong> of a 10,000-file project
+(10,029 files including packed <code>.git</code>, 2,242,838 bytes = 2.24 MB) through the
+real endpoint agent was <strong>3916.9 ms / 4169.9 ms</strong> for <code>projectcopy.SyncProject</code>
+to an empty remote folder, and <strong>4502.0 ms / 5884.7 ms</strong> for the first pairing
+when a live session switches to the endpoint (copy plus projectsync open to
+<code>in_sync</code>; connect 0/0 ms, sync 4471/5811 ms, kernel 34/72 ms). There is no
+fixed target for the first copy; both are under 10 s and the copy+reconcile is
+~99% of the switch. E10's <strong>live session switch to a warm endpoint</strong> on a live
+session (actor running, kernel started; small 8-file project, 37 files with
+<code>.git</code>, endpoint warmed by <code>endpoint.warm</code> with <code>kernel: true</code> and one
+discarded switch) took <strong>189.9 ms / 451.4 ms</strong> from request to the <code>done</code> phase
+(connect 0/1 ms, sync 153/377 ms, kernel 33/72 ms), passing the &lt;= 1 s budget
+at both RTTs. A second live session answered <code>session.get</code> every ~5 ms during
+the switches with a <strong>max of 2.66 ms / 14.05 ms and p99 of 2.2 ms / 1.7 ms</strong>
+(162 / 356 probes; "not frozen" threshold is max &lt;= 100 ms), so no session was
+frozen. Rows are from <code>internal/endpointbench</code> (<code>docs/benchmarks-endpoints.md</code>,
+<code>projectcopy_first_copy_10k</code>, <code>switch_first_pair_10k</code>, <code>live_switch_warm</code>,
+<code>live_switch_other_max</code>).</p>
+<p>The Linux watchers are tested on Linux itself (Colima VM, linux/arm64):
+<code>TestLinuxAgentWatchUsesInotifyAndIsFast</code> and
+<code>TestLinuxAgentWatchOverflowFromInotifyCaps</code> in
+<code>internal/endpointagent/watch_linux_test.go</code>, and
+<code>TestLinuxLocalWatchUsesInotifyIsFastAndRecursive</code> and
+<code>TestLinuxLocalWatchOverflowReachesSyncerFullScan</code> in
+<code>internal/projectsync/watch_linux_inotify_test.go</code>. They check that inotify,
+not the 2 s scan fallback, delivers the events (about 21 ms for the agent with
+its 20 ms debounce, under 1 ms for the local watcher), that new subfolders are
+watched, and that an overflow leads to a full rescan.</p>
+</section>
+<section class="prose-section"><h2 id="troubleshooting">Troubleshooting<a class="prose-anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+<p><strong>The rail or the panel says the registry could not be read.</strong> <code>endpoints.json</code>
+is not valid JSON, has an unknown field, or has an unsupported version. The
+message names the file; <code>yazi endpoint list</code> prints the same failure. Fix or
+delete the file - the daemon keeps working with <code>local</code> either way.</p>
+<p><strong>An endpoint fails at <code>ssh_connect</code>.</strong> The host is unreachable, or the key, port
+or target is wrong. <code>yazi endpoint test &lt;name&gt;</code> says which. A first connection to
+a new host may also need its key accepted: <code>ssh &lt;target&gt;</code> once by hand, or set
+<code>--known-hosts</code> to a file you manage.</p>
+<p><strong>An endpoint fails at <code>host_key</code>.</strong> The host's key is not in your <code>known_hosts</code>,
+or it changed. A changed key is worth investigating before you accept it.</p>
+<p><strong>It fails at <code>binary_upload</code> or <code>runtime_upload</code>.</strong> The endpoint's state
+directory is not writable, or its disk is full. <code>--remote-state-dir</code> decides where
+those files go; the default is <code>~/.local/state/yazi</code> on the endpoint.</p>
+<p><strong>It fails at <code>daemon_start</code> or <code>handshake</code>.</strong> The endpoint daemon could not start
+or refused this machine's token. The error names the daemon's log path on the
+endpoint; its last lines say why. A state directory that was deleted and recreated
+gives a token mismatch, which <code>yazi endpoint test</code> reports as <code>handshake</code>.</p>
+<p><strong><code>endpoint.cancel</code> answered <code>{&quot;cancelled&quot;: false}</code>.</strong> The attempt had already
+finished, or a newer attempt replaced the one you named. Read <code>endpoint.status</code>
+again and cancel with the current <code>attempt</code> id.</p>
+<p><strong>A session in the panel shows a local path.</strong> It is a local session - its
+workspace is the directory it was started in. Only a session on an SSH endpoint
+has a directory on that machine.</p>
+<p><strong>A workspace has no sessions.</strong> It is the endpoint's configured <code>--remote-cwd</code>.
+It is listed so you can start a session there without typing the path.</p>
+</section>
+<section class="prose-section"><h2 id="what-proves-it">What proves it<a class="prose-anchor" href="#what-proves-it" aria-label="Link to this section">#</a></h2>
+<ul class="prose-list--rows"><li><code>internal/app/endpoint_workspaces.go</code> - the tree (<code>endpoints.workspaces</code>) and
+the roster's <code>remote_cwd</code>; <code>internal/app/endpoint_progress.go</code> - the attempt
+table, the <code>endpoint.progress</code> broadcast, <code>endpoint.status</code> and
+<code>endpoint.cancel</code>.</li><li><code>internal/progress/progress.go</code> - the phase names, <code>WithPhase</code>, <code>ReportPhase</code>,
+<code>Once</code> and the 250 ms throttle.</li><li><code>internal/app/endpoint_workspaces_test.go</code> -
+<code>TestEndpointsWorkspacesListsEveryRegisteredEndpoint</code>,
+<code>TestEndpointsWorkspacesReportsABrokenRegistry</code>,
+<code>TestRosterCarriesTheRemoteCWD</code>, <code>TestRosterCarriesTheRegistryError</code>,
+<code>TestActivationDoesNotFallBackToLocalOnAPreferencesError</code>,
+<code>TestEndpointAttemptReportsPhasesAndThrottlesBytes</code>,
+<code>TestEndpointStatusAndCancel</code>, <code>TestEndpointStatusExpires</code>,
+<code>TestEndpointMethodExposure</code>, <code>TestPluginCannotCancelAnEndpointAttempt</code>.</li><li><code>internal/endpoints/validation_test.go</code> - an option-shaped target is refused.</li><li><code>internal/tui2/app</code> - the panel (<code>endpoint_panel.go</code>), the progress line
+(<code>endpoint_progress.go</code>) and the wiring (<code>commands_endpoint_panel.go</code>), with
+their tests in <code>endpoint_panel_test.go</code>, <code>endpoint_progress_test.go</code>,
+<code>endpoint_view_test.go</code>, <code>endpoint_wiring_test.go</code> and
+<code>commands_endpoint_panel_test.go</code>.</li><li><code>internal/app/roster_detail_test.go</code> - <code>TestEndpointDefaultSetWritesTheDefault</code>
+and <code>TestEndpointDefaultSetIsUserOnly</code>; <code>internal/remoteui/api_endpoint_default_test.go</code>
+<ul><li>the bridge narrows <code>endpoint.default.set</code> to one <code>id</code>.</li></ul></li><li><code>internal/remoteui/api_endpoint_workspaces_test.go</code> - the bridge passes the tree
+through, narrows <code>endpoint.status</code> and <code>endpoint.cancel</code>, and refuses every
+other field.</li><li><code>internal/app/agent_endpoint.go</code> - the agent-facing list, folder rules, send
+and bring-back wiring, the endpoint preamble and the endpoint permission.
+<code>internal/app/agent_endpoint_test.go</code> -
+<code>TestAgentEndpointsHostMethodListsMachines</code>,
+<code>TestAgentEndpointsUnknownStatusForUnreadableRegistry</code>,
+<code>TestSystemPromptListsRegisteredEndpoints</code>,
+<code>TestPluginCannotChooseAnEndpointInSpawn</code>,
+<code>TestUnapprovedEndpointSpawnAsksAndApprovedOneRuns</code>,
+<code>TestEndpointPermissionOnceIsSpentAndProjectScopeMatches</code>,
+<code>TestAgentSpawnSendsProjectAndListIncrementally</code>,
+<code>TestAgentSpawnTestBinaryRunsOnEndpoint</code>,
+<code>TestAgentSpawnBringBackReportsResult</code>,
+<code>TestAgentSpawnParallelOnTwoEndpoints</code>,
+<code>TestAgentSpawnNeverSendSourceAndBringBackCap</code>,
+<code>TestAgentSpawnNeverSendSourceRefusesTrackedSource</code>,
+<code>TestAgentSpawnReportsSkippedSecretFiles</code>,
+<code>TestAgentSpawnRefusesExplicitSecretPath</code>,
+<code>TestAgentChildToolRunsOnEndpoint</code>, <code>TestAgentSpawnEndToEndTestOnTulipToo</code>,
+<code>TestRemoteChildNeedsApprovalToSpawnOnLocal</code>,
+<code>TestEndpointPermissionReasonCarriesSendSummary</code>,
+<code>TestAgentSpawnProjectsRawEndpointError</code>, <code>TestAgentBringBackErrorIsProjected</code>,
+<code>TestAgentBringBackIsAsyncAndCollectWaits</code>, <code>TestAgentBringBackTakeAndCleanup</code>,
+<code>TestAgentSpawnSameFolderSendsSerialize</code>,
+<code>TestGrandchildEndpointPromptAnsweredOnRoot</code>,
+<code>TestEndpointApprovalRedecideFailureIsAnError</code>,
+<code>TestEndpointPromptNoticeAfterCancel</code>, <code>TestAgentSpawnHonorsServiceLifetime</code>,
+<code>TestAgentEndpointsIdleClosedIsColdNotOffline</code>,
+<code>TestEndpointPrewarmRecordsConnAndProbe</code>,
+<code>TestEndpointPreambleNamesRemoteFolderAndSandboxWorkspace</code>,
+<code>TestSystemPromptOmitsEndpointsWhenSpawningDisabled</code>;
+the two E10 budgets in
+<code>TestAgentSpawnE10Budgets</code> (<code>agent_endpoint_latency_test.go</code>).</li><li><code>runtime/python/src/yazi_kernel/agents.py</code> and
+<code>runtime/python/tests/test_agents.py</code> - <code>rlm.spawn</code> / <code>rlm.endpoints()</code> and
+the rule of thumb in the docstrings.</li><li><code>internal/permission/permission.go</code> + <code>internal/permission/endpoint_test.go</code>
+and <code>internal/app/agent_endpoint_permission_test.go</code> - the configurable
+<code>endpoint</code> permission and its prompt choices on every backend.</li><li><code>internal/app/hostschema/schema.go</code>, <code>internal/app/hostschema/schema_endpoint_test.go</code>
+and <code>scripts/generate-plugin-api.py</code> - <code>agent.spawn</code>'s new parameters and
+<code>agent.endpoints</code> in the generated API (<code>docs/plugin-api.json</code>,
+<code>internal/pluginapi/surface.go</code>, <code>sdk/python/src/yazi_plugin</code>).</li><li><code>internal/projectcopy</code> - <code>SyncProject</code>, <code>SendPaths</code>, <code>BringBack</code>,
+<code>TrackedSource</code> and <code>BenchmarkSyncProjectIncremental14Of10k</code>; its
+<code>integration_test.go</code> runs them against the real endpoint agent.</li><li><code>internal/endpointconn/tree.go</code> + <code>internal/endpointproto/methods.go</code> - the
+<code>fs.manifest</code> / <code>fs.put_tree</code> / <code>fs.get_tree</code> wire methods and the <code>tree</code>
+capability.</li><li><code>internal/app/e4_switch.go</code>, <code>internal/app/e4_sync.go</code>,
+<code>internal/app/e4_compare.go</code> and <code>internal/app/e4_resolve.go</code> - live
+switching answers (<code>needs_confirmation</code>, <code>queued</code>), the switch steps, the
+<code>endpoint_switch</code> notice, two-way sync ownership, conflict notices,
+<code>session.sync_resolve</code>, <code>session.sync_compare</code>, and folder validation
+through <code>Conn.ResolveDir</code> with its cache. Tests:
+<code>TestEndpointSwitchAsksAboutRunningProcessesAndStopsOnRequest</code>,
+<code>TestEndpointSwitchNoticeNamesChildrenElsewhere</code>,
+<code>TestEndpointSwitchQueuesDuringRunningTurn</code>,
+<code>TestLiveSwitchCopiesProjectAndSyncsAroundToolCalls</code>,
+<code>TestFailedEndpointSwapRollsBackPreferences</code>,
+<code>TestFinishFailureAfterSwapKeepsNewToolState</code>,
+<code>TestSandboxSwitchActivationFailureRestoresOldPairing</code>,
+<code>TestInactiveRemoteToRemoteSwitchSettlesOldPairingBeforeCopy</code>,
+<code>TestConcurrentActivationsShareOnePairing</code>,
+<code>TestQueuedSwitchIsReplacedByNewerRequest</code>,
+<code>TestEndpointCancelDropsQueuedSwitch</code>,
+<code>TestSyncStatusSnapshotCompareAndBinary</code>,
+<code>TestSuspendedPairedSessionSwitchingBackLocalAppliesRemoteChanges</code>,
+<code>TestTwoSessionsSharePairingAndPostToolRefreshOnError</code>.</li><li><code>internal/projectsync</code> - the two-way sync engine (<code>Open</code>, <code>Start</code>, <code>Flush</code>,
+<code>Finish</code>, <code>Resolve</code>, the persisted base); its tests cover push/pull,
+conflicts, watch overflow and restart. <code>internal/endpointagent/watch*.go</code> and
+<code>internal/endpointconn/watch.go</code> - <code>fs.watch</code> change batches.</li></ul></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="subagents.html"><span class="rel__cat mono">Working on a project</span><span class="rel__title">Subagents</span></a></li><li><a class="rel__item" href="web-ui.html"><span class="rel__cat mono">Web, desktop and remote</span><span class="rel__title">The web UI</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="permissions.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Permission grants</span></a><a class="pager__link pager__link--next" href="mcp.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">MCP connections</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#workspaces" data-toc-link><span class="toc__n mono">01</span><span>Workspaces</span></a></li><li class="toc__item toc__item--3"><a href="#the-endpointsworkspaces-answer" data-toc-link><span>The endpoints.workspaces answer</span></a></li><li class="toc__item toc__item--2"><a href="#progress-what-each-phase-means" data-toc-link><span class="toc__n mono">02</span><span>Progress: what each phase means</span></a></li><li class="toc__item toc__item--3"><a href="#cancelling-an-attempt" data-toc-link><span>Cancelling an attempt</span></a></li><li class="toc__item toc__item--2"><a href="#the-endpoint-agent-one-connection-per-endpoint" data-toc-link><span class="toc__n mono">03</span><span>The endpoint agent: one connection per endpoint</span></a></li><li class="toc__item toc__item--3"><a href="#when-the-agent-cannot-run" data-toc-link><span>When the agent cannot run</span></a></li><li class="toc__item toc__item--3"><a href="#tree-transfers-on-the-connection" data-toc-link><span>Tree transfers on the connection</span></a></li><li class="toc__item toc__item--2"><a href="#security-an-endpoint-value-is-never-an-ssh-option" data-toc-link><span class="toc__n mono">04</span><span>Security: an endpoint value is never an ssh option</span></a></li><li class="toc__item toc__item--2"><a href="#remote-paths-expand-on-the-endpoint" data-toc-link><span class="toc__n mono">05</span><span>Remote paths expand on the endpoint</span></a></li><li class="toc__item toc__item--2"><a href="#describing-an-endpoint-and-refusing-source" data-toc-link><span class="toc__n mono">06</span><span>Describing an endpoint and refusing source</span></a></li><li class="toc__item toc__item--2"><a href="#spawning-a-subagent-on-another-machine" data-toc-link><span class="toc__n mono">07</span><span>Spawning a subagent on another machine</span></a></li><li class="toc__item toc__item--3"><a href="#permission-to-run-on-another-machine" data-toc-link><span>Permission to run on another machine</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-child-is-told" data-toc-link><span>What the child is told</span></a></li><li class="toc__item toc__item--2"><a href="#switching-a-live-session" data-toc-link><span class="toc__n mono">08</span><span>Switching a live session</span></a></li><li class="toc__item toc__item--2"><a href="#what-the-agent-may-send" data-toc-link><span class="toc__n mono">09</span><span>What the agent may send</span></a></li><li class="toc__item toc__item--3"><a href="#building-test-binaries-for-an-endpoint" data-toc-link><span>Building test binaries for an endpoint</span></a></li><li class="toc__item toc__item--2"><a href="#bringing-files-back" data-toc-link><span class="toc__n mono">10</span><span>Bringing files back</span></a></li><li class="toc__item toc__item--2"><a href="#yazi-endpoint-test-checks-four-things" data-toc-link><span class="toc__n mono">11</span><span>yazi endpoint test checks four things</span></a></li><li class="toc__item toc__item--2"><a href="#the-endpoint-daemon-commands-are-internal" data-toc-link><span class="toc__n mono">12</span><span>The endpoint daemon commands are internal</span></a></li><li class="toc__item toc__item--2"><a href="#terminal-ui" data-toc-link><span class="toc__n mono">13</span><span>Terminal UI</span></a></li><li class="toc__item toc__item--3"><a href="#describing-machines-in-settings" data-toc-link><span>Describing machines in Settings</span></a></li><li class="toc__item toc__item--3"><a href="#ctrle-the-endpoint-panel" data-toc-link><span>Ctrl+E: the endpoint panel</span></a></li><li class="toc__item toc__item--3"><a href="#connect-progress" data-toc-link><span>Connect progress</span></a></li><li class="toc__item toc__item--3"><a href="#with-an-older-daemon" data-toc-link><span>With an older daemon</span></a></li><li class="toc__item toc__item--2"><a href="#web-ui" data-toc-link><span class="toc__n mono">14</span><span>Web UI</span></a></li><li class="toc__item toc__item--3"><a href="#the-rail" data-toc-link><span>The rail</span></a></li><li class="toc__item toc__item--3"><a href="#the-endpoint-chip-and-its-progress" data-toc-link><span>The endpoint chip and its progress</span></a></li><li class="toc__item toc__item--3"><a href="#switching-endpoints-takes-as-long-as-it-takes" data-toc-link><span>Switching endpoints takes as long as it takes</span></a></li><li class="toc__item toc__item--3"><a href="#what-the-web-cannot-do" data-toc-link><span>What the web cannot do</span></a></li><li class="toc__item toc__item--3"><a href="#choosing-the-default-endpoint" data-toc-link><span>Choosing the default endpoint</span></a></li><li class="toc__item toc__item--2"><a href="#speed-the-spawn-budgets" data-toc-link><span class="toc__n mono">15</span><span>Speed: the spawn budgets</span></a></li><li class="toc__item toc__item--3"><a href="#first-copy-and-live-switch" data-toc-link><span>First copy and live switch</span></a></li><li class="toc__item toc__item--2"><a href="#troubleshooting" data-toc-link><span class="toc__n mono">16</span><span>Troubleshooting</span></a></li><li class="toc__item toc__item--2"><a href="#what-proves-it" data-toc-link><span class="toc__n mono">17</span><span>What proves it</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

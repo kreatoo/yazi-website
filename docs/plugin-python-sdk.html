@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090a0e" />
+<title>Python plugin SDK — Yazi docs</title>
+<meta name="description" content="Status: the Python SDK is implemented end-to-end: protocol v2 host calls, tools, commands, hooks, events, UI prompts and declarative rendering, durable…" />
+<!-- The site is dark-only (color-scheme: dark, one palette in tokens.css), so the
+     icon and both brand marks are the -dark artwork; no prefers-color-scheme pair. -->
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../assets/fonts/montserrat-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../assets/css/tokens.css" />
+<link rel="stylesheet" href="../assets/css/site.css" />
+<link rel="stylesheet" href="../assets/css/docs.css" />
+<script src="search-index.js" defer></script>
+<script src="../assets/js/docs.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="Yazi, home">
+      <!-- Wing-only mark: the full logo's drones turn to specks at nav size. -->
+      <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="42" height="42" />
+      <span class="brand__word">yazi</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="../install.html">Install Yazi
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav__menu" id="nav-menu" aria-label="Sections" data-nav-menu hidden>
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#mechanisms">How it works</a>
+      <a href="../index.html#tools">Tools</a>
+      <a href="../docs/index.html" aria-current="page">Docs</a>
+      <a href="https://src.krea.to/kreato/yazi">Source<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="docs-sky" aria-hidden="true"></div>
+  <div class="docs" id="top">
+    <button class="docs__browse" type="button" data-side-toggle aria-expanded="false" aria-controls="docs-side">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Browse docs</span>
+    </button>
+    <aside class="docs__side" id="docs-side" data-docs-side><button class="side__search" type="button" data-search-open><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Search docs</span><kbd class="mono">/</kbd></button><nav class="side__nav" aria-label="Documentation"><a class="side__home" href="index.html">Overview</a><details class="side__group" data-side-group><summary class="side__head mono">Get started</summary><ul class="side__list"><li><a href="install.html">Install and update</a></li><li><a href="platforms.html">Platforms and release builds</a></li><li><a href="home-manager.html">Home Manager module</a></li><li><a href="tmux.html">tmux Setup</a></li><li><a href="shell-resolution.html">How yazi finds bash</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">The terminal UI</summary><ul class="side__list"><li><a href="keybindings.html">Keybindings</a></li><li><a href="tui-settings.html">Terminal settings</a></li><li><a href="tui-completion.html">Slash-command completion in the TUI</a></li><li><a href="file-mentions.html">The @ file menu</a></li><li><a href="pasting-images.html">Pasting images into the composer</a></li><li><a href="tui-queue-and-selection.html">Waiting messages, the activity line, and selecting text</a></li><li><a href="abort-and-send-queued.html">Abort-and-send queue policy</a></li><li><a href="tui-revert.html">Reverting a turn (/revert)</a></li><li><a href="tui-side-conversation.html">The side conversation (/btw)</a></li><li><a href="side-threads.html">Side threads (/btw)</a></li><li><a href="tui-compaction.html">Compaction in the terminal UI</a></li><li><a href="tui-markdown-rendering.html">Transcript rendering in the TUI</a></li><li><a href="mermaid.html">Mermaid diagrams in the terminal</a></li><li><a href="footer-statistics.html">Footer statistics</a></li><li><a href="tui-notifications.html">Notifications in the terminal</a></li><li><a href="tui-specs.html">Specs in the terminal</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Web, desktop and remote</summary><ul class="side__list"><li><a href="web-ui.html">The web UI</a></li><li><a href="web-commands.html">Web chat commands</a></li><li><a href="mermaid-web.html">Mermaid diagrams in the web UI</a></li><li><a href="desktop.html">The desktop app</a></li><li><a href="remote.html">Yazi remote</a></li><li><a href="notifications.html">Notifications</a></li><li><a href="openui.html">Generative UI: OpenUI blocks</a></li><li><a href="curios.html">Curios</a></li><li><a href="reply-pictures.html">Pictures in replies</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Models and providers</summary><ul class="side__list"><li><a href="model-picker.html">Model picker order</a></li><li><a href="model-refresh.html">Refreshing model lists</a></li><li><a href="custom-providers.html">Custom providers</a></li><li><a href="commandcode.html">Command Code</a></li><li><a href="google-antigravity.html">Gemini through a Google Antigravity sign-in</a></li><li><a href="opencode-go-responses.html">OpenCode Go models served through the Responses API</a></li><li><a href="anthropic-thinking-replay.html">Thinking replay with Anthropic (Claude) models</a></li><li><a href="codex-reasoning-replay.html">Reasoning replay with ChatGPT/Codex models</a></li><li><a href="usage.html">Usage: plan limits and token totals</a></li><li><a href="acp.html">ACP agents</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Working on a project</summary><ul class="side__list"><li><a href="spec-driven-development.html">Spec-driven development</a></li><li><a href="projects.html">Projects</a></li><li><a href="agents.html">Workspace context (/agents.md)</a></li><li><a href="project-files.html">Project files: skills and prompt templates</a></li><li><a href="subagents.html">Subagents</a></li><li><a href="code-index.html">Code index: read less, know more</a></li><li><a href="web-search.html">Web search</a></li><li><a href="computer-use.html">Computer Use</a></li><li><a href="image-cache.html">The session-shared image cache</a></li><li><a href="refinement.html">Automatic refinement</a></li><li><a href="autonomous-gates.html">Invocation completion gates</a></li><li><a href="bounded-episodes.html">Bounded episodes and durable working state</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Execution and safety</summary><ul class="side__list"><li><a href="sandbox.html">Sandboxed execution</a></li><li><a href="permissions.html">Permission grants</a></li><li><a href="endpoints.html">Endpoints: running a session on another machine</a></li><li><a href="mcp.html">MCP connections</a></li><li><a href="ops-safety.html">Ops safety: shutdown, daemon replacement, and the bash tool boundary</a></li><li><a href="interactive-reload.html">Runtime reload: the client side</a></li><li><a href="runtime-reload.html">Runtime reload: the daemon side</a></li></ul></details><details class="side__group" data-side-group open><summary class="side__head mono">Plugins</summary><ul class="side__list"><li><a href="plugins.html">Plugins</a></li><li><a href="plugin-install.html">Plugin install, trust, and environments</a></li><li><a href="plugin-api.html">Plugin API reference</a></li><li><a href="plugin-python-sdk.html" aria-current="page">Python plugin SDK</a></li></ul></details><details class="side__group" data-side-group><summary class="side__head mono">Internals</summary><ul class="side__list"><li><a href="architecture.html">Architecture</a></li><li><a href="current-architecture.html">Current architecture and compatibility contract</a></li><li><a href="harness-notices.html">Harness notices</a></li><li><a href="transport-plan.html">Client transports and the command contract</a></li><li><a href="surface-parity.html">Surface parity</a></li><li><a href="invocation-parity.html">Top-level invocation parity (0.9.5 comparison)</a></li><li><a href="plugin-platform-plan.html">Plugin platform plan</a></li><li><a href="benchmarks.html">Harness benchmarks</a></li><li><a href="benchmarks-endpoints.html">Endpoint benchmark (E10)</a></li><li><a href="profiling.html">Profiling</a></li><li><a href="dead-code.html">Dead code: what was deleted, and what is deliberately kept</a></li></ul></details></nav></aside>
+    <article class="docs__article">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="index.html">Docs</a><span aria-hidden="true">/</span>
+        <a href="index.html#plugins">Plugins</a>
+      </nav>
+      <h1 class="docs__title">Python plugin SDK</h1>
+      <dl class="docs__facts">
+        <div><dt class="mono">Section</dt><dd><a href="index.html#plugins">Plugins</a></dd></div>
+        <div><dt class="mono">Reading time</dt><dd>10 min</dd></div>
+        <div><dt class="mono">Sections</dt><dd>6</dd></div>
+        <div><dt class="mono">Source</dt><dd><a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/plugin-python-sdk.md" rel="noopener">docs/plugin-python-sdk.md<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" stroke-linejoin="round"/></svg></a> <span class="docs__at mono">at <a href="https://src.krea.to/kreato/yazi/commit/68d3fbadc5a6ce7cd4ccc37a88b9ffefceb33022" rel="noopener">68d3fbad</a></span></dd></div>
+      </dl>
+      <details class="docs__mtoc"><summary class="mono">On this page</summary><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#install-and-run"><span class="toc__n mono">01</span><span>Install and run</span></a></li><li class="toc__item toc__item--2"><a href="#public-api"><span class="toc__n mono">02</span><span>Public API</span></a></li><li class="toc__item toc__item--3"><a href="#tools"><span>Tools</span></a></li><li class="toc__item toc__item--3"><a href="#commands"><span>Commands</span></a></li><li class="toc__item toc__item--3"><a href="#hooks"><span>Hooks</span></a></li><li class="toc__item toc__item--3"><a href="#ui-state-and-events"><span>UI, state, and events</span></a></li><li class="toc__item toc__item--3"><a href="#streamed-text-arrives-in-coalesced-deltas"><span>Streamed text arrives in coalesced deltas</span></a></li><li class="toc__item toc__item--3"><a href="#config-secrets-and-unsafe-escapes"><span>Config, secrets, and unsafe escapes</span></a></li><li class="toc__item toc__item--3"><a href="#proxy-providers"><span>Proxy providers</span></a></li><li class="toc__item toc__item--3"><a href="#provider-discovery"><span>Provider discovery</span></a></li><li class="toc__item toc__item--3"><a href="#testing"><span>Testing</span></a></li><li class="toc__item toc__item--2"><a href="#complete-example"><span class="toc__n mono">03</span><span>Complete example</span></a></li><li class="toc__item toc__item--2"><a href="#what-is-implemented"><span class="toc__n mono">04</span><span>What is implemented</span></a></li><li class="toc__item toc__item--2"><a href="#current-limits"><span class="toc__n mono">05</span><span>Current limits</span></a></li><li class="toc__item toc__item--2"><a href="#tests"><span class="toc__n mono">06</span><span>Tests</span></a></li></ul></details>
+      <div class="prose">
+<div class="prose-intro"><p>Status: the Python SDK is implemented end-to-end: protocol v2 host calls,
+tools, commands, hooks, events, UI prompts and declarative rendering, durable
+state, config/secrets/unsafe controls, artifacts, native and proxy providers,
+and the full generated daemon/host/custom facade surface. The wire protocol is
+specified in <a href="plugin-platform-plan.html"><code>plugin-platform-plan.md</code></a>, section 6;
+the normative method list is <a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/plugin-api.json" rel="noopener"><code>plugin-api.json</code></a>.</p>
+</div>
+<section class="prose-section"><h2 id="install-and-run">Install and run<a class="prose-anchor" href="#install-and-run" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">bash</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code># For local tests and type checking. Installed plugins get their own copy.
+python3.11 -m pip install -e sdk/python
+
+# Create a minimal package with a manifest, one tool, and a test suite.
+yazi plugin init hello --dir /tmp/plugins
+cd /tmp/plugins/hello
+
+# Install from a local path. The CLI validates the manifest, prompts for the
+# requested permissions, provisions a private venv, and copies the SDK:
+yazi plugin install . --yes
+yazi plugin enable hello
+yazi plugin status hello
+
+# Ad-hoc descriptors remain available from an SDK checkout:
+yazi --extension /path/to/yazi/examples/plugins/guardrails/plugin.json</code></pre></div>
+<p>Installed Python plugins are self-contained: the generated launcher and
+<code>&lt;plugin&gt;/.yazi-sdk/yazi_plugin</code> are part of the installed tree, so the plugin
+does not depend on an editable SDK install or a host <code>PYTHONPATH</code>. See
+<a href="plugin-install.html"><code>plugin-install.md</code></a> for the install ledger, trust levels,
+permission diffs, venv lifecycle, and the current operational limits.</p>
+<p>A plugin runs in its own Python environment, in its own process. It talks to
+the daemon over protocol v2; it never imports Yazi internals or opens the
+daemon database.</p>
+<p>The host grants scopes explicitly with <code>plugin.Config.Grants</code>. The manifest's
+<code>permissions</code> are the install-time request; a v2 plugin can call only methods
+covered by the granted scopes. <code>unsafe</code> is an explicit full-access grant: it
+bypasses individual plugin-safe/admin scopes, unlocks user-only methods, and
+enables <code>unsafe.config_write</code> for arbitrary bounded top-level config keys.
+v1 <code>exec</code> plugins retain their previous behavior but cannot inherit <code>unsafe</code>.</p>
+</section>
+<section class="prose-section"><h2 id="public-api">Public API<a class="prose-anchor" href="#public-api" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>from yazi_plugin import (
+    Plugin, Context, ToolResult, ToolError,
+    HookResult, CommandResult, CommandError,
+)</code></pre></div>
+<div class="prose-table"><table><thead><tr><th>Object</th><th>Surface</th></tr></thead><tbody><tr><td><code>Plugin</code></td><td><code>tool</code>, <code>command</code>, <code>hook</code>, <code>provider</code>, <code>ui_action</code>, <code>on_event</code>, <code>on_startup</code>, <code>on_shutdown</code>, <code>run</code></td></tr><tr><td><code>Context</code></td><td><code>session_id</code>, <code>cwd</code>, <code>grants</code>, <code>state</code>, <code>log</code>, <code>host.call</code>, <code>api</code></td></tr><tr><td>Host facades</td><td><code>tools</code>, <code>ui</code>, <code>store</code>, <code>events</code>, <code>artifacts</code> (bounded put/get), <code>config</code>, <code>secrets</code>, <code>unsafe</code></td></tr><tr><td>Provider helpers</td><td><code>ProviderRequest</code>, <code>ProviderResponse</code>, <code>ProviderSpec</code>, <code>StreamEvent</code>, <code>StreamError</code>, <code>Usage</code>, <code>open_host_provider</code></td></tr><tr><td>Generated facades</td><td>typed <code>session</code>/<code>sessions</code>, <code>agents</code>, <code>models</code>, <code>mcp</code>, <code>spec</code>, <code>task</code>, <code>harness</code>, <code>skills</code>, <code>prompts</code>, <code>jobs</code>, <code>goals</code>, <code>heartbeats</code>, <code>sandbox</code>, <code>auth</code>, and every other daemon/host group in <code>plugin-api.json</code></td></tr><tr><td>Generated result models</td><td><code>yazi_plugin.models.SessionGetResult</code>, <code>CommandsListResultItem</code>, <code>ModelsListResultItem</code>, <code>ToolsInvokeResult</code>, and every other object/array result with a defined shape</td></tr><tr><td>Tool results</td><td><code>ToolResult</code>, <code>ToolError</code></td></tr><tr><td>Command results</td><td><code>CommandResult.text</code>, <code>CommandResult.prompt</code>, <code>CommandResult.call_effect</code>, <code>CommandError</code></td></tr><tr><td>Hooks</td><td><code>HookResult.allow/block/modify</code>, <code>HookEvent</code></td></tr><tr><td>Testing</td><td><code>yazi_plugin.testing.FakeHost</code></td></tr></tbody></table></div>
+<p>Every handler is async. <code>ctx.host.call(method, params)</code> is the generic escape
+hatch; generated facades have explicit typed parameters and return annotations.
+The full surface and schemas are in <a href="https://src.krea.to/kreato/yazi/src/branch/main/docs/plugin-api.json" rel="noopener"><code>plugin-api.json</code></a>,
+generated by <code>scripts/generate-plugin-api.py</code>.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>session = await ctx.session.get(id=&quot;s-1&quot;)
+sessions = await ctx.session.list()
+await ctx.session.prompt(prompt=&quot;Continue&quot;)
+answer = await ctx.ui.confirm(title=&quot;Proceed?&quot;, message=&quot;Run the command?&quot;)</code></pre></div>
+<h3 id="tools">Tools<a class="prose-anchor" href="#tools" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>@plugin.tool(
+    &quot;scan&quot;,
+    description=&quot;Scan staged changes&quot;,
+    input_schema={&quot;type&quot;: &quot;object&quot;, &quot;additionalProperties&quot;: False},
+)
+async def scan(ctx: Context, args: dict) -&gt; ToolResult:
+    result = await ctx.tools.invoke(&quot;bash&quot;, {&quot;command&quot;: &quot;git diff --cached&quot;})
+    return ToolResult(content=result.content, metadata={&quot;lines&quot;: len(result.content)})</code></pre></div>
+<h3 id="commands">Commands<a class="prose-anchor" href="#commands" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>@plugin.command(&quot;guardrails&quot;, summary=&quot;Run guardrails&quot;, usage=&quot;[scan|status]&quot;)
+async def guardrails(ctx: Context, args: list[str]) -&gt; CommandResult:
+    await ctx.ui.notify(&quot;Running guardrails&quot;)
+    return CommandResult.prompt(&quot;Review the current diff for secrets.&quot;)</code></pre></div>
+<p><code>CommandResult.text</code> echoes to the user. <code>CommandResult.prompt</code> queues a model
+turn. <code>CommandResult.call_effect</code> asks the host to perform a named effect.</p>
+<h3 id="hooks">Hooks<a class="prose-anchor" href="#hooks" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>@plugin.hook(&quot;tool.before&quot;, priority=10)
+async def gate(ctx: Context, event) -&gt; HookResult:
+    command = event.value.get(&quot;call&quot;, {}).get(&quot;arguments&quot;, {}).get(&quot;command&quot;, &quot;&quot;)
+    if &quot;rm -rf&quot; in command:
+        return event.block(&quot;destructive command&quot;)
+    return event.allow()</code></pre></div>
+<p>Hooks receive a mutable event. <code>event.modify()</code> returns the current value;
+<code>event.block(reason)</code> aborts the operation.</p>
+<h3 id="ui-state-and-events">UI, state, and events<a class="prose-anchor" href="#ui-state-and-events" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>await ctx.ui.notify(&quot;Scan complete&quot;, level=&quot;info&quot;)
+allowed = await ctx.ui.confirm(&quot;Allow?&quot;, &quot;Run this command?&quot;)
+choice = await ctx.ui.select(&quot;Scope&quot;, [&quot;staged&quot;, &quot;all&quot;])
+value = await ctx.ui.input(&quot;Pattern&quot;, default=&quot;AKIA&quot;)
+text = await ctx.ui.editor(&quot;Review&quot;, initial=content)
+
+await ctx.store.put(&quot;allowlist&quot;, [&quot;/tmp&quot;])
+allow = await ctx.store.get(&quot;allowlist&quot;, [])
+await ctx.events.subscribe([&quot;session.created&quot;])</code></pre></div>
+<p><code>events.subscribe</code> filters which events the plugin receives for its session; it
+does not make the plugin trusted to act for that session. The daemon binds a
+plugin to a session only when it dispatches session-scoped work to it (a tool
+call, a hook, a command, a seam or the provider), and writes such as
+<code>mcp.disable</code>'s runtime override, <code>notify.send</code>, and <code>agent.build_tests</code> are
+refused for any other session.</p>
+<p><code>ctx.state</code> is the per-plugin snapshot state returned by the <code>snapshot</code>
+lifecycle call. <code>ctx.store</code> is durable, namespaced JSON state with host-owned
+atomic writes.</p>
+<h3 id="streamed-text-arrives-in-coalesced-deltas">Streamed text arrives in coalesced deltas<a class="prose-anchor" href="#streamed-text-arrives-in-coalesced-deltas" aria-label="Link to this section">#</a></h3>
+<p>A model streams its reply one word at a time, and a plugin that appends every
+chunk to a buffer works exactly as it always has — but the chunks no longer
+arrive one session event each. The daemon coalesces streamed prose before it
+publishes anything:</p>
+<ul class="prose-list--rows"><li><strong>The first delta of a run is immediate.</strong> Time-to-first-token is unchanged:
+the moment the model says its first word, that word is a <code>model</code> event with
+<code>model_kind: &quot;text_delta&quot;</code>.</li><li><strong>The rest are batched.</strong> Deltas that arrive in the next 16 ms are appended to
+a buffer and published as one <code>model</code> event when the window closes, or as soon
+as the buffer reaches 4 KiB. A 1,000-word answer is a few dozen events, not
+1,000.</li><li><strong>The concatenation is exact.</strong> Concatenating the <code>text</code> of every
+<code>text_delta</code> gives the same string it always did, byte for byte. A provider
+that splits a multi-byte character across two chunks is not "repaired": the
+halves are carried through unchanged, so the concatenation is the provider's
+own bytes.</li><li><strong>Nothing is reordered.</strong> A buffered run is published before any other event
+of that session — a tool call, a <code>message_end</code>, a usage figure, a turn end —
+so an event never overtakes the text it follows.</li><li><strong>Only prose is coalesced.</strong> <code>text_delta</code> and <code>reasoning_delta</code>. Tool-call
+argument deltas, tool lifecycle, <code>message_start</code>/<code>message_end</code>, usage, errors
+and turn events are published one per provider event, exactly as before.</li><li><strong>Nothing merges across a boundary.</strong> Text and reasoning never merge into one
+event, and two messages never merge: a <code>message_start</code> closes the buffer.</li></ul>
+<p>The sequence numbers a reconnecting client resumes from stay gap-free and
+monotonic; there are simply fewer of them. Persistence is unchanged, so the
+stored transcript and a replay both hold the same text as before.</p>
+<p>If you count events rather than accumulate text, count <code>text_delta</code> events as
+"one or more words", not "one word". <code>internal/session/coalesce_test.go</code> proves
+the contract: <code>TestCoalescedStreamConcatenatesToTheProviderBytes</code> (exact bytes,
+including a rune split across chunks), <code>TestFirstDeltaIsPublishedImmediately</code>,
+<code>TestWindowAndSizeFlush</code>, <code>TestBufferedProseIsPublishedBeforeEveryOtherEvent</code>,
+<code>TestCoalescingNeverMergesAcrossABoundary</code>,
+<code>TestCancelAndErrorMidWindowStillPublishTheBufferedText</code>, and
+<code>TestCoalescedSequenceIsGapFreeAndReplaysTheSameText</code>.</p>
+<h3 id="config-secrets-and-unsafe-escapes">Config, secrets, and unsafe escapes<a class="prose-anchor" href="#config-secrets-and-unsafe-escapes" aria-label="Link to this section">#</a></h3>
+<p><code>config.get</code> is a bounded, redacted view. <code>config.set</code> and <code>config.reload</code> are
+user-only and therefore require the explicit <code>unsafe</code> grant; a normal plugin
+gets a permission error. Credential-shaped values are redacted even for
+full-access plugins.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>view = await ctx.config.get([&quot;model&quot;, &quot;provider&quot;])
+await ctx.config.set(&quot;model&quot;, &quot;gpt-5&quot;)       # unsafe grant only
+await ctx.config.reload()                    # asynchronous; unsafe grant only</code></pre></div>
+<p><code>secrets.list</code> returns provider metadata and your live opaque handles.
+<code>secrets.use</code> returns a plugin-bound <code>sh_...</code> handle, never the credential.
+<code>provider.stream.open/next/cancel</code> exchange that handle for an authenticated
+provider stream: the host performs the upstream request and returns only
+bounded, normalized events. The plugin never sees a key, authorization header,
+or upstream endpoint.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>providers = await ctx.secrets.list()
+handle = await ctx.secrets.use(&quot;openai&quot;, purpose=&quot;provider_request&quot;)
+# handle[&quot;handle&quot;] is opaque; no raw key is present</code></pre></div>
+<p>Artifacts are bounded and digest-addressed. Small payloads use one request;
+larger payloads use <code>begin/chunk/commit</code> automatically:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>uri = await ctx.artifacts.put_chunked(data, mime=&quot;application/zip&quot;)
+restored = await ctx.artifacts.get_bytes(uri)</code></pre></div>
+<p>A provider plugin can ask the host to run the upstream request. <code>open_host_provider</code>
+mints the handle when needed and adapts the stream to <code>StreamEvent</code> objects:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>from yazi_plugin import ProviderRequest, open_host_provider
+
+@plugin.provider(&quot;mock&quot;, models=[&quot;mock-1&quot;], credential_provider=&quot;openai&quot;)
+async def mock_provider(ctx, request):
+    stream = await open_host_provider(ctx, request)
+    async with stream:
+        async for event in stream.events():
+            yield event</code></pre></div>
+<p>The manifest's <code>credential_provider</code> (or <code>auth_provider</code> alias) and optional
+<code>protocol</code> tell the host which credential and wire implementation to use. The
+host validates handle ownership, expiry, provider match, and session identity
+before any upstream call.</p>
+<h3 id="proxy-providers">Proxy providers<a class="prose-anchor" href="#proxy-providers" aria-label="Link to this section">#</a></h3>
+<p>A provider capability may instead declare a bounded proxy. The host dials the
+declared upstream with the user's stored credential; the plugin does not serve
+<code>provider.open/next/cancel</code> and never receives the key, authorization header,
+or resolved credential.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">json</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>{
+  &quot;name&quot;: &quot;gateway&quot;,
+  &quot;credential_provider&quot;: &quot;openai&quot;,
+  &quot;proxy&quot;: {
+    &quot;base_url&quot;: &quot;https://gateway.example.com/v1&quot;,
+    &quot;protocol&quot;: &quot;openai&quot;,
+    &quot;headers&quot;: {&quot;X-Gateway-Tenant&quot;: &quot;acme&quot;},
+    &quot;models&quot;: [&quot;gw-large&quot;, &quot;gw-small&quot;],
+    &quot;default_model&quot;: &quot;gw-large&quot;
+  }
+}</code></pre></div>
+<p><code>base_url</code> must be an absolute HTTP(S) URL without userinfo, query, or
+fragment. <code>protocol</code> is required and is one of <code>openai</code>, <code>anthropic</code>, or
+<code>compatible</code>. Header names and values are bounded; credential and hop-by-hop
+headers (<code>Authorization</code>, <code>Proxy-Authorization</code>, <code>Cookie</code>, <code>Host</code>,
+<code>Content-Length</code>, API-key headers, and similar) are rejected, because the host
+supplies them. The plugin still needs the <code>providers:invoke</code> grant; proxy
+mode is not a way to bypass it.</p>
+<h3 id="provider-discovery">Provider discovery<a class="prose-anchor" href="#provider-discovery" aria-label="Link to this section">#</a></h3>
+<p><code>providers.list</code> and <code>providers.describe</code> are plugin-safe, read-only metadata
+methods. They return provider identity, kind (<code>builtin</code> or <code>plugin</code>), label,
+models, default model, effective protocol, credential provider name, and for a
+proxy the base URL and extra header <strong>names</strong>. They never return a credential,
+a header value, or any secret. A plugin cannot replace a built-in provider:
+plugin capabilities are always exposed as <code>plugin:&lt;plugin-id&gt;:&lt;provider&gt;</code>.
+Dynamic register/unregister is intentionally omitted; the manifest is the
+stable registration contract.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>available = await ctx.api.call(&quot;providers.list&quot;, {})
+gateway = await ctx.api.call(&quot;providers.describe&quot;, {&quot;name&quot;: &quot;plugin:acme:gateway&quot;})</code></pre></div>
+<p>The <code>unsafe</code> facade is explicit full access. <code>exec</code> runs an argument vector
+without a shell and returns base64 stdout/stderr. <code>exec_text</code> decodes it for
+convenience.</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>stdout, stderr, code = await ctx.unsafe.exec_text(&quot;git&quot;, [&quot;status&quot;, &quot;--porcelain&quot;])
+plugins = await ctx.unsafe.plugin_manage(&quot;list&quot;)
+await ctx.unsafe.plugin_manage(&quot;disable&quot;, &quot;guardrails&quot;)
+await ctx.unsafe.reload()</code></pre></div>
+<h3 id="testing">Testing<a class="prose-anchor" href="#testing" aria-label="Link to this section">#</a></h3>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">python</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>from yazi_plugin import ToolResult
+from yazi_plugin.testing import FakeHost
+
+host = FakeHost()
+host.tools.reply(&quot;bash&quot;, ToolResult(content=&quot;src/app.py:1:AKIA...&quot;))
+result = await host.invoke_tool(plugin, &quot;scan&quot;, {})
+assert result.metadata[&quot;lines&quot;] &gt; 0
+
+event = host.hook_event(&quot;tool.before&quot;, {&quot;call&quot;: {&quot;name&quot;: &quot;bash&quot;, &quot;arguments&quot;: {&quot;command&quot;: &quot;rm -rf /&quot;}}})
+assert (await host.run_hook(plugin, event)).action == &quot;block&quot;</code></pre></div>
+<p><code>FakeHost</code> records calls, resolves tool replies, and implements the same
+<code>Context</code> facades as the real runtime. The example package uses
+<code>unittest.IsolatedAsyncioTestCase</code>.</p>
+</section>
+<section class="prose-section"><h2 id="complete-example">Complete example<a class="prose-anchor" href="#complete-example" aria-label="Link to this section">#</a></h2>
+<p>The full runnable example is in
+<a href="https://src.krea.to/kreato/yazi/src/branch/main/examples/plugins/guardrails" rel="noopener"><code>examples/plugins/guardrails</code></a>:</p>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">text</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>guardrails/
+  yazi-plugin.toml
+  pyproject.toml
+  src/guardrails/plugin.py
+  tests/test_plugin.py</code></pre></div>
+<p>It registers <code>scan_secrets</code>, the <code>/guardrails</code> command, a
+<code>session.before_prompt</code> policy hook, and a <code>tool.before</code> destructive-command
+gate. It scans with <code>git grep</code>, reports only file/line locations, and never
+sends the matched value to the model.</p>
+<p>Its manifest is also the reference for scope selection. On the owner side it
+asks for <code>tools:register</code> (it owns the <code>scan_secrets</code> tool) and
+<code>commands:register</code> (it owns <code>/guardrails</code>) — not <code>commands:invoke</code>, which gates
+<em>running</em> a command. On the caller side it asks for <code>sessions:read</code> plus
+<code>sessions:write</code> because its two hooks can block and rewrite, <code>tools:invoke</code> for
+the <code>bash</code> call inside <code>scan_secrets</code>, <code>ui:prompt</code> for the protected-path
+confirmation, <code>ui:render</code> for <code>/guardrails</code> output, and <code>store:read</code> /
+<code>store:write</code> for the allowlist. It requests no <code>artifacts:*</code> and no
+<code>events:publish</code>, because it uses neither.</p>
+</section>
+<section class="prose-section"><h2 id="what-is-implemented">What is implemented<a class="prose-anchor" href="#what-is-implemented" aria-label="Link to this section">#</a></h2>
+<ul><li>Protocol v2 handshake, host calls/replies, cancellation, v1 fallback.</li><li>Async Python runtime and generated manifest.</li><li>Per-session plugin tools, model-visible definitions, and
+<code>tool.before</code>/<code>tool.after</code> hooks.</li><li><code>session.before_prompt</code> message rewriting, host-to-plugin event delivery, and
+plugin <code>emit</code> notifications.</li><li>Cancellation for host calls and plugin calls, including nested host requests.</li><li>Plugin commands through <code>commands.list</code>, <code>commands.invoke</code>, and the TUI.</li><li>Host API: <code>api.describe</code>, <code>tools.list/invoke</code>, <code>ui.*</code>, <code>store.*</code>,
+<code>events.subscribe</code>, every method in the kernel host schema, and the full
+daemon RPC surface with exposure classes and scopes.</li><li>Typed Python facades for the full daemon and host surface, generated from the
+per-method schemas.</li><li>Typed Python result models (<code>TypedDict</code>) generated from object and array
+result schemas, including <code>NotRequired</code> fields.</li><li>Per-method params/result JSON Schema in <code>plugin-api.json</code> and <code>api.describe</code>;
+untyped results use an explicit any-JSON schema.</li><li>Descriptor metadata: <code>summary</code>, <code>stability</code> (<code>stable</code>/<code>experimental</code>/
+<code>deprecated</code>), <code>timeout_ms</code>, and an audit rule with redacted parameter names.</li><li>Control-plane methods: bounded/redacted <code>config.get</code>, allowlisted <code>config.set</code>,
+asynchronous <code>config.reload</code>, opaque <code>secrets.list</code>/<code>secrets.use</code> handles, and
+explicit <code>unsafe.exec</code>/<code>unsafe.reload</code>/<code>unsafe.plugin_manage</code> escapes.</li><li>Multi-chunk artifact upload through <code>artifacts.begin/chunk/commit</code>; the SDK
+chooses it automatically above 256 KiB and exposes <code>put_chunked</code> directly.</li><li>Runtime validation of plugin host params before dispatch and host results
+before they reach the plugin: required fields, types, arrays/items,
+<code>maxLength</code>, additional properties, trailing JSON, and depth limits. Null
+results are accepted for Go nil/empty values.</li><li>Plugin-side tool/hook/command payloads continue to use their existing Go
+decoders; they are not yet validated against a separate result schema.</li><li>Coverage tests fail when a new daemon or host method lacks a descriptor.</li><li>Explicit scope grants through <code>plugin.Config.Grants</code>.</li></ul>
+</section>
+<section class="prose-section"><h2 id="current-limits">Current limits<a class="prose-anchor" href="#current-limits" aria-label="Link to this section">#</a></h2>
+<ul><li>The registry is local only; there is no hosted search or publishing service.</li><li>Project-local <code>.yazi/plugins</code> installation is not implemented.</li><li>A changed installed set is applied on daemon restart or reload. Install RPCs
+return <code>restart_required</code>, because the install RPC only writes the ledger;
+<code>runtime.reload</code> applies the change without restarting the daemon and without
+waiting for busy sessions.</li><li><code>yazi plugin search</code>, <code>sign</code>, <code>verify</code>, <code>update</code>, and <code>init</code> are CLI
+operations, not daemon RPCs.</li><li><code>--offline</code> still refuses dependency installation because there is no local
+wheel cache yet.</li><li>Facade signatures are generated from schemas. Open-schema methods accept
+<code>**_extra</code> for forward compatibility; use <code>ctx.api.call</code> for the untyped
+escape hatch.</li></ul>
+</section>
+<section class="prose-section"><h2 id="tests">Tests<a class="prose-anchor" href="#tests" aria-label="Link to this section">#</a></h2>
+<div class="code prose-code" data-code><div class="code__bar"><span class="mono">bash</span><button class="prose-code__copy" type="button" data-code-copy hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Copy</span></button></div><pre><code>go test ./internal/plugin/... ./internal/app ./internal/provider/pluginstream
+go test ./cmd/yazi-runtime -run TestPlugin
+
+cd sdk/python
+PYTHONPATH=src python3.11 -m unittest discover -s tests -v
+
+cd examples/plugins/guardrails
+PYTHONPATH=src:$(pwd)/../../../sdk/python/src python3.11 -m unittest discover -s tests -v</code></pre></div>
+<p>See <a href="plugins.html"><code>plugins.md</code></a> for the authoring guide, <a href="plugin-api.html"><code>plugin-api.md</code></a>
+for the generated registry, and <a href="plugin-install.html"><code>plugin-install.md</code></a> for
+install and trust.</p></section>
+      </div>
+      <aside class="rel" aria-label="Related pages"><div class="rel__group"><h2 class="rel__head mono">Linked from this page</h2><ul class="rel__list"><li><a class="rel__item" href="plugin-platform-plan.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Plugin platform plan</span></a></li><li><a class="rel__item" href="plugin-install.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin install, trust, and environments</span></a></li><li><a class="rel__item" href="plugins.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugins</span></a></li><li><a class="rel__item" href="plugin-api.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin API reference</span></a></li></ul></div><div class="rel__group"><h2 class="rel__head mono">Pages that link here</h2><ul class="rel__list"><li><a class="rel__item" href="plugin-api.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugin API reference</span></a></li><li><a class="rel__item" href="plugins.html"><span class="rel__cat mono">Plugins</span><span class="rel__title">Plugins</span></a></li><li><a class="rel__item" href="profiling.html"><span class="rel__cat mono">Internals</span><span class="rel__title">Profiling</span></a></li></ul></div></aside>
+      <nav class="pager" aria-label="More docs"><a class="pager__link pager__link--prev" href="plugin-api.html"><span class="pager__label mono"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M8 3 3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</span><span class="pager__title">Plugin API reference</span></a><a class="pager__link pager__link--next" href="architecture.html"><span class="pager__label mono">Next<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pager__title">Architecture</span></a></nav>
+    </article>
+    <nav class="docs__toc" aria-label="On this page"><div class="toc__inner"><p class="toc__head mono">On this page</p><ul class="toc__list"><li class="toc__item toc__item--2"><a href="#install-and-run" data-toc-link><span class="toc__n mono">01</span><span>Install and run</span></a></li><li class="toc__item toc__item--2"><a href="#public-api" data-toc-link><span class="toc__n mono">02</span><span>Public API</span></a></li><li class="toc__item toc__item--3"><a href="#tools" data-toc-link><span>Tools</span></a></li><li class="toc__item toc__item--3"><a href="#commands" data-toc-link><span>Commands</span></a></li><li class="toc__item toc__item--3"><a href="#hooks" data-toc-link><span>Hooks</span></a></li><li class="toc__item toc__item--3"><a href="#ui-state-and-events" data-toc-link><span>UI, state, and events</span></a></li><li class="toc__item toc__item--3"><a href="#streamed-text-arrives-in-coalesced-deltas" data-toc-link><span>Streamed text arrives in coalesced deltas</span></a></li><li class="toc__item toc__item--3"><a href="#config-secrets-and-unsafe-escapes" data-toc-link><span>Config, secrets, and unsafe escapes</span></a></li><li class="toc__item toc__item--3"><a href="#proxy-providers" data-toc-link><span>Proxy providers</span></a></li><li class="toc__item toc__item--3"><a href="#provider-discovery" data-toc-link><span>Provider discovery</span></a></li><li class="toc__item toc__item--3"><a href="#testing" data-toc-link><span>Testing</span></a></li><li class="toc__item toc__item--2"><a href="#complete-example" data-toc-link><span class="toc__n mono">03</span><span>Complete example</span></a></li><li class="toc__item toc__item--2"><a href="#what-is-implemented" data-toc-link><span class="toc__n mono">04</span><span>What is implemented</span></a></li><li class="toc__item toc__item--2"><a href="#current-limits" data-toc-link><span class="toc__n mono">05</span><span>Current limits</span></a></li><li class="toc__item toc__item--2"><a href="#tests" data-toc-link><span class="toc__n mono">06</span><span>Tests</span></a></li></ul><a class="toc__top" href="#top">Back to top</a></div></nav>
+  </div>
+
+  <div class="search" data-search hidden>
+    <div class="search__scrim" data-search-close></div>
+    <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+      <div class="search__field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input class="search__input" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input />
+        <kbd class="mono">Esc</kbd>
+      </div>
+      <ul class="search__results" id="search-results" role="listbox" data-search-results></ul>
+      <p class="search__empty" data-search-empty hidden>No section matches every word. Try fewer or shorter words.</p>
+      <p class="search__hint mono"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="../index.html">
+          <!-- Wing-only mark, -dark variant, as in the header. -->
+          <img class="brand__mark" src="../assets/img/mark-dark.svg" alt="" width="24" height="24" />
+          <span class="brand__word">yazi</span>
+        </a>
+        <p class="foot__tag">A coding agent that keeps the original spec across context windows.</p>
+      </div>
+      <nav class="foot__col" aria-label="How it works">
+        <p class="foot__head mono">How it works</p>
+        <a href="../index.html#bounded-episodes">Fresh context</a>
+        <a href="../index.html#revisioned-state">Owned, revisioned work</a>
+        <a href="../index.html#continual-harness">Learning from runs</a>
+      </nav>
+      <nav class="foot__col" aria-label="Product">
+        <p class="foot__head mono">Product</p>
+        <a href="../index.html#features">Features</a>
+        <a href="../install.html">Install</a>
+        <a href="../docs/index.html">Docs</a>
+        <a href="../index.html#cache">Prompt cache</a>
+        <a href="../index.html#acp">Bring your own agent</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__head mono">Project</p>
+        <p class="foot__meta">AGPL-3.0 · Go 1.26</p>
+        <a href="../index.html#tools">Tools</a>
+        <a href="https://src.krea.to/kreato/yazi">Yazi source</a>
+      </div>
+    </div>
+    <div class="foot__base">
+      <p class="foot__line">
+        Yazi is an independent Go implementation based on
+        <a href="https://github.com/PrimeIntellect-ai/prime-agent">Prime Agent</a>,
+        created by Prime Intellect. Architecture informed by
+        <a href="https://arxiv.org/abs/2608.23552">Prime Agent: A Self-Improving RLM Harness</a>
+        and <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>.
+      </p>
+      <p class="foot__line foot__line--dim">Sandboxing reduces risk; it is not a claim of perfect containment.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
