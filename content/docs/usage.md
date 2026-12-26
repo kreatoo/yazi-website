@@ -650,6 +650,149 @@ connection stats, roster, roster totals, `/context`); the shared wording rule
 (`internal/tui2/host/plan_cost_test.go`); the web's `costText` and `apiPriceText`
 (`web/src/lib/usagereading.ts`) with `web/tests/usagereading_plan.test.ts`.
 
+### How a request is priced
+
+yazi multiplies the tokens the provider reported by the prices in its model catalog.
+Every request to the model is priced on its own:
+
+| Tokens | Price |
+| --- | --- |
+| Input | the model's input price |
+| Output, reasoning included | the output price |
+| Cache read | the cache-read price |
+| Cache write | the price for storing a prompt for the time it was stored. Claude takes 2 times the input price for an hour, which is what yazi asks for, and 1.25 times for 5 minutes. See "How long the cache lives" below. |
+
+**How long the cache lives.** A provider that keeps your chat in its cache reads it again for
+a fraction of the price. Some do that on their own. Others, Claude for one, have to be asked
+in every request, and they offer a choice of how long.
+
+yazi learns which it is from the provider, not from a list of names:
+
+- When the provider's model list says how long a cache can live and what that costs, yazi
+  goes by it. OpenRouter, NanoGPT and OpenCode Go publish this.
+- When the list says that the cache works by itself, or says nothing, the request stays as it is.
+- Anthropic's list says nothing, but its API has a place in the request for the time. So
+  yazi names one, there and at every service that speaks the same API.
+
+yazi asks for **an hour** wherever that is offered. Storing for an hour costs more than for 5
+minutes, but after a longer pause (you read an answer, a build runs) the chat does not have to
+be stored again. Where an hour is not one of the choices, yazi takes the longest one below it.
+
+A service can refuse the time, or list an hour and not deliver it. Then yazi sends the same
+request again at once without it. When that works, yazi leaves it out for that model: for a
+day when the service named it as the reason, for an hour when it only said something like
+"temporarily unavailable". You see nothing of it but the price.
+
+To change the time, set `PI_CACHE_RETENTION` in the environment the daemon starts with. It
+applies to every provider that has to be asked:
+
+| `PI_CACHE_RETENTION` | The cache lives |
+| --- | --- |
+| not set | an hour, or the longest time below it |
+| `short` | the shortest time offered (Claude: 5 minutes) |
+| `long` | the longest time offered (Claude: an hour) |
+| `none` | not at all, where yazi would have to ask for it |
+
+Limits:
+
+- OpenCode Go lists 30 minutes and 12 hours for some GPT models. yazi leaves them at the
+  provider's own 30 minutes, also with `long`.
+- Claude through Amazon Bedrock has no cache yet: yazi does not ask for it there.
+- A model your NanoGPT subscription covers is not asked for a cache: NanoGPT bills a request
+  that asks for one outside the subscription.
+
+Proof: `TestRecordedModelListsStateTheirCache`
+(`internal/catalog/loader/published_prices_test.go`, with the providers' own answers),
+`TestPreferredLifetime` (`internal/catalog/prompt_cache_test.go`),
+`TestALearnedCacheReachesTheRequest` (`internal/app/learned_cache_test.go`),
+`TestRefusedCacheLifetimeIsLeftOutAndRemembered`
+(`internal/provider/anthropic/cache_lifetime_test.go`) and
+`TestRefusedMarkerIsLeftOutAndRemembered` (`internal/provider/openai/prompt_cache_test.go`).
+
+**Long prompts can cost more.** Some models have a second price list for requests with a
+long prompt. Claude Haiku 5.5 is one: when the prompt is over 100,000 tokens, everything
+in that request costs five times as much, the answer too. The prompt is all of its input:
+fresh input, cache reads and cache writes together. Exactly 100,000 tokens still pay the
+normal price. Requests before and after the long one keep their own price.
+
+| Claude Haiku 5.5, dollars per million tokens | Input | Output | Cache read | Cache write, 5 min | Cache write, 1 hour |
+| --- | --- | --- | --- | --- | --- |
+| prompt up to 100,000 tokens | 0.10 | 0.50 | 0.01 | 0.125 | 0.20 |
+| prompt over 100,000 tokens | 0.50 | 2.50 | 0.05 | 0.625 | 1.00 |
+
+**The price is fixed when the answer is recorded.** yazi stores the cost next to the
+tokens and never works it out again. When a price in the catalog changes or is corrected,
+new answers use the new price and old ones keep the cost they were stored with. So
+sessions from before this section was written still show the old numbers: cache writes at
+$0, long Haiku 5.5 prompts at the normal price, and Sonnet 5.5 cache reads at twice their
+price.
+
+**Prices for your own models.** A catalog of your own (`custom_catalog` in `config.json`,
+the path of a JSON file) can state the same prices. All of them are optional, in dollars
+per million tokens:
+
+```json
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "my-gateway",
+      "name": "My Gateway",
+      "models": [
+        {
+          "id": "big-model",
+          "name": "Big Model",
+          "features": { "tools": true, "images": false, "reasoning": false, "streaming": true },
+          "context_window": 1000000,
+          "cost": {
+            "input_per_million": 2,
+            "output_per_million": 6,
+            "cache_read_per_million": 0.5,
+            "cache_write_per_million": 2.5,
+            "cache_write_1h_per_million": 4,
+            "long_prompt": [
+              { "over_tokens": 200000, "input_per_million": 4, "output_per_million": 12 }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+`long_prompt` can have several steps, the lowest limit first. A price that a step leaves
+out stays the normal one: in the example, cache reads cost 0.5 at every length. A catalog
+without the new fields works as before, with one price for every length; cache writes then
+cost what other input costs. A yazi from before these fields refuses a catalog that has them.
+
+When the provider's own model list states a price, that one counts, and yours fills in what
+the list leaves out.
+
+**What is still not exact:**
+
+- A model without a cache-write price counts its cache writes at the input price.
+- Only Claude Haiku 5.5 has long-prompt prices in yazi's own catalog, and yazi does not read
+  them from the providers' lists. Other models that cost more for long prompts are counted at
+  their normal price.
+- An agent such as Codex (see [acp.md](acp.md)) reports one sum for a whole turn, not each
+  request. When yazi has to estimate its cost, it uses the normal prices and leaves cache
+  writes out.
+- A provider that comes from a plugin cannot say which cache writes live an hour, so they
+  count at the 5-minute price.
+- Prices that depend on more than tokens are not known to yazi: Anthropic's extra charge
+  for US-only processing, discounts, or your own contract.
+- The price line in the terminal's `/model` list shows the normal prices only.
+
+Proof: `usageCostMicros` (`internal/app/usage_cost.go`) and `Cost.ForPrompt`
+(`internal/catalog/catalog.go`); `TestUsageCostFollowsThePromptLength`,
+`TestEachRequestIsPricedByItsOwnPrompt`, `TestCacheWritesAreBilled`,
+`TestOldCatalogKeepsItsOnePrice` and `TestACPTurnIsNotPricedAsOneLongPrompt`
+(`internal/app/usage_cost_test.go`); `TestCacheWritesCostWhatTheirLifetimeCosts`
+(`internal/app/learned_cache_test.go`); `TestBundledClaudePricesAreThePublishedOnes`
+(`internal/catalog/loader/claude_prices_test.go`) pins the Claude prices to
+[Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing).
+
 ### Session cost
 
 The **Session cost** setting decides how yazi words one session's cost, in the
@@ -677,8 +820,8 @@ was on a plan, not the plan calls' API price, so they keep `plan` / `$X`.
 Change it in the terminal with `/settings` (the **Session cost** row, under
 **Theme**) and in the browser in Settings › Appearance; each client writes the same daemon
 preference, so both follow. A home-manager installation pins it with
-`settings.preferences.cost_display` (`"plan"`, `"cost"` or `"cost_plan"`,
-[Managed settings](home-manager.md#managed-settings)), which locks the
+`pinned.cost_display` (`"plan"`, `"cost"` or `"cost_plan"`,
+[Pinned preferences](home-manager.md#pinned-preferences)), which locks the
 row in both clients while it is set.
 
 Proof: `usage.SessionCost` (`internal/usage/format.go`), whose vectors are the
@@ -704,6 +847,18 @@ and `web/tests/usagereading_plan.test.ts`.
   is a root of its own. (`usageTopSessionsSQL`, `internal/store/usage_report.go`;
   `TestUsageReportCountsSubagentsOnceAndFoldsThemIntoTheRoot`,
   `TestUsageReportTopSessionsLimitAndForkIsARoot`.)
+- **Requests outside the chat.** Every request that writes a summary counts, with the
+  model and the account that served it: when a chat is compacted, when you leave a
+  branch with a summary, and when a chat is handed to another agent. So do yazi's
+  automatic reviews of a chat ([refinement.md](refinement.md)) and side questions. A
+  request whose answer was cut off, or whose compaction was stopped, counts too. They are in the session's total cost
+  in the session list and on the Usage page. The line under the transcript leaves them
+  out, because it describes the answers on your branch. Versions before December 2026
+  did not record them, and those calls cannot be added later. For plugins: `usage.latest`
+  can return such a request, which has no `EntryID`. (`recordSummaryUsage`,
+  `internal/app/compaction_usage.go`; `TestACompactionCountsInTheSessionsUsage`,
+  `TestEverySummaryRequestIsCounted`,
+  `TestReviewsAndSideQuestionsCountInTheSessionsUsage`.)
 - **Forked copies.** Compacting into a fork copies the source's usage rows, so the
   fork's own meter keeps reading the same numbers. The report uses the stricter rule:
   a copied row counts **only when its original row is gone** (its session was deleted),
@@ -784,18 +939,18 @@ Claude 5h limit reached   Resets 14:20
 Turn it on:
 
 - **Terminal:** `/settings notifications`, move to the **Usage limits** row (its hint
-  reads `90%, 100%`) and press Space on each output column you want.
+  reads `90%, 100%, fallback`) and press Space on each output column you want.
 - **Web:** Settings › Notifications, the **Usage limits** row, tick the outputs.
 - **home-manager:**
 
   ```nix
-  programs.yazi-agent.settings.preferences.notifications = {
+  programs.yazi-agent.pinned.notifications = {
     matrix.usage_limits = { browser = true; terminal = true; ntfy = true; };
   };
   ```
 
   (This manages the whole notifications object; see
-  [home-manager.md](home-manager.md#managed-settings).)
+  [Pinned preferences](home-manager.md#pinned-preferences).)
 
 Proof: the category `CategoryUsageLimits` with its hint (`internal/notify/settings.go`;
 `TestUsageLimitsCategoryIsInTheCatalogWithItsHint`, `TestUsageLimitsCategoryIsOffByDefault`,

@@ -108,14 +108,15 @@ client can show where a slow connect is stuck instead of a spinner.
 | `ssh_connect` | The first ssh to the endpoint: TCP, authentication, the multiplexing master. | The host is unreachable, or the key or port is wrong. |
 | `host_key` | The host key check. | The key is not in `known_hosts` (a first connection), or it changed. |
 | `platform_probe` | Asking the endpoint for its OS, architecture and home directory. | The endpoint cannot run a shell, or answers nonsense. |
-| `binary_build` | Compiling the endpoint agent (or the runtime binary) for the endpoint's platform on this host. | No Go toolchain and no source checkout, or the cached agent cannot be built. |
+| `binary_build` | Compiling the endpoint agent (or the runtime binary) for the endpoint's platform on this host, when no packaged one exists. | No packaged agent for that platform, no Go toolchain and no source checkout, or the cached agent cannot be built. |
 | `binary_upload` | Copying that binary over, gzip-compressed for the agent. `done`/`total` are bytes. | The endpoint's state directory is not writable, or the link dropped. |
 | `binary_verify` | Verifying the uploaded binary (the agent's sha in the handshake, or running the runtime once). | The upload was truncated, or the CPU cannot run it. |
 | `runtime_upload` | Copying the Python runtime the kernel needs. `done`/`total` are bytes. | The state directory is not writable, or the disk is full. |
-| `sandbox_image` | Preparing the sandbox image or container on the endpoint. | The image cannot be pulled or unpacked there. |
+| `sandbox_image` | Preparing the sandbox image, seeding its Nix store into the project (once per project), and starting the container on the endpoint. Large steps report bytes: the image download and the store seed. | The image cannot be pulled or unpacked there. |
 | `daemon_start` | Starting the endpoint daemon and waiting for it to answer. | The port is taken, or the daemon crashed (its log says why). |
 | `handshake` | Authenticating to that daemon with the endpoint token. | The state directory was replaced, so the token does not match. |
-| `ready` | The endpoint answers. | - |
+| `ready` | The endpoint answers. It is the terminal phase of a plain connect attempt. | - |
+| `done` | The terminal phase of a successful switch (a session moved to the endpoint and its runtime rebuilt there). Clients treat it like `ready` and drop the row after the status window. | - |
 | `failed` | The attempt ended. `message` is the error. | Read the message. |
 | `waiting_for_turn` | A live session switch was queued because a turn is running. | It starts when the turn ends, or is dropped if cancelled. |
 | `stopping_processes` | The switch is stopping the session's background processes on request. | A process could not be stopped; the switch did not run. |
@@ -188,12 +189,24 @@ install anything by hand.
   byte reaches the tool before the command exits.
 - **Install once, cached locally.** When the binary is missing (or is a
   different protocol version), the daemon probes `uname -s -m` and `$HOME` in one
-  ssh call, cross-builds `yazi-agent` for that OS/architecture into
-  `<local-state>/agents/<os>-<arch>/<build-key>/yazi-agent` (the key is this
-  yazi's VCS revision, modified flag and Go version, so a cache hit builds
-  nothing), and uploads it gzip-compressed in one ssh call: the archive goes to
-  `yazi-agent-<sha>.tmp`, is fsynced, `chmod 700`, and renamed into place.
-  Older agent binaries are pruned once no running process references them.
+  ssh call and takes the agent from the first place that has it:
+  1. `<local-state>/agents/<os>-<arch>/<build-key>/yazi-agent`, the cache of
+     earlier connects (the key is this yazi's VCS revision, modified flag and
+     Go version, so a cache hit builds nothing);
+  2. the packaged agent next to the runtime:
+     `lib/yazi/agents/<os>-<arch>/yazi-agent` under the binary's own directory
+     (the macOS app bundle and a versioned release install) or
+     `../lib/yazi/agents/<os>-<arch>/yazi-agent` (a Unix prefix); the Nix
+     package and `scripts/desktop/build.sh` ship all four Unix platforms
+     there, `agents/<os>-<arch>/yazi-agent` works beside the binary, and a flat
+     `yazi-agent` from `go install` covers this machine's own platform;
+  3. only then a cross-build from a source checkout - the development
+     fallback, and the one case that needs a Go toolchain.
+  The chosen binary is uploaded gzip-compressed in one ssh call: the archive
+  goes to `yazi-agent-<sha>.tmp`, is fsynced, `chmod 700`, and renamed into
+  place. Older agent binaries are pruned once no running process references
+  them. A packager that keeps the agents elsewhere sets `YAZI_AGENT_DIR` to
+  their root.
 - **The agent owns processes and kernels.** A command keeps running across a
   dropped tunnel; the daemon reconnects with backoff (0.2, 0.5, 1, 2, then 5 s)
   and re-attaches to open process streams with `proc.attach` from their last
@@ -272,6 +285,120 @@ quote stays a directory name and never becomes shell code. The endpoint's own
 Python programs expand `~` and not `$HOME`, so a `$HOME/...` value is normalized to
 `~/...` before it is handed over.
 
+## Starting a chat in a folder on an endpoint
+
+The new-chat folder picker has two sources, and one control switches between
+them: the source line **`tulip` / `This computer`** in the terminal (Tab
+switches) and the switch **`tulip | This computer`** in the web chat. Both start
+the chat in the folder you picked, but they do different things with the
+project:
+
+- **A folder on the endpoint** starts the chat there with an explicit remote
+  folder. Nothing is looked for on this computer and nothing is copied: the
+  folder already exists on the machine that will work in it. The chip reads
+  `~/src/x` with a folder-in-a-cloud glyph, and the heading over the composer is
+  the folder's name with `tulip: ~/src/x` under it.
+- **A folder on this computer, with an endpoint chosen**, is the synced flow:
+  the project is copied to the endpoint's project folder and kept in two-way
+  sync, and the chat runs there. The chip reads `~/Sources/yazi` with a
+  folder-and-sync-arrows glyph, and the picker says `Synced to tulip when the
+  chat starts`.
+
+The daemon tells the two apart in the request it receives:
+
+```json
+// a folder on tulip: one create, run there in that folder, sync nothing
+{"cwd": "/home/rocky/src/x", "remote_cwd": "/home/rocky/src/x", "execution_endpoint": "tulip"}
+```
+
+```json
+// a local project synced to tulip: create here, then point the session at the endpoint
+{"cwd": "/Users/you/Sources/yazi"}
+{"session_id": "…", "execution_endpoint": "tulip"}
+```
+
+With `remote_cwd`, `cwd` may be a path that exists only on the endpoint (or an
+absolute placeholder): the local "does this directory exist" check is skipped,
+because the directory is not on this machine.
+`TestSessionCreateWithRemoteCWDSkipsTheLocalStat` covers that, and
+`TestSessionCreateWithEndpointSyncsTheProject` covers the synced path (the
+project reaches the endpoint's folder and a pairing marker is written) - a
+create that carries `execution_endpoint` without `remote_cwd` runs that same
+switch itself, so either spelling syncs. A relative `cwd`, an unregistered
+endpoint, or a plugin naming either field is refused
+(`TestSessionCreateEndpointRefusals`).
+
+The picker's two sides and their labels are the clients' own:
+`TestFolderPickerTabSwitchesSource`, `TestFolderPickerChipNamesTheChoice`,
+`TestFolderPickerUseEndpointFolderStartsWithRemoteCWD` and
+`TestFolderPickerUseLocalFolderUsesTheSyncedFlow` in the terminal UI, and
+`web/tests/endpointfolders.test.ts` in the web chat. A failed start keeps the
+picker and the choice, so you can fix the reason and send again
+(`TestFolderPickerFailedStartKeepsThePickerAndItsChoice`; in the web chat the
+picks ride with the draft, `web/tests/draft_picks.test.ts`).
+
+### Browsing an endpoint's folders
+
+The endpoint side of the picker reads folders with `endpoint.browse`:
+
+```json
+{"endpoint": "tulip", "path": "~/src", "hidden": false}
+```
+
+`path` is optional and is the folder on the endpoint: `""` or `~` is the
+endpoint user's home, `~/...` expands there, and an absolute path is used as
+given. `hidden` asks for names starting with `.` too. The answer has the same
+shape as the local `fs.browse`:
+
+```json
+{
+  "path": "/home/rocky/src",
+  "parent": "/home/rocky",
+  "home": "/home/rocky",
+  "entries": [
+    {"name": "x", "path": "/home/rocky/src/x", "repo": true, "link": false}
+  ],
+  "truncated": false
+}
+```
+
+Only directory names cross - never file names, sizes or contents - and at most
+500 of them, with `truncated` saying there were more. Entries are sorted by
+name ignoring case, like `fs.browse`; `repo` marks a folder holding a `.git`
+entry and `link` a symbolic link that points at a folder
+(`TestEndpointBrowseListsTheEndpointsDirectories`,
+`TestEndpointBrowseCapsAtFiveHundred`).
+
+The read goes through the endpoint agent, over the same connection every other
+endpoint call uses, so the picker shows the connect phases
+(`endpoint.progress`) while a cold endpoint comes up. One successful answer is kept
+for 30 seconds per endpoint, folder and hidden flag: stepping back up a
+breadcrumb is instant, and a folder you changed is at most 30 seconds stale. A
+refusal is not kept, so fixing a path and asking again is immediate
+(`TestEndpointBrowseCachesPerEndpointPathAndHidden`,
+`TestEndpointBrowseProgressIsReported`). It reads the endpoint's filesystem,
+never this computer's: `TestEndpointBrowseReadsTheEndpointHomeNotTheLocalOne`
+changes this process's home and checks the answer still comes from the agent.
+
+Refusals are one sentence each, with a code a client can switch on:
+
+| code | sentence | when |
+| --- | --- | --- |
+| `unreachable` | `tulip is not reachable` | the endpoint cannot be connected |
+| `not_found` | `~/x does not exist on tulip` | the folder is not there |
+| `not_dir` | `~/x is not a folder on tulip` | the path is a file |
+| `denied` | `you may not read ~/x on tulip` | the endpoint user cannot read it |
+
+(`TestEndpointBrowseRefusalCodes`.) The picker shows the connecting panel while
+the first listing is on its way, and on `unreachable` the one sentence plus
+**Use this computer's folders** (`web/tests/endpointfolders.test.ts`,
+`TestFolderPickerUnreachableShowsOneSentenceAndAWayOut`).
+
+The endpoint's **Recent** list is what `endpoints.workspaces` already knows:
+the endpoint's configured folder first, then the folders its sessions have run
+in, newest activity first. No separate method and no remote scan is added for
+it (`web/tests/endpointfolders.test.ts`).
+
 ## Describing an endpoint and refusing source
 
 Every endpoint can carry a short description, such as "work mac" or "build
@@ -320,7 +447,7 @@ to use that machine without copying the project there.
 ## Spawning a subagent on another machine
 
 The agent can put a subagent on a registered endpoint with
-`await rlm.spawn(prompt, name=..., endpoint="tulip", ...)`, and it can ask what
+`await rlm.spawn(prompt, name=..., endpoint="tulip", time_limit="1h", ...)`, and it can ask what
 machines exist with `await rlm.endpoints()`:
 
 ```json
@@ -552,7 +679,7 @@ for b in built["binaries"]:
     paths.append(b["path"])
     if b["testdata"]:
         paths.append(b["testdata"])
-await rlm.spawn(prompt, name="tests", endpoint="tulip", send=paths)
+await rlm.spawn(prompt, name="tests", endpoint="tulip", time_limit="30m", send=paths)
 ```
 
 `packages` is a list of Go package patterns relative to the session's project
@@ -983,6 +1110,17 @@ path; the live-switch end-to-end test is
 `TestLiveSwitchCopiesProjectAndSyncsAroundToolCalls` in
 `internal/app/e4_sync_test.go`.
 
+The folder picker's endpoint listing has its own budget: the first listing
+within **1 s** on a warm endpoint connection, and each further folder within
+**300 ms**. Measured on **2026-12-21** against tulip over the tailnet with the
+real endpoint agent (the `endpoint_folder_pick` cell of
+`.yazi/rig/e2e/e2e.py`, which is the test for these numbers): a warm
+connection's first listing took **60-66 ms**, another folder **68-71 ms** (a
+repeat of the same folder, from the daemon's 30 s cache, **5-13 ms**); a cold
+connection's first listing took **0.7 s** to **2.4 s** including the connect.
+The same cell starts a chat in the picked folder and checks the turn runs there
+with no project sync.
+
 ### First copy and live switch
 
 Measured on **2026-12-16** in the E10 real-mode run (median of 5, real sshd in
@@ -1016,6 +1154,27 @@ The Linux watchers are tested on Linux itself (Colima VM, linux/arm64):
 not the 2 s scan fallback, delivers the events (about 21 ms for the agent with
 its 20 ms debounce, under 1 ms for the local watcher), that new subfolders are
 watched, and that an overflow leads to a full rescan.
+
+## Sandboxes left behind on an endpoint
+
+A sandboxed chat on an endpoint runs in a runc container there. Closing the
+chat, switching it back to this computer, or stopping the daemon removes the
+container. A daemon that crashes, or loses the machine, cannot, so yazi keeps
+a lease for every remote container: a file under the endpoint's sandbox
+state (`leases/<container id>`) whose modification time the daemon renews
+every minute while the chat holds the sandbox, and on every command or kernel
+start in it (`TouchLease` in `internal/sandbox/runc_backend.go`,
+`startLease` in `internal/sandbox/remote_backend.go`).
+
+The next sandbox start on that endpoint removes a container only when its
+lease is more than ten minutes old **and** nothing but the container's own
+init is running in it (`ReapLeased`); a container a live chat uses is never
+touched, whichever daemon or connection started it. The endpoint harness
+proves it on a real machine: `orphan_is_reaped` kills the daemon with a
+sandbox open and checks that the next start removes the leftover while the
+new chat works, and `two_sandboxes_at_once` checks that starting a third
+sandbox leaves two live ones alone (`TestReapLeasedNeedsAStaleLeaseAndAnIdleContainer` in
+`internal/sandbox/runc_reap_inits_test.go`).
 
 ## Troubleshooting
 
@@ -1152,3 +1311,26 @@ It is listed so you can start a session there without typing the path.
   `Finish`, `Resolve`, the persisted base); its tests cover push/pull,
   conflicts, watch overflow and restart. `internal/endpointagent/watch*.go` and
   `internal/endpointconn/watch.go` - `fs.watch` change batches.
+- `internal/app/endpoint_browse.go` - `endpoint.browse`, its 30 s cache and its
+  refusal codes; `internal/app/endpoint_browse_test.go` -
+  `TestEndpointBrowseListsTheEndpointsDirectories`,
+  `TestEndpointBrowseReadsTheEndpointHomeNotTheLocalOne`,
+  `TestEndpointBrowseRefusalCodes`, `TestEndpointBrowseProgressIsReported`,
+  `TestEndpointBrowseCachesPerEndpointPathAndHidden`,
+  `TestEndpointBrowseCapsAtFiveHundred`, `TestEndpointBrowseBadRequests`.
+  `internal/app/session_create_endpoint_test.go` -
+  `TestSessionCreateWithRemoteCWDSkipsTheLocalStat`,
+  `TestSessionCreateWithEndpointSyncsTheProject`,
+  `TestSessionCreateEndpointRefusals`.
+- `internal/endpointagent/fs.go` + `internal/endpointproto/methods.go` -
+  `fs.list`'s `dirs_only` / `skip_hidden` options and the resolved path,
+  truncation, repo and link fields; `internal/endpointagent/fs_list_test.go` -
+  `TestFsListDirsOnly`.
+- `internal/remoteui/api_endpoint_browse.go` - the web bridge seat; tests
+  `TestAPIBridgeEndpointBrowseForwardsTheThreeFields`,
+  `TestAPIBridgeEndpointBrowseRefusesBeforeTheDaemon`,
+  `TestAPIBridgeEndpointBrowseCarriesTheDaemonRefusal`, and
+  `TestWebDaemonMethodsMatchTheBridge` for the allowlist derivation.
+- `.yazi/rig/e2e/e2e.py` - the `endpoint_folder_pick` cell: browse tulip, pick a
+  folder, start a chat there, check the turn runs in it with no sync, and the
+  listing timings in "Speed".

@@ -5,6 +5,28 @@ It stores that list, so a daemon start does not have to repeat the question. Whe
 a provider adds or retires a model — or an old list is simply wrong — you can ask
 again without restarting.
 
+## Which providers are asked
+
+The ones you have set up: every provider with a stored key or login, and every
+provider of your own in `config.json` or from the web page. A provider without a
+key is not asked and not shown. Command Code is the one whose list is public.
+
+Most providers answer at `<their address>/models` in a shape yazi can read, whoever
+they are. So a key for OpenRouter, xAI, Groq, Together AI, DeepSeek or Cerebras is
+enough to see their models in `/model`: save it with `/login openrouter`, and the
+list is there a moment later. Models that say they cannot hold a chat (embeddings,
+speech, entries that only take batches) are left out.
+
+A key is only ever sent to its own provider's address. The key of a search service
+such as Exa is not sent anywhere for a model list, and neither is one for Azure
+OpenAI, whose address belongs to a deployment and has no list of models to pick from.
+
+Proof: `TestEverySetUpProviderIsAskedForItsModels` and
+`TestAPinnedProvidersKeyFollowsItsAddress`
+(`internal/app/provider_model_lists_test.go`),
+`TestOpenRoutersListIsReadWithoutKnowingIt`
+(`internal/catalog/loader/model_record_test.go`).
+
 ## How to run it
 
 Type one of these in the input bar:
@@ -76,7 +98,7 @@ Your list is untouched by that memory; wait out the window, or sign in again
 with `/login <provider>` — a fresh key or login is a different credential and is
 asked immediately.
 
-Not every provider publishes a model list. One with no discovery endpoint is
+Not every provider publishes a model list. One with no address to ask is
 reported as failed with "does not publish a model list; the list already shown
 stands"; Yazi's bundled list for it is already the complete answer.
 

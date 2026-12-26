@@ -260,15 +260,28 @@ scrolls.
   [Pasting images](pasting-images.md).
 - **Send** submits. While a turn runs, the composer shows **Stop** and **Send**
   together.
-- While a turn runs:
-  - **Enter** queues the message as a follow-up. It is sent when the turn ends.
-  - **⌘Enter** (Ctrl+Enter on other systems) steers the running turn with the
-    message now.
+- While a turn runs, a message can wait for the turn's end (**queue**) or go into
+  the turn at its next step (**steer**):
+
+  | Queue behavior | Enter and the send button | ⌘Enter (Ctrl+Enter on other systems) |
+  | --- | --- | --- |
+  | **Queue** (default) | queue | steer |
+  | **Steer** | steer | queue |
+
 - **Shift+Enter** starts a new line.
 
+The choice is **Queue behavior** in Settings > Conversation. The terminal and
+every browser share it, and an open page follows a change at once. The send
+button's tooltip, the placeholder and the shortcuts list (`?`) always say what
+the keys do now. On a phone the Enter key makes a new line and the send button
+submits, so **Steer** is the way to steer from a phone.
+
+How it works in the less obvious cases is the same as in the terminal and is
+listed in [Queue behavior](tui-queue-and-selection.md#queue-behavior-queue-or-steer).
+
 The shortcuts are defined in `web/src/lib/keys.ts` (`composer.send`,
-`composer.steer`, `composer.newline`). On a phone the Enter key makes a new
-line and the send button submits.
+`composer.steer`, `composer.newline`), the lanes in
+`web/src/lib/queuebehavior.ts`. Tests: `web/tests/queue_behavior.test.ts`.
 
 **Effort.** When the model you picked can reason at several levels, the model
 menu (click the model name in the composer) has an effort slider at the bottom,
@@ -349,8 +362,10 @@ waiting for, and has two pills.
 
 - **Subagents** shows the counts of running, idle and inactive agents. Clicking
   it opens the subagent tree.
-- **Queued** shows how many messages wait behind the turn. Clicking it opens
-  the queue, where you can edit, remove or save a message before it is sent.
+- **Queued** shows how many messages wait. Clicking it opens the queue, where
+  you can edit, remove or save a message before it is sent. A message that
+  steers the turn has a **Steer** tag and leaves the list at the turn's next
+  step; the others wait for the turn's end.
 
 ### The subagent tree
 
@@ -374,7 +389,9 @@ The panel shows the agent's model, state and endpoint, then its **task**, its
 when the daemon reports them. A live line shows what it is doing now.
 
 The message box at the bottom sends a message to that agent. If the agent is
-running, the message is queued as a follow-up for its next turn. Stop in the
+running, the message is queued as a follow-up for its next turn. With **Queue
+behavior** set to **Steer** it joins the agent's running turn, and ⌘Enter
+(Ctrl+Enter) queues it. Stop in the
 panel does the same as Stop in the tree. Close the panel with its close button.
 
 The browser stays on the conversation you had open. Opening an agent never
@@ -588,10 +605,35 @@ wait, and only then does the turn's own line say so.
 | Background checkpoint | a quiet pill on its own row above the composer; the turn's live line is unchanged | A spinner, **Compacting in the background**, **part 3 of 8** (only once the daemon says how many parts), a thin progress bar (hidden on a phone) and the elapsed time. The context ring under the composer turns and reads **<share> · compacting**; its card (tap or click it) adds the size before and why (**automatic checkpoint**). |
 | Before the next step | the turn's live line (the pill steps aside) | **Compacting before the next step**, with **Summarizing older messages · part 5 of 8 · the agent continues as soon as it is done** under it and the compaction's own clock on the right. The daemon marks these events `blocking`; a dispatch that has to queue behind a background checkpoint still summarizing says so with a `waiting` progress, and the pill turns into this line. Plugin `compact.request` calls are `blocking` too. |
 | Manual `/compact` | the pill | **Compacting context**, the same parts and clock. |
-| Done | a divider in the transcript | **Context compacted 182k → 24k tokens · 1m 12s · Summary**. **Summary** opens *What the model now remembers*, the saved summary (a summary built from an extract rather than by the model says so). |
+| Done | a divider in the transcript | **Context compacted 182k → 24k tokens · 1m 12s · Summary**. **Summary** opens *What the model now remembers*, the saved summary (when no model could write it, the row says **Extract only** instead of **Summary**, on a phone **Extract**), with **your messages** under it (below). |
 | Failed | a card at the end of the transcript | **Compaction failed · <reason>**, then **Nothing was removed from the conversation · run /compact to try again**, with a **Retry** button that runs `/compact`, shown only while that command can run (the page is connected, no turn is running). A failed background checkpoint is a warning (amber mark, no red border); a failed manual compaction is an error. |
 | Stopped | one quiet line | **Compaction stopped · the conversation is unchanged**. |
 | Nothing to do | one quiet line, only for a manual or blocking run the page showed (a background checkpoint that finds nothing to cut leaves no row) | **Nothing needed compacting · the conversation is unchanged**. |
+
+**Your messages under the summary.** Opening **Summary** also lists everything you typed in the
+part that was compacted, and in the parts compacted before it: **Your messages · 84**, oldest first,
+as you typed them, line breaks included, as plain text. The model gets the same list right after the
+summary; what counts as your message and the size limits are in [compaction.md](compaction.md).
+
+- A shortened message ends in **…** and a small **cut** mark. The full message is still in the chat
+  above.
+- When the oldest messages no longer fit, a line above the list says how many:
+  **47 older messages left out for space**.
+- More than 8 messages start as the 3 oldest and the 3 newest. **Show 78 more** opens the rest right
+  where you clicked, so you read on from there; **Show less** at the end closes them again and puts
+  **Show 78 more** back under your pointer, or as near as the page allows. Both work the same when
+  the chat was scrolled to the bottom.
+- A chat compacted by an older yazi, or with nothing typed in the compacted part, has no list.
+
+A model can carry its own compaction threshold and summary model; **Settings >
+Model > Compaction** lists one row per configured model with both dropdowns
+and **Add a model**, and a field pinned in `config.json` shows managed and is
+read-only. The rules (chat > model > global for the threshold, the summary
+model's fallback and its one notice) are the daemon's and are described once in
+[docs/tui-compaction.md](tui-compaction.md#per-model-settings); the page only
+paints `model_compaction` and `model_compaction_managed`
+(`web/src/lib/settings.svelte.ts`, `web/src/ui/settings/SettingsDialog.svelte`,
+`web/tests/settings.test.ts` and `web/tests/ui_settings.test.ts`).
 
 The divider shows only figures the page really has. The size before comes from the daemon's end
 event; the duration is measured by the page from the start it saw to the end it saw; the size after
@@ -619,14 +661,16 @@ Where this lives: `web/src/lib/compaction.ts` (the state machine and the wording
 (mounted by `Strip.svelte`), `web/src/ui/composer/UsageReading.svelte` (the ring),
 `web/src/ui/conversation/LiveLine.svelte` (the before-the-next-step line),
 `web/src/ui/conversation/CompactionDivider.svelte` and `CompactionNotice.svelte` (mounted by
-`Transcript.svelte`). `compaction_progress` is transient (it is never replayed), so the bridge pushes
+`Transcript.svelte`), `web/src/ui/conversation/KeptMessages.svelte` (your messages under the summary,
+read strictly from the entry's `kept_messages` by `compactionOf`; `PlaceHold` in
+`web/src/lib/transcriptscroll.ts` keeps your place when the list opens or closes). `compaction_progress` is transient (it is never replayed), so the bridge pushes
 it to the page as its own frame (`internal/remoteui/api_acp.go`, `relayCompactionProgress`): only the
 lifecycle fields cross (a whitelist, so a field added to the daemon's event reaches the page only on
 purpose), never the partial summary text, and a repeat is dropped. The snapshot the bridge serves loses
 the partial text too (`stripSnapshotCompactionText`). The other two events arrive in the replay stream;
 the page orders only progress against the newest end, and a daemon restart (a new replay generation)
 resets the status.
-Tests: `web/tests/compaction.test.ts`, `internal/remoteui/api_acp_test.go`
+Tests: `web/tests/compaction.test.ts` (the `kept:` tests cover the list), `internal/remoteui/api_acp_test.go`
 (`TestAPIBridgeRelaysCompactionProgress`), `internal/app/compaction_blocking_test.go`.
 
 ## Transcript
@@ -652,7 +696,19 @@ Tests: `web/tests/compaction.test.ts`, `internal/remoteui/api_acp_test.go`
   exclusively by home-manager") and `/sandbox allow <id> global` is refused
   before it is sent; see [sandbox.md](sandbox.md).
 - **Questions from an agent** appear as a card. When the question has a
-  deadline, the card counts down ("cancels in 0:47").
+  deadline, the card counts down ("cancels in 0:47"). The card's first line
+  names who asks: the connected agent, *An extension*, or *Yazi asks* for a
+  question the daemon itself raises (the quota fallback's "Ask first"), whose
+  message reads as prose instead of a code block. *Yazi* comes only from the
+  request's own `origin` field, which the daemon sets and a plugin cannot; a
+  payload that says `"source": "yazi"` is still labelled as an extension. A
+  long answer button wraps inside the card, so a phone page never grows wider
+  than the screen. Code: `parsePrompt` in `web/src/lib/acp.svelte.ts`,
+  `web/src/ui/conversation/cards/QuestionPrompt.svelte`; tests:
+  `web/tests/question_origin.test.ts` (live and pending requests keep the
+  origin, a spoofed payload is not labelled Yazi) and "the question card
+  answers wrap inside a 390px phone instead of widening the page" in
+  `web/tests/layout.test.ts`.
 - **Edit** (the pencil) sits on each of your messages. It puts the message in
   the composer under an **Editing message** bar. Change it and send, and the
   conversation continues from just before that message with your new text. The
@@ -714,7 +770,15 @@ value back and shows the daemon's error under the row.
 - **Model**: **Default model** — the provider/model pair new conversations
   start on, with a **Clear** control beside it that sends both keys empty in
   one write; a cleared pair means new conversations follow the daemon's
-  `config.json` provider/model again.
+  `config.json` provider/model again. **On a spent plan**
+  (`quota_fallback_mode`: Off / Ask first / Switch automatically, stored as
+  `off` / `ask` / `auto`) says what happens at the plan limit. **Quota fallback model**
+  (`quota_fallback_provider` + `quota_fallback_model`) sits under it: when
+  the session's model reaches its plan limit, the turn continues on this
+  model; its **Off** option sends both keys empty in one write. Tests: "the
+  quota fallback pair parses, writes as one batch and Off clears both keys" and
+  "the quota fallback mode parses off|ask|auto and writes its one key" in
+  `web/tests/settings.test.ts`.
 - **Conversation**: **Auto-compaction**, **Auto-compact at** — the share of
   the context window at which a background compaction starts, shown as a
   percentage (`75%` by default, steps of 5 from 10 to 95, hint *Share of the
@@ -722,8 +786,11 @@ value back and shows the daemon's error under the row.
   while auto-compaction is off, and shows the managed lock when pinned
   (`compaction_threshold_percent`, see
   [tui-compaction.md](tui-compaction.md#when-automatic-compaction-starts)) —
-  **Steering messages**,
-  **Follow-up messages**, **Detail mode per client** (on: every browser keeps
+  **Queue behavior** (`queue_behavior`: **Queue** or **Steer**, what Enter and
+  the send button do with a message typed while a turn runs, see
+  [Composer](#composer)), **Steering messages** and **Follow-up messages** (when
+  several of a kind wait: one at a time, or all at once),
+  **Detail mode per client** (on: every browser keeps
   its own transcript detail mode, the default; off: all clients share the
   daemon's one `chat_detail` — the same switch the terminal's `/settings`
   row writes, and `web/src/lib/detail.svelte.ts` re-reads it when the row
@@ -778,7 +845,7 @@ no Remove while the grant is already gone; see
 A minimal pin looks like this in home-manager (`nix/home-manager.nix`):
 
 ```nix
-programs.yazi-agent.settings.preferences = {
+programs.yazi-agent.pinned = {
   compaction_enabled = true;
   traces = "manual";
 };

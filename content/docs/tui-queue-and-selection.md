@@ -15,6 +15,9 @@ Enter          or Alt+Enter    queue the draft as a follow-up
 Ctrl+Enter                     inject the draft into the running turn
 ```
 
+With [Queue behavior](#queue-behavior-queue-or-steer) set to **Steer**, `Enter`
+injects and `Ctrl+Enter` queues. `Alt+Enter` always queues.
+
 The queued message is listed in the queue block above the prompt, whose last
 row counts the block: `╰─ 2 queued · Alt+Up to browse and edit queued
 messages` (`queueLines`, `internal/tui2/app/queue.go`; the status row no longer
@@ -25,16 +28,85 @@ conversation still shows it in the queue block, so re-entering the session
 never leaves a stray "already sent" bubble above a row that is still waiting.
 The same rule applies to a draft with a pasted image: the queue holds it on the
 daemon side, and its bubble waits for the queued turn like any text-only
-follow-up. Steering (`Ctrl+Enter`) and idle sends (which start a turn
-immediately) keep the immediate bubble for a text draft; an image draft has
-no steer shortcut across a running turn, so `Ctrl+Enter` on an image parks
-it as a follow-up like the other image sends.
+follow-up. It also applies to a message that steers: the queue block lists it as
+`Steering: …` until the turn's next step takes it, and that is when its bubble
+appears. Only an idle send, which starts a turn immediately, shows its bubble at
+once.
 
 Example: the turn answers, you type "also try the second config", press
 `Alt+Enter`. The queue block shows `Follow-up: also try the second config`, the
 status row counts it, and the conversation is unchanged. When the running turn
 ends, the queued turn starts and the message appears as a normal user bubble
 with its reply below it.
+
+### Queue behavior: queue or steer
+
+**Queue behavior** in `/settings` (and in the web's Settings > Conversation)
+chooses what `Enter` and the web's send button do with a message you type while a
+turn is running. The other key does the other thing, so both stay one press away:
+
+| Queue behavior | `Enter`, web send button | `Ctrl+Enter` (web on a Mac: `⌘Enter`) |
+| --- | --- | --- |
+| **Queue** (default) | sent after the turn | sent into the turn |
+| **Steer** | sent into the turn | sent after the turn |
+
+"Into the turn" means at its next step: after the tools that are running now, and
+before the next request to the model. If the model is already writing its final
+answer there is no next step, and the message starts a new turn right after it.
+When no turn is running, both keys start one as always.
+
+Three settings sit next to each other and answer different questions:
+
+- **Queue behavior** — which of the two ways `Enter` takes.
+- **Steering mode** (web: *Steering messages*) — when several messages wait to
+  go into the turn: one per step, or all at the next one.
+- **Follow-up mode** (web: *Follow-up messages*) — when several messages wait
+  for the turn's end: one per turn, or all in the next one.
+
+Example: open `/settings`, choose **Queue behavior** until it says *Steer*. Ask
+for something long, type "use bun, not npm" while it works and press `Enter`: the
+queue block shows `Steering: use bun, not npm`, and the running turn reads it
+before its next step.
+
+What to expect in special cases:
+
+- **Images** steer like text. The one exception is a session run by an external
+  agent (Claude Code, Codex, opencode): a picture cannot be handed to a running
+  agent, so that message waits for the turn's end, and the queue lists it as a
+  `Follow-up` (no **Steer** tag on the web).
+- **External agents** read a steered text with the result of their next yazi
+  tool. An agent that uses no yazi tool in that turn gets it right after the turn.
+- **Slash commands** run at once, as always. If a command sends a prompt (a
+  plugin's command can), that prompt goes the way your key chose. One exception
+  is as old as the key: in the terminal with **Queue**, `Ctrl+Enter` puts the line
+  itself into the turn, so run commands with `Enter`. There are no `!` shell
+  lines: a line that starts with `!` is an ordinary message.
+- **The turn ends just before your message arrives:** the message starts the next
+  turn.
+- **The chat is compacted before the next step:** the message is in that step,
+  after the summary.
+- **A subagent's chat** works the same: the message goes into the subagent's turn.
+- **A goal:** a steered message goes ahead of the goal's own next prompt.
+- **The daemon cannot be reached:** the terminal keeps what you sent with `Enter`
+  in the queue block and sends it when the connection is back, the way you chose
+  when you pressed the key, also when the setting has changed since. A message with
+  an image, and one sent with `Ctrl+Enter` while the setting is **Queue**, goes back
+  to the prompt instead. The web always puts the text back in the box.
+- **Editing, moving and deleting** queued messages is not affected.
+- **Buttons in a reply, plugins, other agents and API callers** are not affected;
+  the setting is only about what you type.
+
+The setting is the preference `queue_behavior` (`"queue"` or `"steer"`). The
+daemon stores it, so every terminal and browser shares it, an open client follows
+a change at once, and it holds after a restart. Set in `config.json`
+(`"preferences": {"queue_behavior": "steer"}`) or with home-manager's
+`pinned.queue_behavior`, the row is locked and says so.
+
+Code: `sendTyped` and `route` (`internal/tui2/app/root_events.go`),
+`web/src/lib/queuebehavior.ts`, and the `session.prompt` handler for the
+external-agent rule (`internal/app/service_handle.go`). Tests:
+`internal/tui2/app/queue_behavior_test.go`,
+`internal/app/queue_behavior_test.go`, `web/tests/queue_behavior.test.ts`.
 
 The queue block itself keeps a fixed size around three visible rows and a
 fixed count of the rest, so a long queue cannot push the activity line and the

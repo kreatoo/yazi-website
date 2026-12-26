@@ -73,7 +73,7 @@ An ntfy output sends to `POST <server>/<topic>`, so an output that is enabled
 without a topic has no destination and never delivers. Both ways of turning
 ntfy on refuse it: the settings page refuses to save an enabled ntfy without
 a topic (`ntfy needs a topic before it can be turned on`), and a
-configuration seed (home-manager's `settings.preferences.notifications`) that
+configuration seed (home-manager's `pinned.notifications`) that
 enables ntfy without a topic fails the daemon's load with
 `outputs.ntfy.topic is required when the ntfy output is enabled`
 (`notify.ValidateSettingsJSON`, `internal/notify/settings.go`) — which
@@ -138,13 +138,14 @@ Settings → Notifications has the same three sections as the terminal's
   output that is off gets a dashed column: its choices are kept but cannot be changed
   until you turn the output on again. Out of the box only *Sandbox prompt* is on, for
   Browser and Terminal. A row can carry a short hint from the daemon next to its
-  label: *Usage limits* says `90%, 100%`, when it fires (`Category.Hint`,
+  label: *Usage limits* says `90%, 100%, fallback`, when it fires: a plan window
+  at 90% and at 100%, and a switch to the [quota fallback model](quota-fallback.md) (`Category.Hint`,
   `internal/notify/settings.go`).
 - **When.** *Only when I'm away*, *Quiet hours* (sandbox prompts still notify) and
   *Agent notifications* (at most N an hour, per session). When the quiet-hours time
   zone is set, it is shown after the two times as plain text, as the terminal shows
   it. It cannot be edited on the page: it is set through home-manager
-  (`settings.preferences.notifications.quietHours.tz`), and otherwise the daemon's own
+  (`pinned.notifications.quietHours.tz`), and otherwise the daemon's own
   zone applies (`notifyTZReason`, `internal/surfaces/objects.go`; pinned by
   `the quiet-hours row shows the zone as plain text when one is set, and nothing when empty`
   in `web/tests/notifysettings.test.ts`).
@@ -163,7 +164,7 @@ daemon's sentence (`notification settings are managed by config.json
 (home-manager); change them there and reload`) before it leaves the browser
 (`web/src/lib/notifysettings.svelte.ts`). **Send test** stays allowed while
 the settings are managed, so the configured outputs can still be checked. The
-push tokens are set through `settings.notifications.tokenFiles.<output>` while
+push tokens are set through `secrets.notifications.<output>` while
 the object is managed, because the page cannot write them either. Removing
 `preferences.notifications` from the configuration and running `/reload`
 hands the settings straight back: the hub drops the snapshot it cached from
@@ -253,7 +254,7 @@ Tests: `internal/app/notify_test.go`.
 | `agent_blocked`, `agent_input`, `agent_done` | Agent is blocked / needs input / finished a task | the agent's `notify()` (kinds `blocker`, `input`, `done`; `info` shares the *finished a task* row; see below) |
 | `spec_review` | Spec waiting for your review | the agent moves a spec into review, or edits a requirement of a spec already in review (off in every output until you turn it on; once per revision, bursts coalesced for two minutes, 12 an hour per session tree; see `docs/spec-driven-development.md`) |
 | `turn_finished`, `turn_failed` | Turn finished / Turn failed | the end of a top-level session's turn (not a subagent's, not a cancelled or silent turn) |
-| `usage_limits` | Usage limits (hint `90%, 100%`) | a plan window (ChatGPT, Claude or Antigravity) reaching 90% and then 100%, once each per window until it resets, remembered across daemon restarts; per-minute API limits never raise it. Off in every output until you turn it on. Not tied to a session, so a push click opens the web UI without one (`notifyHub.clickURL`). See [usage.md](usage.md#the-usage-limits-notification) (`internal/notify/usage_limits.go`, `TestUsageLimitTrackerFiresOncePerCrossingPerWindow`, `TestUsageLimitsCategoryIsOffByDefault`) |
+| `usage_limits` | Usage limits (hint `90%, 100%, fallback`) | a plan window (ChatGPT, Claude or Antigravity) reaching 90% and then 100%, once each per window until it resets, remembered across daemon restarts; per-minute API limits never raise it. Also every switch to the [quota fallback model](quota-fallback.md). Off in every output until you turn it on. Not tied to a session, so a push click opens the web UI without one (`notifyHub.clickURL`). See [usage.md](usage.md#the-usage-limits-notification) (`internal/notify/usage_limits.go`, `TestUsageLimitTrackerFiresOncePerCrossingPerWindow`, `TestUsageLimitsCategoryIsOffByDefault`) |
 
 The daemon sends the list to clients (`notifications.settings.get` -> `catalog`), so a category
 added later appears in every client.
@@ -347,11 +348,11 @@ the state directory, never in the settings, logs, events or errors. Proved by
 every value, so a secret-shaped row cannot hide in a managed settings object.
 
 When home-manager manages the settings object
-(`settings.preferences.notifications` in the [Home Manager module](home-manager.md#managed-settings)),
+(`pinned.notifications` in the [Home Manager module](home-manager.md#pinned-preferences)),
 `get` reports `managed: true` and `put` is refused as a whole: the panel shows
 the configuration's values and no stored row can change them. Push tokens are
 not part of the managed object either; set them from Nix with
-`settings.notifications.tokenFiles.ntfy` / `.gotify`, which are read at
+`secrets.notifications.ntfy` / `.gotify`, which are read at
 activation and merged into the credential file under its own lock. Proved by
 `TestNotificationsManagedByConfig` and `TestNixTokenFileMergeShapeIsReadable`.
 

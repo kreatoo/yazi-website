@@ -19,8 +19,9 @@ is written down instead of living in a missing handler.
   from this map is required on both surfaces: the TUI must dispatch it and the
   web must run it.
 - `NonPrefRows` — settings rows that write something other than a uiprefs key
-  (the `sandbox.*` config rows), listed so the reverse check needs no silent
-  skip.
+  (the `sandbox.*` config rows, the web service's `web.*` rows, and the
+  built-in search switches, which write through `search.settings.put`),
+  listed so the reverse check needs no silent skip.
 
 Each entry has a `Side` for the TUI and one for the web, each with one of four
 kinds:
@@ -35,10 +36,12 @@ kinds:
 ## Settings objects
 
 Some settings are objects, not flat keys: the notification settings object
-(`notifications.settings.get`, stored in `internal/notify`) and the global
+(`notifications.settings.get`, stored in `internal/notify`), the global
 sandbox settings (`config.SandboxSettings`, edited through the
-`sandbox.global_settings` answer). `internal/surfaces/objects.go` classifies
-them in `Objects`: the Go type whose JSON shape the object mirrors, a dotted
+`sandbox.global_settings` answer), and the built-in search switches
+(`search.settings.get`/`put`, `internal/app/search_settings.go`, whose answer
+also carries the managed flags and the current provider). `internal/surfaces/objects.go`
+classifies them in `Objects`: the Go type whose JSON shape the object mirrors, a dotted
 per-field classification (`outputs.ntfy.token_set`), and an `HM` side for the
 object as a whole. The same four kinds apply per field; `exempt` fields carry
 the reason (the push tokens are secrets that never land in config.json,
@@ -70,7 +73,7 @@ object's `Rows` table classifies them (`sandbox`, `agent_blocked`, ...,
 `spec_review`, `usage_limits`), each pinned like a required field to the TUI
 and web tests that render it. `TestEveryObjectRowIsClassified` holds the table
 to the catalog in both directions and, for a row with a hint (`usage_limits`:
-`90%, 100%`), requires each pinned file to mention the hint too.
+`90%, 100%, fallback`), requires each pinned file to mention the hint too.
 
 ## Endpoint registry fields
 
@@ -88,7 +91,7 @@ arrived with E8/E9) is red until each surface's decision is recorded.
 `internal/surfaces/config_keys.go` classifies every config.json top-level key
 `config.Config` declares (json tags only; `json:"-"` fields are not config
 keys) for the home-manager surface: `typed` when an option of
-`nix/home-manager.nix` writes it, `extra` when only `settings.extra` can set
+`nix/home-manager.nix` writes it, `extra` when only the freeform settings block can set
 it, `exempt` with a reason (`api_key`: the credential lives in auth.json;
 `plugin_installs`: the runtime install ledger). Structured keys carry a `Sub`
 table classifying their children (`mcp.<field>`, `acp.handoff.to_agent`,
@@ -104,13 +107,13 @@ keys).
 
 Every `Prefs` entry also carries an `HM` side: not "does this surface offer a
 row" but "can an installation set this declaratively". Every uiprefs key is
-typed today via a `settings.preferences.<key>` option in `nix/home-manager.nix`
+typed today via a `pinned.<key>` option in `nix/home-manager.nix`
 (`TestEveryPreferenceHasAnHMAnswer` pins the note to the option), except the
 two legacy keys h-hm deliberately left unmanaged (`speed`, `scoped_models` —
 nothing reads them, so there is nothing to lock). Built-in commands are exempt
 on the home-manager side by construction: commands are runtime behaviour.
-Kinds: `typed` (an option exists, Note names it), `extra` (only
-`settings.extra`), `none` (no path today), and the reused `exempt` (the
+Kinds: `typed` (an option exists, Note names it), `extra` (only the freeform
+settings block), `none` (no path today), and the reused `exempt` (the
 installation must not manage it).
 
 ## The tests
@@ -118,7 +121,7 @@ installation must not manage it).
 | Test | Package | What it pins |
 | --- | --- | --- |
 | `TestEveryPreferenceIsClassified` | `internal/surfaces` | `uiprefs.Defaults()` keys and `Prefs` keys match in both directions |
-| `TestEveryPreferenceHasAnHMAnswer` | `internal/surfaces` | Every `Prefs` entry carries a home-manager side; a typed note names its `settings.preferences.<key>` option |
+| `TestEveryPreferenceHasAnHMAnswer` | `internal/surfaces` | Every `Prefs` entry carries a home-manager side; a typed note names its `pinned.<key>` option |
 | `TestEveryObjectFieldIsClassified` | `internal/surfaces` | Every json field of a registered settings object (`Objects`) is classified, both directions; every `required` field is pinned to the test that offers its control |
 | `TestObjectPatchFieldsStillResolve` | `internal/surfaces` | Every patch-only field still resolves against the request shape's json tags |
 | `TestEveryObjectRowIsClassified` | `internal/surfaces` | Every catalog row of a settings object (`Objects[...].Rows`, the notification categories) is classified, both directions, and each pin mentions the row id and its hint |

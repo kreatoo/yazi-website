@@ -74,10 +74,35 @@ gets one adjustment on the way in: when the chat itself was opened as `localhost
 or as an IP literal, the link's host is moved onto that same host (`frameURL` in
 `web/src/lib/curio.ts`, called from `linkFor`). That is what makes the panel work
 when the daemon advertised a LAN address but you are reading the chat on
-`127.0.0.1`. A DNS name is left alone, so opening the chat by a name the curio's
-certificate does not cover leaves the panel unable to frame it - the curio's Host
-check refuses that name. Use `localhost`, an IP address, or a `curio_tls_cert`
-whose DNS names include the one you type.
+`127.0.0.1`.
+
+Over HTTPS a DNS name is moved too: the chat and the curio serve the same
+certificate, so the name you opened the page on is one the certificate carries
+and the curio's Host check accepts. That is what makes the panel work with
+Tailscale, where the certificate is for the `*.ts.net` name and the daemon may
+advertise a LAN address. On plain HTTP a DNS name is left alone, because there
+is no certificate to accept it: opening an HTTP chat by a DNS name leaves the
+panel unable to frame the curio. Use `localhost`, an IP address, or turn HTTPS
+on. With an explicit `curio_tls_cert`, make sure its names include the one you
+open the chat on, or the moved link fails the certificate check.
+
+If you open the chat by an address the certificate does not cover - an IP
+address while the chat's certificate is the Tailscale `*.ts.net` one - the chat
+page itself loads only after a certificate warning, and the panel cannot work:
+the link is moved onto that address (an address host always is), and the
+browser then refuses the frame's certificate. "Open in new tab" fails the same
+way, because it gets the same adjusted link. A link the daemon minted still
+works where the panel is not involved: the terminal's `/curios` link (Enter)
+opens the curio, because the daemon named a host the certificate covers. Open
+the chat by a name the certificate covers instead - the tailnet name,
+`localhost`, or an address the certificate carries (the local CA covers every
+interface address) - or install a certificate that includes the address.
+
+When the page is HTTPS and the curio is still HTTP - one created before HTTPS
+was turned on - the browser refuses to frame it as mixed content. The panel then
+says so in one sentence and offers **Open it in a new tab** instead of showing an
+empty frame. Reopen the curio (from `/curios` or the globe) to get an HTTPS
+listener.
 
 The iframe is sandboxed with `allow-scripts allow-same-origin allow-forms
 allow-popups allow-modals`. That combination is safe here only because the frame
@@ -117,11 +142,14 @@ and the history entry (`authorized` in `internal/curio/serve.go`).
 
 - The token is valid for **12 hours** (`curio.LinkTTL`). It is not single-use:
   every use before it expires sets the cookie again.
-- A browser has **one live link per curio**. Minting again for the same paired
-  browser replaces the previous one, so the newest link wins and an older one
-  stops working (`evictTokensLocked` in `internal/curio/entry.go`). A terminal
-  link is not bound to a browser, so the TUI keeps up to **8** of them and drops
-  the oldest (`maxUnboundTokens`).
+- A paired browser keeps up to **two** live links, and asking again while the
+  newest one has more than half its life left returns that same link
+  (`linkReuseWindow`). "Copy link", or the same curio opened in a second tab,
+  therefore never kills the link the panel is showing; only a third link, added
+  when the first two are old, drops the oldest (`mintToken` and
+  `evictTokensLocked` in `internal/curio/entry.go`). A terminal link is not
+  bound to a browser, so the TUI keeps up to **8** of them and drops the oldest
+  (`maxUnboundTokens`).
 - A token dies at its expiry, when the curio closes, when the daemon shuts down,
   and when the browser it was minted for is signed out of the web chat
   (`RevokeDevice` in `internal/remoteui/devices.go`). The cookie it set stops
@@ -272,8 +300,8 @@ the workspace, not from the runtime, so it survives one.
 | Key | Default | What it does |
 | --- | --- | --- |
 | `curio_ports` | `44175-44199` | the public port range, as `min-max` |
-| `curio_tls_cert` | empty | certificate file; with the key set, curios are served over HTTPS |
-| `curio_tls_key` | empty | key file; the pair is what turns HTTPS on |
+| `curio_tls_cert` | empty | certificate file; with the key set it wins over the web chat's certificate |
+| `curio_tls_key` | empty | key file; the pair is what turns HTTPS on for every curio |
 | `remote_interface` | `0.0.0.0` | the interface curio listeners bind to |
 | `remote_cidr` | private networks + loopback | which client addresses may reach a curio |
 
@@ -327,18 +355,31 @@ HTTP after you asked for HTTPS (`TLSPair`, `TestCurioTLSHalfPairIsRefused`).
 
 A change reaches the curios that already exist where it can: the allowed client
 ranges and the framing origins apply to live curios at once, because every
-request reads one policy snapshot. The bind address, the port range and the TLS
-pair apply to curios created afterwards - an open one already has its listener
-(`SetConfig` in `internal/curio/curio.go`).
+request reads one policy snapshot. A renewed certificate is picked up by open
+curios too: each handshake asks the certificate source for the current pair. A
+change between HTTP and HTTPS applies to curios created afterwards - an open one
+already has its listener, so reopen it (`SetConfig` in `internal/curio/curio.go`).
 
-TLS is opt-in: with neither `curio_tls_cert` nor `curio_tls_key` set, curios are
-plain HTTP. With both set, every curio listener serves HTTPS at TLS 1.2 or above,
-the link is an `https://` URL, and the cookie is marked `Secure`. The DNS names in
-that certificate are also what the Host check below will accept, so a certificate
-for `dev.example.lan` lets you reach a curio as `https://dev.example.lan:44180/`.
-A certificate that does not load fails the create with the reason rather than
-falling back to HTTP (`newEntry` in `internal/curio/manager.go`,
-`TestBadTLSCertificateFailsTheCreate`).
+TLS follows the web chat: with neither `curio_tls_cert` nor `curio_tls_key` set,
+a curio is HTTPS exactly when the chat is, and serves the chat's certificate.
+The web process records what it serves in `web-tls/state.json`; the daemon reads
+that file and the named pair directly, as the same user, so the private key
+never crosses a socket or an RPC answer. All three chat modes are followed -
+files, the local CA and Tailscale - and a renewal is picked up without a restart.
+If the chat is HTTP, curios are HTTP. If the chat is HTTPS but its certificate
+cannot be had, the curio is HTTP and the panel says so (see above).
+
+An explicit pair wins: with both `curio_tls_cert` and `curio_tls_key` set, every
+curio listener serves that pair instead, at TLS 1.2 or above, the link is an
+`https://` URL and the cookie is `Secure`. The DNS names in the certificate are
+also what the Host check below accepts, so a certificate for `dev.example.lan`
+lets you reach a curio as `https://dev.example.lan:44180/`. When the certificate
+does not cover the advertised host, the link uses the certificate's first DNS
+name instead - the listener still binds `remote_interface`, so keep that at
+`0.0.0.0` (the default) or on an address the certificate covers, or the name
+will not reach it. A certificate that does not load fails the create with the
+reason rather than falling back to HTTP (`newEntry` in
+`internal/curio/manager.go`, `TestBadTLSCertificateFailsTheCreate`).
 
 ## Security model
 
@@ -365,9 +406,18 @@ machine. The rules that keep that from becoming a hole:
   `TestStripCurioCookiesRawHeader`).
 - **A token, then a cookie.** The link carries a random token bound to one
   browser (or to no browser, for a terminal link). The curio sets
-  `yazi_curio_<id>`: `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` under TLS.
+  `yazi_curio_<id>`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` under TLS.
   The token dies at 12 hours, on close, on shutdown, and when the browser that
   owns it is signed out of the web chat.
+  Lax rather than Strict because the token link is followed from another
+  origin, and Strict withholds the cookie on the `303` back to the curio, so a
+  freshly exchanged link answered "This curio is private". Lax sends the cookie
+  on that top-level `GET` and nothing else: a cross-site `POST`, frame,
+  websocket or subresource request still carries none, and a foreign page
+  cannot read the response (the curio is another origin). The one thing a
+  foreign site gains is the ability to navigate you to an authenticated `GET`
+  on the curio - the same thing clicking a link to it does - so a curio's
+  backing server must keep `GET` free of side effects, as HTTP says it should.
 - **No cookie, no page.** A request without a valid token or cookie gets a small
   `401` page. There is no directory index and no file listing to walk.
 - **Host header must be a name we expect.** The `Host` must be an IP literal,
@@ -525,7 +575,14 @@ The tests that hold the claims above: `internal/curio/serve_test.go`
 `internal/curio/lifecycle_test.go`
 (`TestPortBusyReturnsPortErrorWithFreeAlternatives`,
 `TestFreePortsAndExhaustion`), `internal/curio/tls_test.go`
-(`TestTLSServesHTTPSWithSecureCookie`), `internal/sandbox/network_listen_test.go`
+(`TestTLSServesHTTPSWithSecureCookie`), `internal/curio/webtls_test.go`
+(`TestCurioFollowsTheWebChatCertificate`,
+`TestTLSCurioServesAReNewedCertificate`,
+`TestCurioStaysHTTPWhenTheChatDoesNotServeTLS`,
+`TestExplicitCurioPairWinsOverTheWebChat`,
+`TestFrameAncestorsAdmitTheCertificateName`),
+`internal/webui/tls/state_test.go` (`TestStateFileNamesTheServedPair`,
+`TestStateFileFollowsTheFilesPair`), `internal/sandbox/network_listen_test.go`
 (`TestNormalizeListenAddress`, `TestRequireListenGrant`),
 `internal/sandbox/network_listen_reserved_test.go`
 (`TestSeatbeltStoredListenPortsSkipsReservedPorts`,

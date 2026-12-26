@@ -29,9 +29,50 @@ files, and Yazi only reads them.
 
 Later sources win, and the order is:
 
-1. the global skill or template directory in the state directory,
-2. each project level from the filesystem root down to the working directory,
-3. an explicit `--skill`/`--prompt` path.
+1. the global skill or template directory in the state directory (`<state>/skills`,
+   `<state>/prompts`) - the legacy location, still read,
+2. the skills directory of every global context directory: the directory of
+   `YAZI_CONFIG` when set (Home Manager sets it to your configuration
+   directory), otherwise the XDG user configuration directory (`~/.config/yazi`
+   on Linux, `~/Library/Application Support/yazi` on macOS). Skills are read
+   from `<context dir>/skills`, in the order the directories are configured, so
+   a later directory wins a name clash. A directory reachable twice (listed
+   twice, or the state directory equal to a context directory) is read once,
+3. each project level from the filesystem root down to the working directory,
+4. an explicit `--skill`/`--prompt` path.
+
+Prompt templates do not have the second entry: their only global directory is
+the state directory.
+
+Running with `--no-skills` disables skill discovery entirely: every global
+source (the state directory and the configured context directories) and every
+project level. `--no-prompt-templates` is the same switch for templates.
+
+## Symlinks
+
+Home Manager installs skills as symlinks into the Nix store, and discovery
+follows them, with limits so a link cannot make every prompt build walk the
+filesystem:
+
+- Global skills roots (the state directory and the configured context
+  directories, Home Manager links included) and explicit `--skill` roots may
+  themselves be symlinks. A symlinked skill **directory** is followed only
+  when it is a direct child of a global skills root - the Home Manager install
+  shape `<config>/skills/<name> -> /nix/store/...`. Inside a followed skill,
+  and in project and explicit sources, a nested symlinked directory is not
+  descended.
+- A project skills source (`.yazi/skills` or `.prime/skills` under a project
+  ancestor) is skipped with the warning `<path>: skipping symlinked project
+  skills path` when any component from the ancestor down to the skills
+  directory is a symlink - `.yazi`, `.prime` or `skills` itself - so a
+  committed link cannot point discovery outside the project.
+- A symlinked `SKILL.md` **file** is read through its link everywhere, in
+  global, project, and explicit sources alike.
+- A walk stops with a warning after 4 directory levels or 2048 directories in
+  one source.
+- A symlink cycle is skipped with a warning, a dangling link is reported, and
+  any other filesystem error (a self-referential `SKILL.md` link, an unreadable
+  directory) is a warning too: one broken link never aborts discovery.
 
 Inside one project level, `.yazi` is read after `.prime`, so a name that exists in
 both resolves to the `.yazi` copy. When a project file overrides another, the
@@ -55,6 +96,22 @@ leaving the old files in place is safe: the `.yazi` copy wins.
 
 ## What proves it
 
+`TestDiscoverGlobalDirsInOrder` (`internal/skills/skills_test.go`) covers the
+global directory order and the clash between the state directory and a
+configured context directory; `TestDiscoverFollowsSymlinkedSkillDirectory` and
+`TestDiscoverFollowsSymlinkedSkillMd` cover the Home Manager symlink
+installations; `TestDiscoverDoesNotFollowSymlinkedSkillDirsOutsideGlobalRoots`
+covers the confinement of that rule to global roots,
+`TestDiscoverSkipsSymlinkedProjectSkillsRoot` skips a symlinked project
+`skills` root (`.yazi/skills` and `.prime/skills`) with a warning naming the
+link while a symlinked global root and its direct symlinked child are
+followed, and `TestDiscoverSkipsSymlinkedProjectDotDirectory` covers a
+symlinked `.yazi` or `.prime` parent, also skipped with a warning;
+`TestDiscoverCapsSkillDepth` and `TestDiscoverCapsDirectoryBudget` the walk
+bounds, `TestDiscoverWarnsInsteadOfFailingOnBrokenLinks` and
+`TestDiscoverWarnsOnDanglingDirectorySymlink` the warn-not-fail rule, and
+`TestDiscoverSkipsSymlinkCycle` proves a symlink cycle ends as a warning
+instead of an endless walk.
 `TestDiscoverReadsBothProjectSkillDirectories` (`internal/skills/skills_test.go`)
 covers both directories and the `.yazi`-wins clash for skills;
 `TestTemplatesReadBothProjectDirectories` (`internal/prompts/prompts_test.go`)

@@ -205,9 +205,9 @@ allowed sends nothing (`TestPreferenceWritesBroadcastPreferencesChanged`).
 ## Managed by home-manager
 
 Both keys can be pinned with home-manager
-(`settings.preferences.load_images_in_replies` and
-`settings.preferences.image_hosts`, see
-[Home Manager](home-manager.md#pictures-in-replies)). While the allowed sites
+(`pinned.load_images_in_replies` and
+`pinned.image_hosts`, see
+[Pinned preferences](home-manager.md#pinned-preferences)). While the allowed sites
 are managed, the daemon refuses to add one ("the allowed image sites are
 managed", `TestImageFetchManagedHosts`), so neither client offers **Load
 from**: the terminal shows the plain tile, whose `Enter` and click open the

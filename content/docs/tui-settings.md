@@ -24,7 +24,7 @@ send nothing (`publishPreferencesChanged` in `internal/app/acp_live.go`;
 pinned by `TestPreferenceWritesBroadcastPreferencesChanged` in
 `internal/app`). The web chat receives it as a `preferences_changed` push
 (`TestAPIBridgeRelaysPreferencesChanged` in `internal/remoteui`) and the
-terminal as `EventPreferencesChanged` (`TestPreferencesChangedReachesTheSubscriber`
+terminal as `EventPreferencesChanged` (`TestSessionlessHintsReachTheSubscriber`
 in `internal/connection`, `TestIngestPreferencesChanged` in
 `internal/tui2/host`).
 
@@ -40,7 +40,8 @@ listener in `web/src/lib/detail.svelte.ts`; pinned by
 In the terminal the event re-runs the same `ui.preferences` read the launch
 does and applies it at once: the completion menu size, the Mermaid switch, the
 picture mode, whether the allowed sites are managed, the per-client detail
-switch, and how a session's cost is worded (Session cost below). A picture showing **Load from &lt;site&gt;** for a site that is now
+switch, how a session's cost is worded (Session cost below), and what `Enter`
+does during a turn (Queue behavior below). A picture showing **Load from &lt;site&gt;** for a site that is now
 allowed is fetched again by itself, once, without asking; turning the picture
 mode to **On** does the same for every waiting picture, and pictures already
 drawn stay drawn. This client's own stored detail mode (`tui_chat_detail`) is
@@ -123,6 +124,31 @@ exactly as a manual suspend does today. A pending approval or work the child
 is still running always blocks the sweep, so a subagent is never suspended
 under the user.
 
+A background process counts as such work. A subagent that starts one with
+`bash(..., background=True)` and ends its turn to wait for it stays awake until
+the process ends, however long that takes. It then gets the notice
+`[background processes completed]`, answers it, and the idle time starts from
+there. This holds here, in a sandbox and on an SSH endpoint.
+
+- **Only the command itself counts.** `npm run dev &` ends at once, because the
+  shell returns, so leave out the `&` when you use `background=True`.
+- **A process that never ends**, such as a development server, keeps its
+  subagent awake for good. The parent hears about it through the
+  [time limits](subagents.md#time-limits) it gave the subagent, and
+  `await rlm.stop("worker")` ends both. A limit of `"forever"` never tells
+  anyone.
+- **An endpoint that cannot be reached** leaves open whether the process still
+  runs, so the subagent stays awake for up to 24 hours. It hears about the
+  silence after 30 minutes.
+
+If yazi, the sandbox or the endpoint goes away before the process ends, the
+subagent is told that the process
+[was lost](subagents.md#when-a-background-process-is-lost). A lost process no
+longer keeps it awake.
+
+`TestSubagentIsKeptUntilItsProcessEnds` runs this with a real process
+(`internal/app/agent_idle_processes_test.go`).
+
 The default is `30m`. Three surfaces set it:
 
 - the `agents.idle_timeout` key in `config.json` — the base default, a Go
@@ -137,7 +163,7 @@ The default is `30m`. Three surfaces set it:
   (`TestUIPreferencesAnswerOverlaysTheConfiguredIdleTimeout`). A stored
   preference overrides the config key globally, mirroring how
   `rlm_max_depth` overrides `agents.max_depth`.
-- the `settings.agents.idleTimeout` option of the Home Manager module
+- the `settings.agents.idle_timeout` option of the Home Manager module
   ([home-manager.md](home-manager.md)) — writes the same `config.json` key
   at activation time.
 
@@ -189,6 +215,57 @@ is pinned by `TestSettingsRowDefaultModelShowsPair`,
 `TestDefaultModelRowOpensThePickerAndWritesBothKeys` and
 `TestDefaultModelRowClearWritesAnEmptyBatch`
 (`internal/tui2/app/commands_settings_test.go`).
+
+## Quota fallback model (`quota_fallback_provider` + `quota_fallback_model`)
+
+The **Quota fallback model** row follows **Default model**, with **On a spent
+plan** between them, and works the same way: one row owns both keys,
+**Choose a model…** opens the `/model` picker and writes the pair in one
+batch, and **Off** empties both keys in one write. When the session's model
+reaches its plan limit, the daemon continues the turn on this model
+(`internal/app/quota_fallback.go`); with **Off** (the default) the turn stops
+with the error. The daemon refuses a write that carries only one half, or a
+pair the catalog does not carry (`handleUIPreferences` in
+`internal/app/ui_preferences.go`); a pair set in `config.json` preferences or
+home-manager must name both halves, both a model or both `""`, which the configuration load checks
+(`uiprefs.ValidateManagedQuotaFallbackPair`, called from
+`internal/config/config.go`). Pinned by
+`TestSettingsRowQuotaFallbackFollowsDefaultModel`,
+`TestQuotaFallbackRowWritesBothKeysAndOffClearsBoth` and
+`TestModelPairPickerWritesTheRowsOwnPair` (the picker writes the fallback
+keys, never the default pair).
+
+## On a spent plan (`quota_fallback_mode`)
+
+The **On a spent plan** row sits right before **Quota fallback model** and
+cycles **Off** / **Ask first** / **Switch automatically**, stored as `off`
+(the default) / `ask` / `auto`: stop with the error, ask before switching to
+the quota fallback model, or switch to it automatically. It is independent
+of the pair; a missing pair reads as off. Pinned by
+`TestSettingsRowQuotaFallbackModeCyclesLabels`.
+
+With **Ask first**, the question opens as a dialog titled
+`<model> reached its plan limit` with `Yazi asks` on its own highlighted line
+above the message (an extension's question says `An extension asks` there),
+and the transcript line after an answer reads `Yazi question answered: …` (or
+`… answered in another client`, `… timed out`). Only a request the daemon
+itself marks with origin `yazi` is named this way; an extension cannot claim
+it by putting `"source": "yazi"` in its payload, and a leading `Yazi asks` in
+an extension's title is removed. Pinned by
+`TestYaziQuestionNamesYaziAsTheAsker`,
+`TestExtensionQuestionClaimingYaziInItsTitleIsNotYazis`,
+`TestExtensionQuestionWithoutYaziOriginIsNotNamedYazi`,
+`TestYaziQuestionSettledElsewhereEchoesYazi`
+(`internal/tui2/app/approval_test.go`) and
+`TestDaemonExtensionRequestOriginComesFromTheRequestNotThePayload`
+(`internal/tui2/host/daemon_test.go`).
+
+After the switch, the model change row (`… reached its plan limit; continuing
+on … (quota fallback)`) is a plain notice line, the same live and after a
+resume. Pinned by `TestModelChangeNoticeRendersTheSameLiveAndRestored`
+(`internal/tui2/app/queue_notice_test.go`) and
+`TestModelChangeNoticeRestoresAsThePlainNoticeItIsLive`
+(`internal/tui2/host/daemon_test.go`).
 
 ## Subagent depth (`rlm_max_depth`)
 
@@ -272,7 +349,7 @@ could display.
 ## Managed keys (home-manager)
 
 Some rows may show a value you cannot change from the terminal: keys set in
-home-manager's `settings.preferences` are **managed** by config.json. A managed
+home-manager's `pinned` block is **managed** by config.json. A managed
 row answers with the configuration's value, and writing it is refused with
 `preference "<key>" is managed by config.json (home-manager); change it there
 and reload` - nothing is stored, and the panel returns to the previous value.
@@ -325,6 +402,26 @@ Pinned by `TestManagedKeysNeverPaintAsPreferenceRows`,
 (`internal/tui2/app/managed_tui_test.go`), and on the daemon by
 `TestManagedPreferenceWinsLocksAndReleases`, `TestDefaultModelPairClear` and
 `TestManagedPreferencesReload` (`internal/app/managed_preferences_test.go`).
+
+## Queue behavior (`queue_behavior`)
+
+What `Enter` does with a message you type while a turn is running. The row sits
+right before **Steering mode** and **Follow-up mode** and cycles two values:
+
+- **Queue** (`queue`, the default) — `Enter` queues the message for after the
+  turn, `Ctrl+Enter` sends it into the running turn.
+- **Steer** (`steer`) — the other way round.
+
+A change applies to the next key press, here and in every other open client. The
+two rows below it only say how several waiting messages are handed over: one at a
+time or all together. What happens with images, slash commands, external agents
+and a turn that just ended is in
+[Queue behavior: queue or steer](tui-queue-and-selection.md#queue-behavior-queue-or-steer).
+
+Pinned by `TestSettingsRowQueueBehavior`,
+`TestQueueBehaviorLaunchReadAndAnotherClientsChange` and
+`TestQueueBehaviorDecidesTheLaneOfBothKeys`
+(`internal/tui2/app/queue_behavior_test.go`).
 
 ## Session cost (`cost_display`)
 

@@ -414,6 +414,28 @@ strings, and `OpenSeatbeltProject` stores the workspace resolved, so every
 background command for a project under `/tmp` or a symlink (on macOS `/tmp` is
 `/private/tmp`) was refused and `bash(background=True)` could not start at all.
 
+## Log files are capped
+
+Four logs live in the state directory: `daemon.log`, `store.log` (yazi-store),
+`web.log` (yazi-web) and `compaction.log`. Each is capped at 10 MB with one older
+copy beside it (`daemon.log.1`, ...): `internal/logfile` (`TestOpenRotatesAnOversizedLog`,
+`TestOneRotatedCopyOnly`).
+
+The daemon, yazi-store and yazi-web write their log through the descriptor they
+were started with, so their log is checked when the process starts: one already
+over the cap becomes `<name>.1` and the process starts a fresh file
+(`TestStartDaemonRotatesAnOversizedLog`, `TestStartExecCapsTheStoreLog`,
+`TestStartExecRotatesAnOversizedWebLog`). `compaction.log` is written by the
+daemon itself and rotates as soon as a write would cross the cap
+(`TestCompactionDiagnosticRotatesAnOversizedLog`).
+
+What is no longer logged, because it said nothing on every turn or every
+second: the skipped outputs of one notification are one line, not one per output
+(`TestNotifyDispatchAggregatesSkippedOutcomes`); yazi-web does not log the
+daemon's status probe (`TestAccessLogSuppressesTheStatusProbe`); yazi-store does
+not log `/v1/health` and logs an empty change-feed poll once a minute
+(`TestAccessLogSuppressesHealthAndThrottlesKeepalives`).
+
 ## Database maintenance
 
 `yazi db` runs store maintenance against the local database without a daemon:
@@ -480,6 +502,24 @@ old size.
 
 These commands open the configured database directly. SQLite serialises access
 through the WAL, so a concurrent daemon is safe for everything except `--full`.
+
+### Statistics and shutdown
+
+Closing the database no longer analyzes it. Close used to run `PRAGMA optimize`;
+on a large database that takes seconds, it was cut off after two, and the next
+close started the same work over. Shutdown now only checkpoints the
+write-ahead log, with the whole budget for that.
+
+The daemon refreshes SQLite's planner statistics itself, in the background,
+and only while it is idle: no turn running, and two minutes without session
+activity. A pass runs at most once a day and only after the database grew by at
+least 64 MB (or 5% of the size at the last successful pass, whichever is
+larger). Each table is analyzed in its own short transaction with a bounded
+sample (`analysis_limit`), so a turn that starts in the middle waits for one
+step, not for one long `ANALYZE`. A pass interrupted by shutdown or by a busy
+database is tried again the next day; a completed one is not due again.
+The `yazi db ...` commands above never start it. The code is
+`internal/store/optimize.go` and `internal/app/store_optimize.go`.
 
 ### `yazi doctor` exits non-zero when it finds a real problem
 

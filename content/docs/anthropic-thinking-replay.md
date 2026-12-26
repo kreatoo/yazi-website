@@ -131,7 +131,8 @@ block, or set `thinking.block_binding.prefix_mismatch_behavior` to "drop_block".
 
 Yazi's requests do change the prefix: compaction rewrites the history into a
 summary plus retained turns, and the system prompt carries pieces that move
-during a session (the harness state, the endpoint list, skills). So on those
+during a session (the endpoint list, skills; the harness state only at a
+compaction). So on those
 models yazi asks the API to drop a block whose prefix no longer matches
 instead of failing the turn: every request sends
 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"` together with

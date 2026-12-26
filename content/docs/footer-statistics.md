@@ -10,7 +10,7 @@ project · $0.42 · openai/gpt-4.1:high · ↑ 12.3k · ↓ 4.1k · ↺ 88.2k (8
 
 | Reading | What it counts |
 | --- | --- |
-| `$0.42` | What this branch has spent, at the price each answer was billed at. A branch on a subscription reads `plan`, a mixed one `$0.42 + plan` (see [Sessions on a plan](#sessions-on-a-plan)); the **Session cost** setting can show the money with plan calls at API prices instead ([usage.md](usage.md#session-cost)). |
+| `$0.42` | What this branch has spent, at the price each answer was billed at. A branch on a subscription reads `plan`, a mixed one `$0.42 + plan` (see [Sessions on a plan](#sessions-on-a-plan)); the **Session cost** setting can show the money with plan calls at API prices instead ([usage.md](usage.md#session-cost)). Writing the summary of a compaction is not in it; the session list and the Usage page count it. |
 | `↑ 12.3k` | Fresh prompt tokens: the input that was not served from cache. |
 | `↓ 4.1k` | Output tokens the model generated. |
 | `↺ 88.2k (87%)` | Cache-read tokens and their share of the prompt. |
@@ -116,6 +116,12 @@ the append and reuses everything before it. Nothing about the number changes: an
 unknown window still reports the tokens alone, an ACP agent's reply in the
 history of a session that switched to a yazi model is still estimated rather than
 trusted, and a compaction still measures its summary plus the retained tail.
+
+Until the first reply after a compaction, and for text newer than the last reply, the
+size is an estimate, corrected by how the chat's model has counted so far (see
+[How yazi knows the size](compaction.md#how-yazi-knows-the-size)). The next reply
+replaces it with the provider's own count, or the one after it when the compaction
+came in the middle of the model's work.
 
 The cache is invalidated by the entries themselves, never by a clock: a branch
 switch, a rewind or a fork is not an extension of the cached branch and is
@@ -239,7 +245,9 @@ in `internal/app/catalog_failure_ttl_test.go`.
 
 Every answer is priced from the model catalog when it is recorded, at the model's
 per-token API rate, including answers on a subscription (commit 4ddc53ca, "price
-every answer from the catalog"). That price is still stored on every usage row. What
+every answer from the catalog"). Cache writes and the higher prices some models have for
+long prompts are part of it ([usage.md](usage.md#how-a-request-is-priced)). That price is
+still stored on every usage row, and a later change of the catalog does not alter it. What
 changed is how it is shown: a call made on a subscription (the ChatGPT sign-in, the
 Antigravity sign-in, or Anthropic with a Claude sign-in token) is not money you were
 billed, so it is no longer added to the cost.

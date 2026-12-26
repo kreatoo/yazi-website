@@ -27,9 +27,9 @@ would not require a redesign.
 
 - **Language:** Python only. No embedded CPython, no Go SDK, no Go `plugin.Open`.
   The wire protocol remains language-neutral for `exec` plugins.
-- **Surface:** one `pluginapi` registry over 235 daemon RPC descriptors, 105
+- **Surface:** one `pluginapi` registry over 264 daemon RPC descriptors, 106
   kernel host methods, and 39 custom methods. Eleven daemon/host names collide
-  and the host wins, leaving 368 unique descriptors, plus tools, commands,
+  and the host wins, leaving 398 unique descriptors, plus tools, commands,
   providers, events, UI, and state.
   `api.call` makes every plugin-safe method reachable; a coverage test prevents
   drift. Host method scopes are the same descriptors used for runtime checks.
@@ -72,8 +72,8 @@ UI prompts, and plugin state; the gaps below remain for later milestones.
   notifications, `plugin.call`, state snapshot, and process sandboxing.
 - `internal/plugin/runtime` wires hooks, UI forwarding, initialization, state,
   reload, and shutdown.
-- `internal/app/hostschema` validates 101 host methods for the Python kernel.
-- `internal/app` defines 212 daemon RPC method constants.
+- `internal/app/hostschema` validates 106 host methods for the Python kernel.
+- `internal/app` defines 264 daemon RPC method constants.
 - `internal/tool` already has `SourcePlugin` and policy support, but no path
   registers a plugin tool.
 - `internal/commands` has `RegisterPlugin`, but production clients build
@@ -129,7 +129,7 @@ change model/provider behavior.
 ```text
 TUI / CLI / web / ACP clients
             |
-      daemon RPC (212 methods)
+      daemon RPC (264 methods)
             |
     +-------+---------------------------+
     |            Go daemon              |
@@ -212,15 +212,15 @@ hand-written wrappers are allowed only for ergonomics, never for reachability.
 
 | Surface | Count | Treatment |
 |---|---:|---|
-| Daemon RPC method descriptors (`internal/app`) | 235 | Every method gets a descriptor and an exposure class. Plugin-safe methods are callable with their scope; admin methods require the explicit `admin` grant; user-only methods require `unsafe`; client-only and internal methods are documented but rejected. |
-| Kernel host methods (`hostschema`) | 105 | Folded into the same registry; the old validator becomes generated schema validation. |
+| Daemon RPC method descriptors (`internal/app`) | 254 | Every method gets a descriptor and an exposure class. Plugin-safe methods are callable with their scope; admin methods require the explicit `admin` grant; user-only methods require `unsafe`; client-only and internal methods are documented but rejected. |
+| Kernel host methods (`hostschema`) | 106 | Folded into the same registry; the old validator becomes generated schema validation. |
 | Built-in tools | current registry | `tools.list/invoke/replace` plus registration. |
 | Plugin control methods | 11 | `plugins.list/status/installed.list/methods.list/install/remove/enable/disable/grant/revoke` and `plugin.call`. There is no `logs` and no `schema` verb. |
 | Events/hooks | new taxonomy | Every pipeline boundary has an event. |
 | OS escape hatch | `unsafe.*` | Trusted/full-access plugins can exec, read/write, and use the network. |
 
-That is 235 registered daemon methods, 105 kernel host methods, and 39 custom
-methods; 11 daemon/host names are shared and the host wins, producing 368
+That is 254 registered daemon methods, 106 kernel host methods, and 39 custom
+methods; 11 daemon/host names are shared and the host wins, producing 388
 unique descriptors. The registry, not a hand-maintained list, is the source of
 truth. Existing method IDs are preserved; exposed aliases cover the host
 (`agent.*`) versus daemon (`agents.*`) difference. This does not mean every

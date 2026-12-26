@@ -112,6 +112,9 @@ pinned in `internal/tui2/app/panels/form_test.go`.
 }
 ```
 
+To give the models of such a provider prices, so that yazi can show what they cost, see
+[How a request is priced](usage.md#how-a-request-is-priced).
+
 `config.json` entries can also set `headers`, `first_byte_timeout_seconds` and
 `idle_timeout_seconds`. Give the key with `/login` (or the web UI's key field). When an id is in both places, `config.json` wins, and the web UI
 refuses to create a provider under an id that `config.json` already sets.

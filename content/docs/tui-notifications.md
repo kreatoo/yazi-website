@@ -54,7 +54,7 @@ column, and the matrix of a fresh install then ends like this (ntfy and Gotify o
 ```text
   Turn failed                   [ ]      [ ]        ·     ·
   Spec waiting for your review  [ ]      [ ]        ·     ·
-  Usage limits                  [ ]      [ ]        ·     ·      90%, 100%
+  Usage limits                  [ ]      [ ]        ·     ·      90%, 100%, fallback
   · means that output is off.
 ```
 
@@ -67,8 +67,10 @@ The page has the web UI's three sections with the same names:
   daemon's list (`notifications.settings.get` -> `catalog`), in its order, so an event the daemon
   adds later shows up without a terminal update. A `·` instead of `[ ]` means that output is off
   under *Where*: the cell keeps its value but cannot be changed until the output is on. A row may
-  carry the daemon's hint after its label: *Usage limits* reads `90%, 100%`, the two points
-  where it fires (see [usage.md](usage.md#the-usage-limits-notification)); on a narrow page the
+  carry the daemon's hint after its label: *Usage limits* reads `90%, 100%, fallback`, the points
+  where it fires: a plan window at 90% and at 100% (see
+  [usage.md](usage.md#the-usage-limits-notification)), and a switch to the quota fallback model
+  (see [quota-fallback.md](quota-fallback.md#notifications)); on a narrow page the
   hint moves to its own line when the label leaves no room (`TestNotificationsShowTheCategoryHint`,
   `internal/tui2/app/panels/notifications_test.go`).
 - **When** - *Only when I'm away*, *Quiet hours* (sandbox prompts still notify), and how many
@@ -76,9 +78,9 @@ The page has the web UI's three sections with the same names:
 
 ## Managed by home-manager
 
-While `preferences.notifications` is set in home-manager's `settings`, the whole
-settings object is config.json's and `notifications.settings.put` is refused
-([home-manager.md](home-manager.md#managed-settings) has the semantics). The
+While `pinned.notifications` is set in home-manager, the whole settings object
+is config.json's and `notifications.settings.put` is refused (see
+[What locked means](home-manager.md#what-locked-means)). The
 page shows it instead of letting you fight the refusal:
 
 - A banner under the title reads **Managed by home-manager in config.json**.

@@ -5,17 +5,17 @@ The plugin API is described by one generated registry:
 runtime by `api.describe()` and is checked by coverage tests, so a plugin can
 discover the host surface without matching a documentation release.
 
-The generator currently sees **235 daemon RPC descriptors**, **105 kernel host
+The generator currently sees **264 daemon RPC descriptors**, **106 kernel host
 methods**, and **39 custom methods**. Eleven daemon/host names collide; the host
-descriptor wins, so the checked-in registry contains **368 unique methods**
+descriptor wins, so the checked-in registry contains **398 unique methods**
 (`TestGeneratedAPIDocumentMatchesRegistry` keeps this table honest):
 
 | Plane | Registered | Shared with another plane | In the registry |
 |---|---:|---:|---:|
-| `daemon` | 235 | 11 | 224 |
-| `host` | 105 | 0 | 105 |
+| `daemon` | 264 | 11 | 253 |
+| `host` | 106 | 0 | 106 |
 | `custom` | 39 | 0 | 39 |
-| **Total** | **379** | **11** | **368** |
+| **Total** | **409** | **11** | **398** |
 
 The counts are generated from the current source tree (`python3
 scripts/generate-plugin-api.py` prints them). Regenerate and compare the JSON
@@ -124,7 +124,10 @@ host or user authority, not session authority:
 - **`harness.put`, `harness.delete` and `harness.record_refinement` are
   `user-only`.** They write the harness entries that render into every session's
   system prompt, so a plugin holding `sessions:write` could plant or erase
-  global memory. `harness.get` and `harness.list` stay `plugin-safe`.
+  global memory. `harness.get`, `harness.list` and `harness.digest` stay
+  `plugin-safe` and answer with the current state. The text in a session's
+  system prompt can be older: it is frozen, and the model hears of a change by
+  a notice ([refinement.md](refinement.md#how-the-agent-learns-about-a-change)).
   `harness.put` requires `name` (an entry with no name is not addressable in the
   digest) and accepts `description`; `harness.list` accepts `kind` and `scope`
   filters; `harness.delete` requires `revision`, because deleting without one

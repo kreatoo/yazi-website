@@ -1552,3 +1552,273 @@ To re-measure on this machine:
 ```sh
 go test -run XXX -bench BenchmarkForkPositionPromptShape -benchmem ./internal/store/
 ```
+
+## Daemon memory: allocation churn on a long-lived daemon
+
+A daemon that has been up for hours is usually not leaking. Its live heap is small
+(`go tool pprof -top -inuse_space`), and most of its resident memory is GC headroom plus
+address space the allocator freed but did not return. What keeps the footprint up is the
+allocation rate (`-alloc_space`): the more a daemon allocates per second, the more headroom
+the GC keeps and the higher one spike pushes the footprint. A live daemon at ~800 MB
+resident had a 337 MB physical footprint (750 MB peak) with only ~71 MB of live Go heap; it
+had allocated 72.8 GB in its first twenty minutes.
+
+Measure an isolated daemon, never the one serving you:
+
+```sh
+yazi daemon profile heap --seconds 1 --output /tmp/heap.pprof
+go tool pprof -top -alloc_space /tmp/heap.pprof
+go tool pprof -top -inuse_space  /tmp/heap.pprof
+vmmap --summary <daemon pid>        # Physical footprint, and its peak
+```
+
+A heap profile is a snapshot, so `--seconds 1` is enough, and alloc_space is cumulative
+since process start: two profiles give a rate by subtraction. The rig under `.yazi/rig` is
+the isolated daemon to run this on - its own state directory, socket, seed and ports. The
+numbers below come from a fixed workload: five idle minutes with a web page and a TUI
+attached, twenty turns in a session holding three 3200x2400 images, then twenty session
+switches. The store was seeded large (thousands of sessions, agent lifecycle rows and
+settings blobs) so one full-table scan is visible where the stock 282-session snapshot
+hides it.
+
+### What the churn was
+
+| source | why it repeated |
+| --- | --- |
+| `imageroute.DefaultResizer.Resize` | Every turn re-routed the whole branch, and every over-limit image in it was decoded and rescaled again (~140 MB per call). |
+| `store.AllAgentLifecycles`, `ListSessions`, `AllSessionPreferences` | Three polled methods rebuilt whole tables: the web rail reads `session.list` every 2 s, the roster reads `agents.view.list` every 2.5 s, and every connection snapshot answers `agents.view.totals`. |
+| `encoding/json.Marshal`, `protocol.AppendEnvelope` | The same multi-megabyte list replies were marshalled and framed again on every poll. |
+| `withACPModels` -> `AllSessionPreferences` | `session.list` decoded every session's settings JSON to find the few sessions running on an ACP agent. |
+
+### What changed
+
+- **A resize is content-addressed.** `imageroute.Router` keeps a byte-bounded LRU of results
+  keyed by SHA-256(media type + bytes) plus the limit tuple, checked before the decode and
+  filled after validation. The same image and limits never decode or resize twice; a
+  changed image or limit is a new key, so nothing needs invalidating. One collection runs
+  on a miss: a resize allocates several times the image in temporary buffers, and without
+  it one image's garbage overlaps the next (three 3200x2400 images: 559 MB peak without,
+  207 MB with).
+- **Polled list replies are cached as their exact encoded bytes.** The key is method and
+  request; each entry carries the version of the state it was built from - SQLite's
+  `total_changes()` on the daemon's single writer connection, a broadcast epoch the Service
+  bumps on every published event, a digest of attached clients, actors and processes, and
+  the endpoint registry's file stamp. A hit serves `json.RawMessage`, so the envelope only
+  compacts bytes that are already compact; a miss rebuilds exactly as before. One entry per
+  request means a newer state replaces the old payload instead of keeping every version.
+- **`agents.view.totals` is cached the same way.** It is a full scan of sessions, lifecycle
+  rows, preferences and usage, and it is answered inside every turn-end snapshot.
+- **`withACPModels` reads only ACP rows**, through a partial expression index on
+  `json_extract(settings,'$.acp_agent')`, so no other session's settings are decoded.
+- **WAL commits stop fsyncing every turn.** `synchronous` went from FULL to NORMAL while
+  `journal_mode` stays WAL: a process crash keeps every committed transaction (the WAL
+  replays), an OS crash or power cut can lose the last commits. The twenty-turn window went
+  from 187 fsyncs to 4.
+
+### Before and after
+
+| | before | after |
+| --- | --- | --- |
+| idle allocation rate (5 min, web + TUI attached) | 15.4 MB/s | 3.2 MB/s |
+| idle allocation, total | 4.6 GB | 0.97 GB |
+| 20 image turns | 16.1 GB | 3.1 GB |
+| per image turn | 803 MB | 154 MB |
+| `agents.view.list` per call | 27.0 MB | 5.2 MB |
+| `session.list` per call | 10.2 MB | 4.7 MB |
+| `agents.view.totals` per call | 10.9 MB | 2.7 MB |
+| connection snapshot per call | 1.0 MB | 0.9 MB |
+| fsyncs in 20 turns | 187 | 4 |
+| physical footprint, turns end | 443 MB | 113 MB |
+| physical footprint, peak | 744 MB | 336 MB |
+
+The per-call numbers are five calls averaged, taken right after the switch phase - a state
+that just changed, so they include one rebuild of each reply. In steady state (nothing
+changing) those calls allocate only the wire copy of the cached payload.
+
+### What is left
+
+The remaining idle allocation is the wire itself. Each polled reply is copied once into
+the envelope and once into the frame, and the client contract fixes the payload size: the
+web rail asks for every session every two seconds. At this rig's 3100 sessions that floor
+is about 3 MB/s, so the idle rate cannot approach zero without a protocol-level zero-copy
+reply or a client that pages. The daemon-side recomputation is gone - the after profile's
+idle path is `newEnvelope` compacting the cached payload and `AppendEnvelope` framing it,
+nothing else. The incremental list polling described below is the protocol change that
+removes most of this floor for the two web lists.
+
+### PEAK memory: one decode per image, shared image bytes, a bounded scaler
+
+The numbers above are allocation totals. The peak is a different question: what is
+resident at the worst moment. It is the first turn that sends three 3200x2400 images -
+the branch is re-routed, every image is over the limit, and each one is decoded, scaled
+and encoded. Measured on the same fixed workload, with a fresh image session and a fresh
+daemon for every run (reusing one session made later runs carry a longer branch), three
+runs each, median with the spread:
+
+| | before | after |
+| --- | --- | --- |
+| physical footprint, peak | 344 MB (340-353) | 213 MB (204-231) |
+| physical footprint, right after the turns | 126 MB (119-147) | 139 MB (111-154) |
+| physical footprint, idle | 90 MB (85-96) | 92 MB (91-105) |
+| live Go heap, right after the turns | 51 MB (47-52) | 49 MB (46-51) |
+| allocated by the 20 image turns | 3.02 GB | 2.12 GB |
+| per image turn | 151 MB | 106 MB |
+| CPU, 20 image turns | 3.05 s (3.03-3.17) | 2.79 s (2.78-2.85) |
+| CPU, first turn (three resizes) | 0.95 s (0.93-0.97) | 0.72 s (0.72-0.73) |
+
+What the peak was. A heap profile taken during the turn: `x/image/draw`'s kernel scaler
+allocates `destWidth*sourceHeight*32` bytes for one `Scale` - 153 MB for one
+3200x2400 -> 2000x1500 resize, and the turn scales three images - on top of two full
+decodes of every source (the validating decode, then the resizer's) and a third decode of
+every result. Live at the sample were the copies instead: cache hits cloned per route,
+the branch cloned message by message, and the decode cache's clone of every image it
+returned.
+
+What changed.
+
+- **One decode per new image.** The router reads the header first (`DecodeConfig`),
+  refuses a header claiming more pixels than a decoder may allocate (a decompression
+  bomb: 268 MP, a 200 MP photo is accepted), applies the limits to the header, and then
+  decodes once: for a pass-through that decode is the validation; for a resize it is
+  handed to a resizer that can take a decoded image (`decodedResizer`, implemented by
+  `DefaultResizer`). A resizer that cannot take it gets the bytes as before, and only
+  then is there a second decode.
+- **A streaming scaler.** The Catmull-Rom scale is a port of the two passes of
+  `x/image/draw`'s kernel scaler with the same arithmetic: the horizontal pass runs one
+  source row at a time into a ring holding only the rows the current destination row
+  needs, so the temporary is about `dw*(4*scale+2)*32` bytes - under 1 MB for a 2000 px
+  destination - for every source size, coprime or not. It is byte-identical to the
+  one-shot scaler (`TestStreamScaleMatchesXDraw`: the nine common sizes, 200 random
+  sizes, all source types, non-zero origins, alpha) and faster (3456x2234 RGBA: 136 ms
+  and 0.96 MB per op against 194 ms and 143 MB). One destination buffer serves every
+  encode attempt, and the JPEG background is flattened into it with the exact integer
+  arithmetic of `image/draw` (`TestFlattenMatchesDrawOverWhite`) instead of a second
+  full-size image.
+- **One resize at a time.** A daemon-wide slot serializes scale-and-encode, so two chats
+  sending images at the same moment cannot stack their temporaries
+  (`TestResizeIsSerialized`, which fails without the slot with "8 resizes ran at once").
+- **Images are shared read-only, not copied.** Routed messages share the caller's image
+  bytes (`cloneMessages` copies only the slices routing can replace), a resize cache hit
+  is the cached image itself, and a decode-cache hit shares the image payload. Nothing
+  in the tree writes into an image: a part that changes is replaced whole.
+  `TestResizeCacheResultsAreSharedReadOnly` and `TestDecodeCacheHitSharesImagePayloads`
+  pin that a caller that replaces its image leaves the cache alone, and the touched
+  packages pass under `-race`.
+
+Hard cases, physical footprint peak (vmmap), three runs each (before -> after): three
+3456x2234 screenshots 242/243/257 -> 149/151/149 MB; an odd 3413x2187 window
+243/244/245 -> 99/101/101 MB; 1713x1097 is 1.88 MP with both sides under 2000, so it is a
+pass-through under the default limits and stays at ~39 MB. Three chats sending an image
+at the same moment, five alternating runs each (RSS): 158.9, 163.1, 160.8, 107.5, 160.2
+before and 120.0, 143.0, 152.9, 159.6, 121.6 after (median 160 -> 143 MB, spreads
+overlapping). A single earlier run of that case read 488 -> 667 MB; it was not
+reproducible and its peak was startup and discovery, not the chats.
+
+## Incremental list polling
+
+The web page polls two lists: `session.list` for the sidebar every 2 s and
+`agents.view.list` for the subagent roster every 2.5 s. Each answer used to be
+the whole list. On this rig (3,100 sessions) one `session.list` answer is about
+0.9 MB and one `agents.view.list` answer about 2.5 MB, so an idle page received
+about 83 MB per minute while the daemon allocated 3.6 MB/s copying and framing
+the same rows again. The reply cache avoided the store reads, but the bytes
+still went onto the wire on every poll, and the cache version included a
+broadcast epoch that every published event bumped - streamed text deltas
+included - so while any turn streamed, every poll rebuilt both lists.
+
+### `since`
+
+A client may send `since` with either method. Without it the reply is
+byte-identical to what every existing client gets (checked by running the same
+database through the old and the new tree). With it, the daemon answers:
+
+    {"version": "<opaque>", "full": false, "rows": [...], "removed": ["id"]}
+
+- `full: true` carries every row. It is the answer to the first poll, after a
+  daemon restart, and whenever the version is unknown or too old.
+- `full: false` carries the rows that changed since the client's version and
+  the ids that no longer exist. `removed` is left out when it is empty.
+- `version` is opaque: the client sends it back and nothing else.
+- Row order is not carried. Both lists are ordered by last activity (newest
+  first), then id (descending), and every row carries both, so the client
+  rebuilds the exact order after merging.
+
+The daemon keeps one state per method and canonical params, shared by every
+client: row id -> hash of its encoded bytes and the revision it last changed
+at, plus tombstones for removed ids. A row that hashes the same keeps its
+revision, so an unchanged rebuild leaves every client's version valid. The
+version is a random per-state nonce plus the revision: a restarted daemon, an
+evicted state or another daemon can never be taken for the state a client saw.
+States are bounded at 64 MB and 32 entries and charged like the reply cache
+(payload capacity, ids, tombstones and fixed overhead); there is no per-client
+state.
+
+### What invalidates a list
+
+`internal/app/event_invalidation.go` holds the one table. Streamed text,
+reasoning and tool-argument deltas, tool progress, side-thread text and
+compaction progress no longer invalidate; every other known event kind does,
+and an unknown kind always does. A test scans the sources for event kinds and
+fails when a new one is not classified. A changed list is rebuilt at most once
+per second and concurrent polls share that rebuild; a status, waiting,
+created, removed, archived, unarchived, renamed, model or message change
+bypasses the floor.
+
+### Measured
+
+Before: dc7ad4cb. After: this change. The
+same rig copy, seeded with 3,100 sessions, 5-minute windows, on the same
+machine minutes apart. MB = 1024*1024 bytes for the window rows; the
+per-call rows are Go's `B/op` from `go test -bench` on the seeded database.
+
+| measurement | before | after |
+| --- | ---: | ---: |
+| idle 5 min, no client attached: daemon allocation | 0.02 MB/s | 0.03 MB/s |
+| idle 5 min, web page + terminal attached: daemon allocation | 3.58 MB/s | 0.04 MB/s |
+| idle: bytes sent to the page | 83.4 MB/min | 0.18 MB/min |
+| idle: daemon CPU | 0.53 s/min | 0.13 s/min |
+| busy 5 min, one streaming chat + five subagents: daemon allocation | 109.4 MB/s | 1.73 MB/s |
+| busy: bytes sent to the page | 43.1 MB/min | 3.69 MB/min |
+| busy: daemon CPU | 3.20 s/min | 1.35 s/min |
+| busy: daemon physical footprint (peak) | 151.7 MB | 142.3 MB |
+| one `session.list` poll, steady state | 1.38 MB | 7.3 KB |
+| one `agents.view.list` poll, steady state | 2.77 MB | 6.2 KB |
+| unchanged answer | 0.9-2.5 MB | 55 B |
+| one rename + one removal | the whole list | 331 B |
+
+### Limits
+
+- The machine is shared with other builds, so absolute rates vary by tens of
+  percent between runs. The before/after pair is the same harness on the same
+  rig minutes apart, not a controlled experiment.
+- The busy pair also includes a fix the old profile pointed at: the streamed
+  response accumulator and the stream coalescer in `internal/session` now use
+  `strings.Builder` for text, reasoning and their signature instead of `+=`,
+  which copied the whole answer on every delta. That accumulator was 31.8 GB of
+  the old 37.0 GB window; the window is now 1.03 GB in total. The lists' own
+  share fell too: `Service.handle` including the reply envelopes went from
+  2.92 GB cumulative to 0.43 GB.
+- Allocation is `alloc_space` from sampled heap profiles, differenced over the
+  window; wire bytes are WebSocket payload bytes counted in the page, not TCP
+  bytes.
+- The busy rows above use the stub's stream of 1 KB chunks, about 25 times faster
+  than a model writes. At a real rate (100 deltas of 4 bytes a second in each of
+  six streams, one run each on a loaded machine) the bytes to the page fall from
+  77.8 to 3.86 MB/min and the full answers from 247 to 2, but daemon CPU does not
+  change (4.94 and 5.13 s/min): the cost per streamed event dominates there.
+- Only `session.list` and `agents.view.list` are incremental. Every other
+  polled read keeps its reply unchanged.
+- A list state remembers at most 4,096 removed ids; a client older than the
+  oldest remembered one gets a full answer.
+- A changed list is rebuilt at most once per second. A single client polls
+  slower than that, so it never waits; with several clients, a change that is
+  not one of the important ones can wait out the remainder of a second.
+  Status, waiting, created, removed, archived, unarchived, renamed and model
+  changes bypass the floor.
+- An incomplete roster read (a live actor that closed between the map copy and
+  its snapshot) is not remembered, does not count as a build, and answers a
+  client that has a version with an empty delta under its own version - so the
+  next complete poll can still be incremental instead of re-sending the list.
+- The reply's row order is not sent: the client sorts by last activity then id,
+  which is the store's order today. A future daemon order change needs a
+  protocol change, not just a client change.

@@ -1,7 +1,12 @@
 # Spec-driven development
 
-The daemon stores specs in `agent.db`. SQLite is authoritative. Specs are not
-Markdown files, and Python never opens the database.
+The yazi-store service stores specs in its own SQLite database, `store.db`.
+SQLite is authoritative. Specs are not Markdown files, and Python never opens
+the database. The daemon keeps the conversation side - sessions, transcript,
+notifications and the task execution journal - in `agent.db`, and talks to the
+store over a unix socket by default or HTTPS when a team shares a central one.
+[The yazi-store](yazi-store.md) covers running it, keys, project members,
+offline behaviour, matching projects across machines and pushing a project.
 
 A spec has an objective, requirements, tasks, evidence, a lifecycle status, and a
 monotonically increasing revision. Every successful edit writes an append-only

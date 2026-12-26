@@ -1,6 +1,6 @@
 # Yazi remote
 
-`/remote` starts the web chat on TCP port `44174`. The browser talks to the daemon over an authenticated WebSocket bridge (`/api`) that forwards a fixed set of methods: session browsing, transcript loading, streaming, prompts and the message queue, approvals, global settings, workspaces, SSH endpoints, and the default model a new conversation would start on. `/remote stop` closes the server and every connected browser, and every browser socket is closed before the listener shuts down, so a stop followed by a start does not resurrect a session you just cut off. A plugin's web page (`/plugin-web/…`) is opened with a token that a stop clears, so reload the page after a restart; the browser stays signed in. A page token is bound to the paired browser that asked for it, expires after 12 hours, and dies with that browser's login, so a signed-out device cannot keep reading a plugin's page. The files are served through `os.Root` under the plugin's own directory, so a symlink that leaves it is refused instead of followed.
+`/remote` starts the web chat on TCP port `44174`. The chat is served by a separate process, yazi-web (`yazi web serve`), which the daemon starts and supervises - [The yazi web service](yazi-web.md) has the process model and its files. The browser talks to the daemon through yazi-web over an authenticated WebSocket bridge (`/api`) that forwards a fixed set of methods: session browsing, transcript loading, streaming, prompts and the message queue, approvals, global settings, workspaces, SSH endpoints, and the default model a new conversation would start on. `/remote stop` closes the server and every connected browser, and every browser socket is closed before the listener shuts down, so a stop followed by a start does not resurrect a session you just cut off. A plugin's web page (`/plugin-web/…`) is opened with a token that a stop clears, so reload the page after a restart; the browser stays signed in. A page token is bound to the paired browser that asked for it, expires after 12 hours, and dies with that browser's login, so a signed-out device cannot keep reading a plugin's page. The files are served through `os.Root` under the plugin's own directory, so a symlink that leaves it is refused instead of followed.
 
 Every method the bridge forwards names the params it accepts and refuses any other key by name, so a page that thinks it changed something the bridge dropped hears about it instead of reading a success. `session.list` takes only `limit`, `session.rename` takes `session_id` and `name`, and `session.delete` takes `session_id`.
 
@@ -8,7 +8,7 @@ One of those refusals is worth calling out for a client that does not use this p
 
 The one exception is `plugin.call`: the bridge forwards its params unchanged, because the daemon's own handler validates them (`plugin` and `method` are required) and the bridge has no schema to narrow. `TestBridgeDispatchTableHasAHandlerForEveryMethod` (`internal/remoteui/api_sandbox_test.go`) fails if a name is ever added to the table without a handler. It is not a hole in the session rule: a paired browser is the user, so the daemon applies the same `authorizePluginCall` check it applies to the TUI's own plugin calls (`internal/tui2/app/root_events.go`).
 
-`yazi --web` starts a session and opens the web chat without the TUI; it stops the server on Ctrl-C. `yazi --web -d` starts it and returns immediately, leaving the server running in the shared daemon until `/remote stop`.
+`yazi --web` starts a session and opens the web chat without the TUI; it stops the server on Ctrl-C. `yazi --web -d` starts it and returns immediately, leaving the chat running in the supervised yazi-web process until `/remote stop`.
 
 ## Curios in the web chat
 
@@ -99,7 +99,7 @@ Inside tmux, where a pane's own copy may predate this login, the never-stale sou
 
 `TestRemotePairAdvertisesSSHAddress` and `TestRemotePairWithoutSSHAdvertiseOmitted` (`internal/tui2/app/commands_test.go`) prove the TUI sends the SSH server address as `Advertise` and omits it on a loopback forward, `TestWebStartRequestCarriesSSHAdvertise` / `TestWebStartRequestOmitsAdvertiseOnLoopback` (`cmd/yazi-runtime/web_test.go`) prove the same for the `yazi --web` request map, and `TestSSHAdvertiseHostInTmuxPaneViaClientTTY`, `TestSSHAdvertiseHostTmuxFallsBackToShowEnvironment` and their neighbours (`internal/remoteui/advertise_test.go`, against a fake `/proc` and a faked tmux runner) prove the layered sources - a tmux pane reaches the client's sshd session through tmux's own answer, the session environment answers when no client can be named, loopback is refused from every source, and `$SSH_CONNECTION` still wins when it is present - and on the daemon side `TestAdvertiseIPChangesLinkHostNotBind`, `TestAdvertiseIPv6IsBracketed`, `TestInvalidAdvertiseFailsBeforeBind` and `TestSecondStartRepointsAdvertisedHost` (`internal/remoteui/advertise_test.go`) prove the link moves while the bind stays, a hostname is refused, and a later start re-points an already-running remote.
 
-Pairing gives the browser its own login, in an `HttpOnly`, `SameSite=Strict` cookie. It survives reloads and daemon restarts, and ends after 90 days without use. The daemon keeps only a hash of it, in `web-devices.json` in its state directory. The `/api` socket refuses a connection without a login, or from another site's page.
+Pairing gives the browser its own login, in an `HttpOnly`, `SameSite=Strict` cookie. It survives reloads and daemon restarts, and ends after 90 days without use. The web service keeps only a hash of it, in `web-devices.json` in the state directory ([The yazi web service](yazi-web.md)). The `/api` socket refuses a connection without a login, or from another site's page.
 
 The login cookie is what stops a hostile page, not the Origin check. The cookie carries no `Domain` attribute, so it is host-only and a browser never sends it to another host name; `SameSite=Strict` keeps it off a cross-site request, and `/auth/pair` additionally needs a one-time code. A DNS-rebinding page therefore reaches the socket with no cookie and is refused, which is why the bridge does not keep a host allowlist: a hostname, a tunnel and `localhost` all have to work, and the cookie answers the same question without naming hosts.
 
@@ -212,7 +212,9 @@ answers below are the contract's, not this backend's opinion.
   session read another's record and kill another's process.
 - **A transient outage does not orphan a command.** The watcher that reports a
   terminal state retries `process.ErrUnavailable` at `RetryInterval` and ends only
-  on a terminal result, an unknown id, or `Close`. The remote `bash` tool retries a
+  on a terminal result, an unknown id, or `Close`. An unknown id is reported as a
+  [lost process](subagents.md#when-a-background-process-is-lost), never as an exit.
+  After 30 minutes of silence it asks only every five minutes. The remote `bash` tool retries a
   dropped poll a bounded number of times and, when it gives up, stops the command
   it started and reports its `process_id` (`TestRemoteBashNeverAbandonsAStartedCommand`).
 - **A transport failure is projected, not forwarded.** Every non-sentinel failure
@@ -246,4 +248,4 @@ one after the swap. A switch that fails therefore leaves the session on a workin
 manager rather than a closed one, and it holds the session's process gate
 exclusively so no start can land between its `RunningCount` check and that close.
 
-The server does not provide TLS, so over plain HTTP anyone able to watch the network can read the traffic and take over a login. Use a trusted LAN, VPN, or authenticated TLS reverse proxy, which must pass `X-Forwarded-Proto: https` for the cookie to be marked `Secure`. Do not expose it directly to the public internet.
+The chat serves HTTPS itself when you turn it on - a Tailscale certificate, your own certificate files, or yazi's local CA - and that is also what makes it installable as an app: [HTTPS and installing the web chat as an app](web-https.md). Over plain HTTP anyone able to watch the network can read the traffic and take over a login, so use HTTPS, a trusted LAN or a VPN. A TLS reverse proxy in front of it must pass `X-Forwarded-Proto: https` for the cookie to be marked `Secure` (`setDeviceCookie` in `internal/remoteui/devices.go`). Do not expose it directly to the public internet.

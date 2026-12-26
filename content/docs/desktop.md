@@ -2,7 +2,7 @@
 
 `yazi-desktop` shows yazi's existing web UI in a frameless native window (Wails
 v3, the system web view: WebKit on macOS). It is not a second UI: the window
-loads the web server the daemon already serves, byte for byte the build a
+loads the web server yazi-web already serves, byte for byte the build a
 browser gets (`TestTheDesktopModuleShipsNoWebAssets` in
 `cmd/yazi-desktop/internal/desktop/assets_test.go`).
 
@@ -74,9 +74,13 @@ does, or set `YAZI_RUNTIME`).
    device: it appears in Settings > Devices and can be revoked there. The code
    is never logged (`RedactPairURL` in `urls.go`).
 6. There is no user action and no dialog: the pairing code travels over the
-   local unix socket, which only the same user can open (the daemon checks peer
-   credentials; the app is an ordinary local client of `remote.devices.pair`,
-   an admin method).
+   local unix socket, which only the same user can open (0600 in a 0700
+   directory). The daemon checks peer credentials for the web role only: a
+   process that presents the web credential must also be the one holding the
+   web lock (`Credential.AuthenticateRole` in
+   `internal/webui/runtime/credential.go`). This app is an ordinary local client
+   of `remote.devices.pair`, an admin method, exactly like the TUI - and the
+   role only narrows authority, it never widens it beyond the user's.
 
 Quitting the app leaves the daemon and its sessions running: the app only ever
 closes its own connection (`TestClosingTheAppClientLeavesTheDaemonRunning`).
@@ -153,7 +157,7 @@ delivered through the window's webview directly (`evalJS` in `app.go`).
 
 ## Version skew: an older daemon's web UI
 
-The window loads whatever web UI the daemon serves, and a daemon can be older
+The window loads whatever web UI the daemon's web service serves, and a daemon can be older
 than the app. The page therefore declares the desktop layout it implements
 (`DESKTOP_UI_VERSION` in `web/src/lib/desktop.ts` writes
 `<html data-desktop-ui="N">` as soon as the bridge is seen), and the app

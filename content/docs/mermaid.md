@@ -122,12 +122,15 @@ fence becomes a drawing or stays source, in this order of precedence:
 3. The default, which is on.
 
 The Nix module exposes the same switch as
-`programs.yazi-agent.settings.mermaid`; it writes the `mermaid` key into the
-generated `config.json` (see `nix/home-manager.nix`):
+`programs.yazi-agent.settings.mermaid`; when it is set it writes the `mermaid`
+key into the generated `config.json` (see `nix/home-manager.nix`):
 
 ```nix
 programs.yazi-agent.settings.mermaid = false;
 ```
+
+To lock the row so no saved preference wins, pin it instead:
+`programs.yazi-agent.pinned.mermaid = false;`
 
 The daemon overlays the configured value onto the UI-preference defaults
 before any stored preference is applied

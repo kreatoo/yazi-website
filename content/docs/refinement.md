@@ -2,9 +2,10 @@
 
 Refinement lets the agent learn from its own work. A *review* reads a recent slice of a
 conversation and may propose up to four small edits to that session's **harness**: a prompt
-note, a memory, a skill description, or a sub-agent specification. The harness digest is
-part of the system prompt of the session's next turn, so an applied edit shapes what the
-agent does from then on. Every applied edit is recorded and can be undone.
+note, a memory, a skill description, or a sub-agent specification. The agent hears about an
+applied edit with its next request (see [How the agent learns about a
+change](#how-the-agent-learns-about-a-change)), so it shapes what the agent does from then
+on. Every applied edit is recorded and can be undone.
 
 This is the loop from the paper
 [Continual Harness](https://arxiv.org/abs/2605.09998): the agent works, a refiner reads the
@@ -39,6 +40,61 @@ cadence back. A review that legitimately proposes no edits is a success, not a f
 that cannot be written are rolled back (see `Controller.apply` in
 `internal/refinement/controller.go`), and a review whose proposal could not be applied counts
 as a failure. Compaction reviews are not backed off: each compaction may still review once.
+
+## How the agent learns about a change
+
+A chat's system prompt lists its notes: the **harness digest**, up to 20 entries with one
+line each. That list is read once and then stays as it is. It stands near the start of every
+request, and a provider only reuses its cache of a conversation up to the first difference,
+so changing the list would make the provider read the whole chat again at full price.
+
+When notes change after that, the next request carries a short notice at the end of the chat:
+
+```
+[notes updated]
+The yazi daemon wrote this, not the user. Notes in the Continual Harness State changed. ...
+
+new:
+- [local:memory] "style" (rev 1): prefer small diffs
+removed:
+- [local:memory] "old-build"
+```
+
+- It does not matter who made the change: a review, `/refine apply`, an undo, the agent
+  itself, or another chat that changed a global note.
+- Several edits before the next request make one notice, and each is told once. An edit that
+  is undone before the next request makes none.
+- The notice waits for a request that is made anyway. It never starts a turn. While the agent
+  works through tool calls, it comes after the results of the current step.
+- You see it as a dimmed `notes: 1 new, 1 removed` row. It does not count as a message
+  you typed.
+- At most 20 entries are listed; the rest are counted. The agent can always read its notes with
+  `rlm.harness`, which answers with the current state.
+
+The list in the system prompt is read again when the start of the request is new anyway:
+
+- in a new chat, a fork and a sub-agent;
+- at the first request after a compaction. The new list has the current notes, and the notices
+  from before are no longer sent;
+- after a daemon restart, and when a chat has had no running agent for an hour. The list is kept
+  in memory only, so this costs a chat its cache once if notes changed since the list was read.
+  Notices already in the chat stay, and a new one follows if they no longer match.
+
+Agents that run over ACP (Claude Code, Codex and others) keep a conversation of their own and the
+instructions they were started with. yazi remembers for each of their sessions which notes it
+knows, across a restart too, and sends the difference with the next prompt. So they hear of a
+change after a compaction or a rewind as well.
+
+A side question (`/btw`) gets the notice too, without storing it in the chat. A chat started with
+your own system prompt (`--system-prompt`) has no list and gets no notices.
+
+**Limit:** the list shows 20 entries, global ones first. With more notes than that, a note a
+notice told the agent about can be missing from the list after a compaction. It still counts as
+one of the "more" entries, and the agent can read it with `rlm.harness`.
+
+Tests: `internal/app/harness_notes_test.go`. `TestAppliedReviewKeepsTheCachedPrefix` compares the
+request before and after an applied review byte by byte, as the Anthropic and OpenAI clients
+send them. The code is `internal/app/harness_notes.go`.
 
 ## Turning it up, down or off
 
@@ -104,7 +160,7 @@ grep 'refinement' "${YAZI_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/yazi}
 
 Every applied edit is a refinement record with an id. Calling the `refine.undo` method with
 no id returns the list of records; `/refine undo <id>` rolls one back, which removes the
-entry again, so the next turn's prompt no longer carries it.
+entry again, and the agent is told so with its next request.
 
 A bare `/refine undo` in the TUI undoes the last edit **you** applied with `/refine apply`
 in that TUI. It does not know about edits the daemon applied by itself, and it does not

@@ -10,7 +10,7 @@ The TUI reads `keybindings.json` from the state directory at start-up:
 
 - default: `~/.local/state/yazi/keybindings.json`
 - honouring `XDG_STATE_HOME`: `$XDG_STATE_HOME/yazi/keybindings.json`
-- with Home Manager: `programs.yazi-agent.keybindings` writes the file for
+- with Home Manager: `programs.yazi-agent.ui.keybindings` writes the file for
   you; see [Home Manager](home-manager.md).
 
 A missing file leaves the built-in defaults in place, silently: that is the
@@ -236,6 +236,11 @@ drift apart.
   `PageUp` and `PageDown` are written out in full, a letter carries its
   modifier prefix (`Ctrl+K`), and an action with no key left drops its clause
   instead of naming a chord that no longer fires.
+- What `tui.input.submit` and `app.message.steer` do while a turn runs follows
+  the [Queue behavior](tui-queue-and-selection.md#queue-behavior-queue-or-steer)
+  setting: with **Steer** the send key steers and the steer key queues.
+  `/hotkeys` and `/help` show the current meaning. `app.message.followUp` always
+  queues.
 - `Alt+Up` and `Alt+Down` are listed under the queue keys
   (`app.message.navigateOlder`/`Newer`), and that is the whole truth: they
   browse and edit the queued messages, and with nothing queued they do
@@ -337,8 +342,8 @@ a shortcut out by hand). They cannot be rebound yet.
 | Action | macOS | Other platforms |
 |---|---|---|
 | New conversation | ⌥N | Alt+N |
-| Steer the running turn | ⌘↵ (⌃↵ works too) | Ctrl+Enter (Meta+Enter works too) |
-| Send, or queue a follow-up while a turn runs | ↵ | Enter |
+| Steer the running turn (queue a follow-up when Queue behavior is Steer) | ⌘↵ (⌃↵ works too) | Ctrl+Enter (Meta+Enter works too) |
+| Send, or queue a follow-up while a turn runs (steer it when Queue behavior is Steer) | ↵ | Enter |
 | New line | ⇧↵ | Shift+Enter |
 | Cycle the detail mode | ⌃O (the Control key) | Ctrl+O |
 | Open the shortcuts dialog | ? | ? |

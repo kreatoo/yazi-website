@@ -95,7 +95,10 @@ process under a generated deny-default profile. Each canonical project gets:
 - read-only access to the pinned standalone Python runtime and kernel source;
 - minimal macOS runtime libraries and executables;
 - no real home, unrelated projects, credentials, browser data, Yazi database,
-  daemon socket, or other project storage.
+  daemon socket, or other project storage;
+- no arguments and no environment of programs outside the sandbox, where API
+  keys often are. macOS shows them to every program of the same user unless a
+  profile denies it (`TestSeatbeltHidesOtherProgramsEnvironment`).
 
 The launcher clears the host environment. It supplies a minimal PATH, private
 HOME/cache and a private temp path through `TMPDIR`, `TMP`, and `TEMP`, plus the
@@ -106,6 +109,12 @@ temp path; Seatbelt controls host-path access but cannot remap a path into a
 private filesystem namespace. Closing or
 replacing a worker cancels tracked commands, kernels, and background managers
 before policy activation completes.
+
+The output of background processes is kept
+[outside the sandbox](subagents.md#when-a-background-process-is-lost), so the agent
+can still read it through yazi when the sandbox is gone. No sandbox can read these
+files, not even the one of the same chat
+(`TestSandboxedProcessOutputOutlivesTheSandbox`).
 
 Seatbelt does not provide Linux namespaces, a read-only root filesystem, cgroup
 limits, PID namespaces, or seccomp. The macOS contract is OS-enforced host-data,
@@ -144,6 +153,22 @@ is in a mapped user namespace, the capability only applies to files whose
 owner is mapped into that namespace. It does not override read-only mounts
 (they fail with `EROFS`) and does not bypass seccomp. Adding `CAP_FOWNER` was
 tested and made no difference.
+
+Resource limits (`Specification.Limits`: memory, CPUs as a fraction of one CPU,
+and PIDs) are written into the container's OCI `linux.resources`, so the kernel
+enforces them through the container's cgroup instead of yazi watching
+processes. The container gets a cgroup namespace, so `/sys/fs/cgroup` inside is
+its own cgroup and a process reads back the limit it runs under. Rootless runc
+needs the host to delegate a writable cgroup v2 with the memory, cpu and pids
+controllers. A limit someone asked for explicitly is refused with the reason
+when the host cannot delegate (`checkLimitDelegation` in
+`internal/sandbox/runc_backend.go`). The default hardening cap (PIDs 1024,
+marked `Limits.BestEffort`) is best effort instead: it is dropped with one
+logged line and the sandbox starts, and if runc itself cannot apply it, `Start`
+retries once without it - a default must never stop a sandbox. The shared suite
+runs under a transient `systemd-run --user --scope` so its limits case has a
+delegated cgroup when the machine has a user manager
+(`scripts/sandbox-suite.sh`).
 
 ### Content-addressed images, Nix stores, and GC
 
@@ -360,6 +385,26 @@ Docker's `--dns` and daemon-level `dns` configuration. Any host binding that
 mounts over `/etc/resolv.conf` still wins, because user bindings are applied
 after the generated one.
 
+### HTTPS on macOS, and programs that ignore the proxy
+
+Two limits explain most "the network is broken" reports from a macOS sandbox:
+
+- **The keychain trust is not in the sandbox.** macOS outside trusts a TLS
+  chain through the system keychain as well as the file bundle at
+  `/etc/ssl/cert.pem`. The sandbox is allowed to read the file bundle, not the
+  per-user keychain (a helper that could would read every item in it). So
+  `curl https://example.com` fails with "unable to get local issuer
+  certificate" for a chain that only the keychain trusts, while github.com,
+  pypi.org and registry.npmjs.org work. `openssl verify -CAfile
+  /etc/ssl/cert.pem` fails for the same host outside the sandbox too. If a site
+  fails that way, use one whose chain is in the bundle, or fetch it outside
+  the sandbox.
+- **Node's `fetch` ignores the proxy.** The sandbox routes network through
+  `HTTP_PROXY`/`HTTPS_PROXY`; `curl`, `git` and `bun fetch` honour them, but
+  Node's built-in `fetch` does not unless the program passes a proxy
+  dispatcher. A Node script that fetches nothing while `curl` works is this,
+  not a sandbox denial.
+
 ## On-demand filesystem grants
 
 When the agent asks for a host path that the sandbox does not expose, the TUI
@@ -376,6 +421,39 @@ with the answer.
   which used to fail the whole runtime.
 - Only the session a session-scoped grant belongs to is rebuilt; a global or
   project grant rebuilds every matching session.
+
+### Denies inside an allowed folder
+
+A deny grant is enforced on runc by masking: after every allowed bind mount,
+the denied host path is mapped through each mount's source to every container
+path it appears at (a binding of `/tmp/x` at `/data` exposes `/tmp/x/secret` as
+`/data/secret`), and each one is covered by an empty file or directory from the
+sandbox's own bundle (a writable directory, so a narrower allow can still be
+mounted inside it; a read-only file). A project path is mapped to
+`/workspace/<relative path>` too, because the workspace is the project mounted
+there. For a `filesystem.write` deny under a read grant the path is instead
+bound read-only (host path as source, container path as target) so reads keep
+working and writes fail; if other mounts live under it, that half-enforcement
+is reported rather than done. A write deny at or under a hidden path adds
+nothing - hiding wins - unless a narrower allow re-opens that path. The mask never creates anything at the denied
+host path. Order carries the permission store's own precedence: a narrower
+allow under a denied folder is mounted after the mask and stays visible,
+because a deny wins only when scope, permission and specificity tie.
+
+A deny that cannot be masked - a path that does not exist yet, a glob such as
+`/data/**`, a link that cannot be resolved - never stops the sandbox from
+starting: the allowed folder containing it is left out instead, and the daemon
+logs why. A missing path or a pattern inside the workspace is only reported as
+not enforced: the workspace is the whole project and cannot be left out, and the
+sandbox starts. A pattern (`**/.env`) or a path that does not exist yet inside
+the project is not enforced on Linux and is reported in the daemon log.
+
+A deny added while the sandbox runs takes effect on the next apply, exactly as a
+revoked allow does: the backend replaces the Seatbelt worker or restarts the
+runc container, so commands started afterwards see it, while commands already
+running keep running (`grants/deny-added-while-running`). On an endpoint sandbox filesystem grants are not mounted at all (the
+endpoint asks again with its own permission flow), so denies are not applied
+there either, exactly like allows.
 
 ### Waiting for the answer: `background`
 
@@ -1005,12 +1083,13 @@ keys with the sandbox:
 With a Home Manager setup, set the option instead:
 
 ```nix
-programs.yazi-agent.settings.sandbox.sshKeys = true;
+programs.yazi-agent.settings.sandbox_ssh_keys = true;
 ```
 
 The flake's `home-manager-module` check pins this mapping: the generated
-config carries `"sandbox_ssh_keys": true` when the option is set and
-`"sandbox_ssh_keys": false` when it is left unset.
+config carries `"sandbox_ssh_keys": true` when the option is set, and the key
+is absent when it is left unset (the module writes only what you set; the
+daemon's own default is `false`).
 
 Setting it shares, and only, these files - copies at 0600 in a directory of
 their own, bind-mounted read-only at `/run/host-services/ssh-keys` so the
@@ -1171,6 +1250,47 @@ of a process lives in the sandbox next to its output, under
   waits on a callback that would have to run in the session being torn down; a
   process it killed is not news, so `OnTerminal` does not fire for it.
 
+## When the sandbox stops
+
+The sandbox's container can stop without the session ending: it is killed for
+using too much memory, something outside yazi kills it, or logging out ends the
+processes it runs under. The daemon notices on the first `bash`, `ipython`, file
+or background-process call that fails because the container is gone, instead of
+failing every later call until yazi is restarted.
+
+What happens then:
+
+- The session's sandbox is rebuilt once, with the settings, permissions,
+  mounts and execution endpoint it had, and the Python kernel is restored from
+  the last snapshot. Several calls that fail at the same moment share that one
+  rebuild.
+- A call that provably never ran (the command was refused before it started)
+  is not retried automatically: the agent is told that nothing ran and to end
+  its turn, and the notice after the restart names the calls by tool and count
+  so it makes them again itself. A call that may have run is not repeated: the
+  agent is told that the sandbox stopped while it ran and that it must not
+  repeat it.
+- Waiting for the turn has no time limit of its own; the five-minute bound
+  covers only the replacement itself, so a long turn (waiting for subagents,
+  for example) still ends with a restart.
+- If you cancelled the turn, or the stop was noticed outside a turn (a kernel
+  prestart, a background process), the agent's notice about the sandbox waits for
+  your next message.
+- The Python state of the old sandbox is gone. The last kernel snapshot is
+  restored when one exists, and the agent is told in one sentence what came
+  back and that names defined after the snapshot are gone.
+- Background processes that lived in the sandbox have ended with it. An agent that
+  waits for one is woken and told that it
+  [was lost](subagents.md#when-a-background-process-is-lost).
+- You see one notice: "The sandbox stopped and was restarted." When the reason
+  is known it is added, for example "(killed for memory)".
+
+If the new sandbox stops again within two minutes, it is restarted at most
+twice in a row; after that the daemon stops restarting and tells you the reason
+and what to do (raise the sandbox memory limit, or turn the sandbox off for the
+chat). A sandbox you turned off, and a session you are closing, are never
+restarted.
+
 ## Reclaiming disk
 
 A sandbox leaves state behind under `<state>/sandbox` that outlives the session
@@ -1254,6 +1374,41 @@ Bundles are removed with the same containment check a prune uses
 `runc create` also deletes the container it created
 (`TestRuncStartDestroysTheContainerWhenItsStateIsUnreadable`), and a delete is no
 longer dropped when the caller's context is cancelled.
+
+The same start also reclaims by lease (`(*RuncBackend).ReapLeased`), which is
+how an endpoint cleans up after a daemon that crashed on another machine: a
+container is in use while its daemon keeps touching
+`<state>/sandbox/leases/<container id>` (every minute while a chat holds it, and
+on every exec or kernel start), so a lease older than ten minutes means no live
+daemon. A stale lease alone is still not proof enough to destroy anything: the
+ownership record, the project lock and the container's own processes all keep
+it, and a local sandbox takes a lease at start too. An init that survives its
+container is killed only when it carries the markers of *this* state directory
+(the container id, the state directory, and the daemon that started it), its
+lease is stale and that daemon is provably gone. Only the init of a container's
+PID namespace counts: a kernel or a command started with `runc exec` inherits
+the init's environment but is not pid 1, so a reaper never mistakes the agent's
+own kernel for an init. The markers have their own variable names, so an older
+yazi's reaper, which scans for the old ones, does not see this version's inits
+at all. An init from a version without the new markers is left alone: its id
+alone does not say which yazi owns it, and two yazi processes (a dev build, a
+test run, an endpoint helper) may run side by side. Before these checks a second
+yazi, or yazi's own test suite, could stop the live sandboxes of the first one,
+and every later command there failed with `cannot exec in a stopped container`
+(`TestReapLeasedLeavesAnInitOfAnotherStateDirectory`,
+`TestReapLeasedKeepsAContainerOfALiveDaemon`,
+`TestReapLeasedKillsALeftoverInitOnlyAfterItsLease`).
+
+### A sandbox that has stopped
+
+When the container behind a sandbox is gone or its init is dead, an exec, a
+kernel start or a process start fails with `the sandbox has stopped` as the
+message (the Go contract is `sandbox.ErrStopped`, checked with `errors.Is`), and
+the runtime's own words follow as detail - on a local runc sandbox and through
+an endpoint helper alike. The check is runc's state, never the error text: a
+command that exits non-zero inside a healthy sandbox is its own failure, not a
+stopped sandbox (`TestRuncExecAFailedCommandIsNotErrStopped`,
+`TestRuncExecOnAGoneContainerReturnsErrStopped`).
 
 To see what is running, list the containers with the managed runtime:
 
@@ -1518,7 +1673,7 @@ Proof: `internal/tui2/app/commands_sandbox_test.go` (terminal),
 
 ### Managed rules and exclusive mode (home-manager)
 
-Rules seeded from home-manager's `settings.sandbox.permissions` are
+Rules seeded from home-manager's `pinned.sandbox_permissions` are
 **managed**: they join the store like any global rule, and the
 `/sandbox permissions` panel lists them with a `· managed by config.json
 (home-manager)` tag on the row. Enter on such a row never asks for
@@ -1549,7 +1704,7 @@ Pinned by `TestManagedNetworkGrantsAreCanonicalized`,
 `TestReplaceSnapshotNeverPersistsManagedRows`
 (`internal/permission/managed_test.go`).
 
-With `settings.sandbox.permissionsExclusive = true` the daemon also refuses
+With `pinned.sandbox_permissions_exclusive = true` the daemon also refuses
 *new* global-scope grants, and the flag rides `sandbox.global_settings` as
 `permissions_exclusive`, so the terminal knows before answering. It re-reads
 the flag on attach, after `/reload` and whenever the `/settings` sandbox rows
@@ -2334,6 +2489,81 @@ each such call.
   effective repo-level `core.hooksPath` resolves inside the project; a "changed since
   session start" advisory for auto-executed project files; a strict mode with a
   read-only `.git/config`.
+
+## The shared sandbox test suite
+
+`internal/sandbox/contracttest` is one set of cases that runs against every
+sandbox backend: the native macOS sandbox (`TestSandboxContractSeatbelt`), the
+Linux container backend (`TestSandboxContractRunc`, run on the Linux machine
+itself) and a Linux endpoint (`TestSandboxContractEndpoint`, run only when
+`YAZI_SANDBOX_TEST_ENDPOINT` names an SSH destination). A case drives a sandbox
+only through the public `Backend`/`Instance` interfaces and the permission
+store, so it never names a backend; a new backend joins by adding a factory.
+`TestCasesDoNotNameABackend` holds that line.
+
+Run all of it with `scripts/sandbox-suite.sh` (`--mac`, `--linux`), or one
+backend directly:
+
+```sh
+go test -run TestSandboxContractSeatbelt ./internal/sandbox
+YAZI_SANDBOX_TEST_ENDPOINT=user@example-host go test -timeout 15m -run TestSandboxContractEndpoint ./internal/sandbox
+```
+
+`scripts/check.sh` runs the first two. The endpoint run takes four to five
+minutes over ssh, so it is started by hand, with `-timeout 15m`, when
+`internal/endpointagent` or the endpoint path of the sandbox changes.
+
+The runner prints one line per backend - `PASS|FAIL|NOT RUN  <backend>  <n>
+cases, <m> skipped  <seconds>s` - and the reason of every skip. A skipped case
+always names its reason; a run that cannot happen says NOT RUN, never PASS.
+The targets are 60 s and 500 MB of temporary disk on the Mac, and 180 s with a
+warm image and 1 GB of temporary disk on Linux (not counting the sandbox image);
+nothing the run creates may be left behind.
+
+### Adding a case
+
+Add a `<area>/<case>` function to one `cases_<area>.go` file and register it in
+its `init`. Use the `Env` helpers - `Start`, `Exec`/`Shell`, `Grant`, `Apply`,
+`Host` - and nothing backend-specific; `TestCaseNames` checks the area list and
+`TestCasesDoNotNameABackend` checks the rest. A refused case must prove the
+action did not happen (the file unchanged, the server saw no connection), not
+only that an error came back.
+
+### Listing a difference
+
+When a backend really behaves differently, add a
+`Difference{Case, Backend, Instead, Why}` to `Differences` in
+`internal/sandbox/contracttest` and branch in the case on `e.Differed()`,
+checking what happens instead. An unlisted difference fails the suite (the
+strict expectation fails) and a listed one that no longer happens fails it too
+(the alternative check fails, or `Run` reports that the case never asked). A
+difference about a permission must agree with `sandbox.PermissionEnforcement`;
+`TestDifferences` checks that. The table below is generated from the code:
+
+```sh
+go test -run TestDifferencesDocumented ./internal/sandbox/contracttest -update
+```
+
+<!-- sandbox-differences:start -->
+Intended differences:
+
+| Case | Backend | What happens instead | Why |
+| --- | --- | --- | --- |
+| `grants/one-time` | seatbelt | activation is refused: the profile carries standing grants only | a Seatbelt worker's grants are compiled into its profile, which has no request-scoped enforcement for a one-time allow |
+| `limits/resources` | seatbelt | the sandbox refuses to start with resource limits | a Seatbelt worker is a set of host processes with no cgroup, so there is nothing to apply a container limit to |
+| `network/listen` | runc | the sandbox listens on any port; the grant changes nothing | PermissionEnforcement(runc, network.listen) is not enforced: nothing filters ports in the container's network namespace |
+| `network/private` | runc | the connection is decided by the container's network mode; the grant changes nothing | PermissionEnforcement(runc, network.private) is not enforced: the container has unrestricted egress and no broker |
+| `network/ssh` | runc | the connection is decided by the container's network mode; the grant changes nothing | PermissionEnforcement(runc, network.ssh) is not enforced: the container has unrestricted egress and no broker |
+| `network/url` | runc | the connection is decided by the container's network mode; the grant changes nothing | PermissionEnforcement(runc, network.url) is not enforced: the container has unrestricted egress and no broker |
+| `tools/curl-https` | runc | the request is allowed by the container's own public egress; no grant is involved | the runc backend has unrestricted egress and records network grants without enforcing them |
+
+Known problems awaiting a decision (unintended differences: the suite checks them, but they are the user's decision):
+
+| Case | Backend | What happens today | Decision needed |
+| --- | --- | --- | --- |
+| `process/background-after-close` | runc | a process detached by its shell survives Close and writes its marker | make container teardown kill every process in the container, or document the lifetime |
+| `tools/curl-https` | seatbelt | for example.com the TLS handshake completes but certificate verification fails (github.com succeeds) | decide whether the Seatbelt sandbox must reproduce the macOS keychain trust, or document that HTTPS works only for chains in the file bundle |
+<!-- sandbox-differences:end -->
 
 ## What the sandbox is, and what is outside it
 

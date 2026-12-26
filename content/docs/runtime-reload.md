@@ -50,7 +50,7 @@ the new provider/MCP/extension generation. New extensions complete initializatio
 before publication. Catalog responses do not include credential contents.
 
 Managed settings follow the disk file on a reload: config.json's `preferences`
-object (the home-manager [managed settings](home-manager.md#managed-settings))
+object (the home-manager [pinned preferences](home-manager.md#pinned-preferences))
 and its `sandbox_permissions` / `sandbox_permissions_exclusive` are re-read into
 the live service and the live permission store, so a value or rule the
 configuration changed applies without a restart (`runtime_reload.go`,
