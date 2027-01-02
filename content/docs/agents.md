@@ -236,6 +236,9 @@ tool output, reading them for every row made the roster take tens of seconds,
 which broke the agents list in the terminal and the sidebar's parent links in
 the web UI. The roster's cost is the one it had before they were added.
 
+A row has `pending_question: true` while the session has a question waiting for the user
+(`extension.ui.pending` lists it), so a client learns of it without following the session.
+
 The web's subagent panel asks for one agent at a time with `agents.view.detail`:
 
 ```json
@@ -259,10 +262,9 @@ and gets
   tool that names none or whose path looks like a credential. Commands, queries
   and bodies are never sent. Status is `pending` until the call has a result,
   then `success` or `error`.
-- `output_tps`: the newest round's output tokens per second, `0` when the round
-  has no measurable rate. `session.connection.stats` reports the rate for the
-  whole branch instead, so the two numbers match only when the session has one
-  measured round.
+- `output_tps`: the output tokens per second of the newest call that has a rate, `0`
+  when there is none. `session.connection.stats` carries the same `output_tps`, and
+  the average of the branch in its `usage`.
 
 The call checks the edge the way `session.subagent.abort` does: `agent_id` must be
 a subagent (at any depth) of `session_id`, and anything else, including the

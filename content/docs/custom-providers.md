@@ -112,6 +112,9 @@ pinned in `internal/tui2/app/panels/form_test.go`.
 }
 ```
 
+To give the models of such a provider prices, so that yazi can show what they cost, see
+[How a request is priced](usage.md#how-a-request-is-priced).
+
 `config.json` entries can also set `headers`, `first_byte_timeout_seconds` and
 `idle_timeout_seconds`. Give the key with `/login` (or the web UI's key field). When an id is in both places, `config.json` wins, and the web UI
 refuses to create a provider under an id that `config.json` already sets.
@@ -162,6 +165,15 @@ URL with another credential. At most 32 can be added.
   returns, with context windows when the response carries them. A gateway without
   `/models` still works — name the model in `/model` — but lists none.
 - Discovery is asked with the key if there is one, without it otherwise.
+
+## Tool calls without an id
+
+A tool's result is matched to its call by an id the model sends with the call. Some servers and
+models send none (Google's Gemini sends none), or send the same one twice in a reply. yazi then
+gives the call an id of its own (`call_yazi_…`). Such a turn used to stop right after its tools
+ran, silently or with "Provider context validation failed", and the chat could not go on; chats
+left like that continue now, and nothing in them is rewritten. An id of yazi's own is not sent back
+to Gemini. Proven by `internal/session/callids_test.go`.
 
 ## Daemon methods
 

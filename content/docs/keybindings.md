@@ -10,7 +10,7 @@ The TUI reads `keybindings.json` from the state directory at start-up:
 
 - default: `~/.local/state/yazi/keybindings.json`
 - honouring `XDG_STATE_HOME`: `$XDG_STATE_HOME/yazi/keybindings.json`
-- with Home Manager: `programs.yazi-agent.keybindings` writes the file for
+- with Home Manager: `programs.yazi-agent.ui.keybindings` writes the file for
   you; see [Home Manager](home-manager.md).
 
 A missing file leaves the built-in defaults in place, silently: that is the
@@ -141,6 +141,7 @@ drift apart.
 | app.clipboard.pasteImage | Option+v / Ctrl+V | Alt+v / Ctrl+V |
 | app.editor.external | Ctrl+G | Ctrl+G |
 | app.exit | Ctrl+D / Ctrl+Q | Ctrl+D / Ctrl+Q |
+| app.goal.focus | Option+g | Alt+g |
 | app.input.clear | Esc | Esc |
 | app.message.followUp | Option+Enter | Alt+Enter |
 | app.message.moveEarlier | Ctrl+Option+Up | Ctrl+Alt+Up |
@@ -148,9 +149,11 @@ drift apart.
 | app.message.navigateNewer | Option+Down | Alt+Down |
 | app.message.navigateOlder | Option+Up | Alt+Up |
 | app.message.steer | Ctrl+Enter | Ctrl+Enter |
+| app.model.favorite | Ctrl+F | Ctrl+F |
 | app.model.select | Ctrl+L | Ctrl+L |
 | app.prompt.stash | Ctrl+S | Ctrl+S |
 | app.providers.add | Ctrl+P | Ctrl+P |
+| app.queue.steerNext | Option+i | Alt+i |
 | app.spec.open | Option+s | Alt+s |
 | app.tools.expand | Ctrl+O | Ctrl+O |
 | app.tree.filter.all | Ctrl+A | Ctrl+A |
@@ -218,7 +221,14 @@ drift apart.
   cannot be rebound yet.
 - All modal panels take their keys from the same table: list panels and
   dialogs move with `tui.select.up`/`tui.select.down` and confirm/cancel with
-  `tui.select.confirm`/`tui.select.cancel` (Enter/Escape by default), tabbed
+  `tui.select.confirm`/`tui.select.cancel` (Enter/Escape by default), and a
+  dialog's answer rows can also be clicked with the mouse, which answers the
+  row the click landed on. A dialog that opens on its own keeps the keys that
+  were in flight going into the message for about a second (see
+  [the sandbox prompts](sandbox.md#how-a-prompt-lists-its-answers)); a click
+  on one of its rows is a deliberate act and answers at once — except in the
+  moment the dialog appeared, when a click was aimed at what the screen
+  showed before it did, tabbed
   panels switch tabs with `tui.input.tab`, the custom-provider form in the
   login panel walks its fields with `tui.input.tab`/`tui.form.fieldBackward`
   and is opened with `app.providers.add`, the session tree's filter keys are
@@ -226,8 +236,11 @@ drift apart.
   Rebinding any of these in keybindings.json moves the key everywhere it is
   used and retires the old default; the panel hints show the new keys.
 - A few keys stay literal because they are single, unmodified keys or glyphs,
-  not chords: the approval prompt's `y`/`n`/`a`/`p`/`g`/`d`/`h`/`j`/`k`/`l`,
-  the extension dialog's `j`/`k`, the trace consent's `h`/`l`/`y`/`n`/`space`,
+  not chords: the approval prompt's `y`/`n`/`a`/`p`/`g`/`d`/`h`/`j`/`k`/`l`, the
+  extension dialog's `j`/`k`, the trace consent's `h`/`l`/`y`/`n`. In a prompt
+  that opens on its own they only move the highlight: Enter answers, and a second,
+  different letter is taken as typing (see
+  [the sandbox prompts](sandbox.md#how-a-prompt-lists-its-answers)). Also literal:
   the sandbox dialog's `y`, `Space` to activate a list row, and the `↑`/`↓`/
   `←`/`→` glyphs panel footers draw next to the keys that come from the
   table.
@@ -236,12 +249,23 @@ drift apart.
   `PageUp` and `PageDown` are written out in full, a letter carries its
   modifier prefix (`Ctrl+K`), and an action with no key left drops its clause
   instead of naming a chord that no longer fires.
+- What `tui.input.submit` and `app.message.steer` do while a turn runs follows
+  the [Queue behavior](tui-queue-and-selection.md#queue-behavior-queue-or-steer)
+  setting: with **Steer** the send key steers and the steer key queues.
+  `/hotkeys` and `/help` show the current meaning. `app.message.followUp` always
+  queues.
 - `Alt+Up` and `Alt+Down` are listed under the queue keys
   (`app.message.navigateOlder`/`Newer`), and that is the whole truth: they
   browse and edit the queued messages, and with nothing queued they do
   nothing - the composer claims the chord before the editor's history
   gestures (`tui.editor.historyPrev`/`Next`) could see it, which is why those
   two editor rows have no keys in the table above.
+- `Alt+i` (`app.queue.steerNext`) steers the oldest queued follow-up into the
+  running turn at once, the same move as `Alt+Up` and then `Enter` on that
+  row; pressing it again steers the next one. It does something only while a
+  turn runs and a follow-up waits in [Queue
+  mode](tui-queue-and-selection.md#queue-behavior-queue-or-steer), and the
+  queue block's last row advertises it there.
 - Because a replaced default is gone, rebinding an action can leave its old
   chord doing something weaker instead of nothing. Rebinding
   `tui.input.submit` away from `Enter` leaves a bare `Enter` doing nothing in
@@ -337,8 +361,8 @@ a shortcut out by hand). They cannot be rebound yet.
 | Action | macOS | Other platforms |
 |---|---|---|
 | New conversation | ⌥N | Alt+N |
-| Steer the running turn | ⌘↵ (⌃↵ works too) | Ctrl+Enter (Meta+Enter works too) |
-| Send, or queue a follow-up while a turn runs | ↵ | Enter |
+| Steer the running turn (queue a follow-up when Queue behavior is Steer) | ⌘↵ (⌃↵ works too) | Ctrl+Enter (Meta+Enter works too) |
+| Send, or queue a follow-up while a turn runs (steer it when Queue behavior is Steer) | ↵ | Enter |
 | New line | ⇧↵ | Shift+Enter |
 | Cycle the detail mode | ⌃O (the Control key) | Ctrl+O |
 | Open the shortcuts dialog | ? | ? |

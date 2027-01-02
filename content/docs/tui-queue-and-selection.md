@@ -15,26 +15,149 @@ Enter          or Alt+Enter    queue the draft as a follow-up
 Ctrl+Enter                     inject the draft into the running turn
 ```
 
+With [Queue behavior](#queue-behavior-queue-or-steer) set to **Steer**, `Enter`
+injects and `Ctrl+Enter` queues. `Alt+Enter` always queues.
+
 The queued message is listed in the queue block above the prompt, whose last
 row counts the block: `╰─ 2 queued · Alt+Up to browse and edit queued
 messages` (`queueLines`, `internal/tui2/app/queue.go`; the status row no longer
-carries the count). Its chat bubble is not painted the moment you send it: a
+carries the count). While [Queue behavior](#queue-behavior-queue-or-steer) is
+**Queue** and at least one follow-up waits, the row also advertises the
+steer-now key: `╰─ 1 queued · Alt+Up to browse and edit queued messages ·
+Alt+i to steer now`. The key comes from your `keybindings.json` like every
+hint, an unbound key is left out, and on a narrow window the steer part is
+dropped whole before anything is cut mid-word. Its chat bubble is not painted the moment you send it: a
 queued message has no turn of its own yet, so the bubble appears exactly once,
 when the daemon starts the turn for it. While the message is queued the
 conversation still shows it in the queue block, so re-entering the session
 never leaves a stray "already sent" bubble above a row that is still waiting.
 The same rule applies to a draft with a pasted image: the queue holds it on the
 daemon side, and its bubble waits for the queued turn like any text-only
-follow-up. Steering (`Ctrl+Enter`) and idle sends (which start a turn
-immediately) keep the immediate bubble for a text draft; an image draft has
-no steer shortcut across a running turn, so `Ctrl+Enter` on an image parks
-it as a follow-up like the other image sends.
+follow-up. It also applies to a message that steers: the queue block lists it as
+`Steering: …` until the turn's next step takes it, and that is when its bubble
+appears. Only an idle send, which starts a turn immediately, shows its bubble at
+once.
+
+Both the terminal and the web chat list a queued message the moment you press
+Enter, so a slow daemon or connection does not hide it. Until the daemon has it,
+it cannot be edited or removed (the web dims the row). In the web chat you can
+type and send the next one meanwhile: they are sent one after another, in the
+order you typed them. A row the daemon took leaves the web's on-its-way list
+as soon as the daemon's queue shows it or, when the chat is read again, no
+longer holds it (delivered, or edited or deleted from another client); one
+still on its way stays. Proven by `web/tests/queue_send.test.ts` and
+`internal/tui2/app/queue_sending_test.go`.
 
 Example: the turn answers, you type "also try the second config", press
 `Alt+Enter`. The queue block shows `Follow-up: also try the second config`, the
 status row counts it, and the conversation is unchanged. When the running turn
 ends, the queued turn starts and the message appears as a normal user bubble
 with its reply below it.
+
+### Steering a queued follow-up at once
+
+With **Queue** behavior, `Enter` parks every message you type while a turn
+runs, and many terminals send `Ctrl+Enter` as an ordinary `Enter`, so a parked
+follow-up used to be reachable only through the browse gesture: `Alt+Up` to
+load it, then `Enter` to steer it. `Alt+I` (`app.queue.steerNext`,
+`internal/tui2/app/queue.go`) does both presses at once: it takes the oldest
+queued follow-up — a row the terminal holds or one only the daemon holds, such
+as a message queued from the web — and moves it into the steering lane, where
+the running turn reads it at its next step. Pressing it again steers the next
+follow-up. The move does not rewrite the row: it goes to the turn exactly as
+it was queued, so a follow-up that carries a pasted image keeps the image, and
+a queued notice keeps its harness headline. A daemon-held row is moved through
+the daemon (`session.connection.queue_mutate`, the steer action), so the web
+and every other attached client see the row change lane at once, and the
+daemon refuses the move when the row has changed under you, which the status
+row reports.
+
+Only follow-ups you queued yourself steer this way. Rows the harness queued —
+a `subagent completed` notice, a heartbeat beat — are skipped: steering them
+would deliver the harness's bookkeeping ahead of your own words. When nothing
+of yours is queued, the key does nothing and the status row says so
+(`Only harness messages are queued`).
+
+With **Steer** behavior the key still works the same way, but the queue
+block's last row does not advertise it: `Enter` already steers there. With no
+turn running, or nothing queued, the key does nothing and the status row says
+so (`No turn is running — nothing to steer`, `No follow-up is queued`). While
+a queued message sits in the editor, the key steps aside: finish the edit and
+press `Enter`, which steers it.
+
+Example: a long refactor is running, you queue "also bump the flake lock" with
+`Enter`, then change your mind and press `Alt+I`. The queue block drops the
+row, the running turn reads "also bump the flake lock" before its next step,
+and pressing `Alt+I` again would steer the next follow-up the same way.
+
+### Queue behavior: queue or steer
+
+**Queue behavior** in `/settings` (and in the web's Settings > Conversation)
+chooses what `Enter` and the web's send button do with a message you type while a
+turn is running. The other key does the other thing, so both stay one press away:
+
+| Queue behavior | `Enter`, web send button | `Ctrl+Enter` (web on a Mac: `⌘Enter`) |
+| --- | --- | --- |
+| **Queue** (default) | sent after the turn | sent into the turn |
+| **Steer** | sent into the turn | sent after the turn |
+
+"Into the turn" means at its next step: after the tools that are running now, and
+before the next request to the model. If the model is already writing its final
+answer there is no next step, and the message starts a new turn right after it.
+When no turn is running, both keys start one as always.
+
+Three settings sit next to each other and answer different questions:
+
+- **Queue behavior** — which of the two ways `Enter` takes.
+- **Steering mode** (web: *Steering messages*) — when several messages wait to
+  go into the turn: one per step, or all at the next one.
+- **Follow-up mode** (web: *Follow-up messages*) — when several messages wait
+  for the turn's end: one per turn, or all in the next one.
+
+Example: open `/settings`, choose **Queue behavior** until it says *Steer*. Ask
+for something long, type "use bun, not npm" while it works and press `Enter`: the
+queue block shows `Steering: use bun, not npm`, and the running turn reads it
+before its next step.
+
+What to expect in special cases:
+
+- **Images** steer like text. The one exception is a session run by an external
+  agent (Claude Code, Codex, opencode): a picture cannot be handed to a running
+  agent, so that message waits for the turn's end, and the queue lists it as a
+  `Follow-up` (no **Steer** tag on the web).
+- **External agents** read a steered text with the result of their next yazi
+  tool. An agent that uses no yazi tool in that turn gets it right after the turn.
+- **Slash commands** run at once, as always. If a command sends a prompt (a
+  plugin's command can), that prompt goes the way your key chose. One exception
+  is as old as the key: in the terminal with **Queue**, `Ctrl+Enter` puts the line
+  itself into the turn, so run commands with `Enter`. There are no `!` shell
+  lines: a line that starts with `!` is an ordinary message.
+- **The turn ends just before your message arrives:** the message starts the next
+  turn.
+- **The chat is compacted before the next step:** the message is in that step,
+  after the summary.
+- **A subagent's chat** works the same: the message goes into the subagent's turn.
+- **A goal:** a steered message goes ahead of the goal's own next prompt.
+- **The daemon cannot be reached:** the terminal keeps what you sent with `Enter`
+  in the queue block and sends it when the connection is back, the way you chose
+  when you pressed the key, also when the setting has changed since. A message with
+  an image, and one sent with `Ctrl+Enter` while the setting is **Queue**, goes back
+  to the prompt instead. The web always puts the text back in the box.
+- **Editing, moving and deleting** queued messages is not affected.
+- **Buttons in a reply, plugins, other agents and API callers** are not affected;
+  the setting is only about what you type.
+
+The setting is the preference `queue_behavior` (`"queue"` or `"steer"`). The
+daemon stores it, so every terminal and browser shares it, an open client follows
+a change at once, and it holds after a restart. Set in `config.json`
+(`"preferences": {"queue_behavior": "steer"}`) or with home-manager's
+`pinned.queue_behavior`, the row is locked and says so.
+
+Code: `sendTyped` and `route` (`internal/tui2/app/root_events.go`),
+`web/src/lib/queuebehavior.ts`, and the `session.prompt` handler for the
+external-agent rule (`internal/app/service_handle.go`). Tests:
+`internal/tui2/app/queue_behavior_test.go`,
+`internal/app/queue_behavior_test.go`, `web/tests/queue_behavior.test.ts`.
 
 The queue block itself keeps a fixed size around three visible rows and a
 fixed count of the rest, so a long queue cannot push the activity line and the
@@ -66,8 +189,12 @@ holds, the edit goes to the daemon (`session.connection.queue_mutate`), so it
 takes effect for the web and every other attached client too; the daemon
 refuses the change if the row has moved or been rewritten elsewhere, and the
 terminal then says so and reloads the queue from the daemon instead of editing
-a message that is no longer there. `Esc` never sends anything: the queue is
-untouched and the draft is restored.
+a message that is no longer there. A row that another client only *steered* while
+you were editing it is not refused: your new words are saved to it, and it stays
+in the steering lane (`TestSavingARowThatWasSteeredElsewhere`). `Alt+Enter`
+changes the words and the lane, and a picture pasted with the message stays on it
+(`TestAReplaceWithoutPartsKeepsThePicture`). `Esc` never sends anything: the
+queue is untouched and the draft is restored.
 
 A refused edit is not thrown away: the daemon's own reason is shown (for
 example "queued message not changed: queued text changed — the edit stays in
@@ -76,6 +203,11 @@ or press `Enter` again once the queue has settled. Browsing stops at the ends
 of the list: `Alt+Up` on the oldest message and `Alt+Down` past the newest keep
 the edit where it is instead of quietly clearing it, so the message in the
 editor is always the message `Enter` will send.
+
+When the message leaves the queue while you edit it, because it was sent or removed in another
+window, the status row says "No longer queued". `Enter` then sends your changed text as a new
+message and `Esc` cancels; either way your draft comes back. Text you did not change is not sent a
+second time. In the web chat the changed text moves to the message box.
 
 Example: a turn is running, you queue "try the second config" with
 `Alt+Enter`, and change your mind. Press `Alt+Up`, edit the text, press
@@ -93,7 +225,18 @@ which left daemon-held rows impossible to edit or delete from the terminal.
 
 The activity line — the spinner plus "working", the expansion-mode hint and the
 status row — stays directly above the message box, and the queue block sits
-above that line, not between the activity line and the prompt:
+above that line, not between the activity line and the prompt.
+
+The spinner belongs to work in flight: a running turn, a prompt waiting on
+runtime admission, an endpoint attempt, a compaction. A notice that is not an
+activity — "AGENTS.md changed; applies after the next compaction or /agents.md
+reload", "Draft cleared; Up restores it", or an error left over after the work
+ended — paints with a static middle dot instead (`· AGENTS.md changed; …`),
+because the spinner's frame kept advancing with the last turn and froze at
+whatever braille dot was up when it ended, which read as a stuck spinner beside
+a sentence that was merely a note (`activityState` in
+`internal/tui2/app/root_view.go`; `TestIdleNoticePaintsTheStaticMarkerNotASpinnerFrame`,
+`TestActivityKeepsTheSpinnerGlyph`, `internal/tui2/app/root_status_marker_test.go`).
 
 ```
      conversation
@@ -103,6 +246,31 @@ above that line, not between the activity line and the prompt:
      ● working · Collapsed mode (Ctrl+O to expand)
      > your prompt here_
 ```
+
+### While a message is being sent
+
+Between Enter and the start of the reply the line shows what the wait is:
+
+- **sending 3s** — the daemon is accepting the message. This is the usual wait,
+  and it can take a few seconds (signing in to the provider again, preparing the
+  conversation).
+- **starting runtime 8s** — the daemon reported that it is starting (or
+  replacing) this session's runtime for the message: the sandbox, the Python
+  kernel and the tools. After 5 seconds the line adds that a first run may be
+  downloading the sandbox image or runc.
+
+The terminal asks the daemon which of the two it is once a second while the
+clock shows (`sandbox.status`, its `runtime_starting` field). Before it answers,
+or when it answers "no runtime start", the line says **sending**. It used to call
+every wait "starting runtime", which looked like a stuck runtime when the daemon
+was only accepting the message. The web chat only dims its Send button while a
+message is being sent (not for one queued behind a turn, which shows in the
+queue instead); it does not yet say whether the wait is a runtime start (not
+done yet, the next task for the web client). What proves it:
+`TestRootSlowSubmitOnALiveRuntimeSaysSending` and
+`TestRootSubmitShowsRuntimeStartup` (`internal/tui2/app/root_admission_test.go`),
+`TestSandboxStatusReportsARuntimeStartInFlight`
+(`internal/app/sandbox_status_request_test.go`).
 
 Menus and submenus (the slash-command palette, the model picker, the @ file
 list) share one edge style: a heavier top edge one weight above their inner
@@ -385,6 +553,19 @@ holds that table.) Pinned by `TestUpOnSlashMovesTheCommandMenu` and
   pinned by `TestQueuedFollowUpBubbleWaitsForItsTurn`,
   `TestEnterWhileRunningQueuesWithoutABubble` and the image-path
   `TestQueuedImageFollowUpWaitsForItsTurn` (`internal/tui2/app/queue_test.go`).
+- Steering the oldest queued follow-up at once (`Alt+I`,
+  `app.queue.steerNext`): `internal/tui2/app/queue.go`
+  (`steerNextQueued`, `steerLocalQueued`, `steerRemoteQueued`), the hint in
+  `queueLines`/`queueSteerHint` and the chord in
+  `internal/tui2/keymap/keymap.go`, pinned by `TestSteerNextKeySteersTheOldestFollowUp`,
+  `TestSteerNextKeySteersADaemonHeldFollowUp`,
+  `TestSteerNextSendsALaneMoveNotARewrite`, `TestSteerNextSkipsHarnessRows`,
+  `TestSteerNextKeyWithoutATurnDoesNothing`,
+  `TestSteerNextKeyWithoutAFollowUpDoesNothing`, `TestQueueHintAdvertisesSteerNow`,
+  `TestQueueHintDropsSteerNowInSteerMode` and
+  `TestQueueHintDropsTheSteerPartWholeWhenNarrow`
+  (`internal/tui2/app/queue_test.go`), with the default chord pinned in
+  `internal/tui2/keymap/queue_steer_default_test.go`.
 - Browsing, editing and reordering every queued row, local or daemon-held:
   `internal/tui2/app/queue.go` (`browseQueue`, `queueCommit`, `queueCommitTo`,
   `queueRemoteCommit`, `queueMutate`, `queueMutated`) with the

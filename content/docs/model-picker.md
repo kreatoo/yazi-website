@@ -6,21 +6,51 @@ deliberate:
 1. **The session's current model.** This is the model you used last in this
    session; it always leads the list, even if another session has used a
    different model more recently.
-2. **The recent history.** The ten most recently used models across sessions,
+2. **Your favorites**, in the order you starred them, marked `★`.
+3. **The recent history.** The ten most recently used models across sessions,
    newest first. The list is stored in the `recent_models` UI preference, so it
    survives a restart.
-3. **Configured providers, then pinned models.** Models whose provider has a
+4. **Configured providers, then pinned models.** Models whose provider has a
    stored login come before the rest; Prime Inference models are pinned next.
-4. **The catalog tail**, ordered by provider and then by model id.
+5. **All other models** from A to Z, by provider and then by name.
 
-Typing in the search box filters the list but keeps the same recency order:
-among matches, the recent history leads, then configured and pinned entries,
-and only then match quality. The current model breaks a tie at the end. A
+Typing in the search box filters the list but keeps the same order: among
+matches, favorites lead, then the recent history, then configured and pinned
+entries, and only then match quality. The current model breaks a tie at the end. A
 filtered list therefore favours what you used before over a technically closer
 match.
 
 The `scoped` tab keeps the session's own model list in the order the session
 recorded it; the current model is selected there too when it is present.
+
+Above the models, the **Subagents** row chooses the model subagents run on; see
+[The model for subagents](subagents.md#the-model-for-subagents).
+
+## Favorites and recent models
+
+Press `Ctrl+F` on a model in `/model` to star it, and again to take the star
+away. In the web chat, click the star at the end of a model's row in the model
+menu, or press `Ctrl+F` there. Example: open `/model`, type `glm`, press
+`Ctrl+F`; from now on that model is at the top.
+
+The web menu shows the same order in sections: **Favorites**, **Recent** (the
+model in use and the last ones you used, five at most), then each provider from
+A to Z. A model is listed once. The Subagents list is ordered the same way.
+
+Both clients share the stars and the history. A model counts as used when you
+pick it for a chat and when you send a message to it, from the terminal, the
+web chat or a phone; what a plugin does is not counted. A starred model that
+its provider no longer offers is not shown, and comes back with its star if the
+provider lists it again. Rebind the terminal's key as `app.model.favorite`
+([keybindings](keybindings.md)); home-manager can set the list with
+`pinned.favorite_models`, and the stars are then read-only.
+
+The history is written by `noteModelUsed` (`internal/app/recent_models.go`),
+pinned by `TestPickingAModelMakesItTheLastUsed` and
+`TestSendingAMessageMakesItsModelTheLastUsed`; the orders by
+`TestFavoritesLeadThePickerInTheOrderTheyWereStarred`,
+`web/tests/ui_composer_modelmenu.test.ts` and
+`web/tests/modelfavorites_browser.test.ts`.
 
 ## The footer names the model by its full identity
 
@@ -131,7 +161,7 @@ No API key or login for provider "anthropic". Add one with /login anthropic befo
 That message appears in the transcript, where it stays, and the draft comes
 back to the composer so nothing is lost. The same refusal covers every provider
 that takes a credential - `openai`, `anthropic`, `google`, `mistral`,
-`opencode-go`, `nanogpt`, `openai-codex` and the rest - and the message always
+`opencode-go`, `opendesign`, `nanogpt`, `openai-codex` and the rest - and the message always
 names that provider. An ACP agent is different: it is refused when you pick it,
 with `... is not connected; connect it with /acp <agent> or /acp connect
 <agent>`, because the agent's own CLI owns its login.

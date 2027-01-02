@@ -1,5 +1,9 @@
 # Sandboxed execution
 
+A chat started without a folder is always sandboxed in no-file mode, with its
+private folder as the only folder it can reach. See
+[Chats without a folder](chats-without-a-folder.md).
+
 Yazi uses native Seatbelt on macOS and managed rootless `runc` on Linux. Named
 SSH endpoints use remote `runc`. The host daemon remains the trusted control
 plane for credentials, model calls, sessions, permission decisions,
@@ -24,6 +28,15 @@ idle and have no running background processes. Changing the setting rebuilds
 the tool runtime immediately. Disabling it makes tools execute directly on the
 selected local or SSH endpoint. Enabling it requires a configured global
 backend. A failed rebuild restores the previous setting and runtime.
+
+A change that reaches the daemon while a turn runs is held until the turn ends.
+What you change meanwhile (model, effort, speed tier and the rest) stays, and two
+held changes apply in the order you made them
+(`internal/app/session_settings_held_test.go`). The same holds while an endpoint
+switch is still connecting: what you pick then stays. If work started in the
+chat meanwhile, the switch is refused and you repeat it. A switch that fails
+takes back its own change only
+(`internal/app/session_settings_switch_test.go`).
 
 `/sandbox status` answers with the session's stored preference, not with what a
 process happens to be running under: `Sandbox: on (read-write) · backend
@@ -95,7 +108,10 @@ process under a generated deny-default profile. Each canonical project gets:
 - read-only access to the pinned standalone Python runtime and kernel source;
 - minimal macOS runtime libraries and executables;
 - no real home, unrelated projects, credentials, browser data, Yazi database,
-  daemon socket, or other project storage.
+  daemon socket, or other project storage;
+- no arguments and no environment of programs outside the sandbox, where API
+  keys often are. macOS shows them to every program of the same user unless a
+  profile denies it (`TestSeatbeltHidesOtherProgramsEnvironment`).
 
 The launcher clears the host environment. It supplies a minimal PATH, private
 HOME/cache and a private temp path through `TMPDIR`, `TMP`, and `TEMP`, plus the
@@ -107,10 +123,55 @@ private filesystem namespace. Closing or
 replacing a worker cancels tracked commands, kernels, and background managers
 before policy activation completes.
 
+The output of background processes is kept
+[outside the sandbox](subagents.md#when-a-background-process-is-lost), so the agent
+can still read it through yazi when the sandbox is gone. No sandbox can read these
+files, not even the one of the same chat
+(`TestSandboxedProcessOutputOutlivesTheSandbox`).
+
 Seatbelt does not provide Linux namespaces, a read-only root filesystem, cgroup
 limits, PID namespaces, or seccomp. The macOS contract is OS-enforced host-data,
 IPC, and network authority—not a claim of container-equivalent kernel isolation.
 Unsupported resource limits fail instead of being ignored.
+
+## The first sandbox on Linux
+
+The first sandbox on a machine has to fetch the image (about half a gigabyte to
+download, 1.7 GB unpacked). The daemon starts fetching as soon as it runs, so a
+chat opened later often finds it ready. A message sent before that waits, is
+shown in the chat at once, and says where the set-up is:
+
+    Setting up the sandbox for the first time: downloading 312 of 900 MB
+    Setting up the sandbox for the first time: unpacking 420 of 900 MB
+    Setting up the sandbox for the first time: preparing the Nix store
+
+Stop ends the wait. There is one download per image: a second chat joins it.
+A download that stops or sends nothing for a minute is taken up from where it
+was, twice more by itself, and again by the next message. An unpack that was
+cut off is thrown away and done again from the downloaded files.
+
+Before any of that, yazi checks in milliseconds that the machine can run a
+sandbox at all, and if not says everything that is missing in one message:
+
+| Missing | What to do |
+|---|---|
+| `slirp4netns` (network access) | `sudo apt install slirp4netns`, `sudo dnf install slirp4netns` or `sudo pacman -S slirp4netns` |
+| AppArmor restricts user namespaces (Ubuntu 23.10 and later) | a profile for yazi's runc only (below); or turn the protection off for the whole computer with `echo kernel.apparmor_restrict_unprivileged_userns=0 \| sudo tee /etc/sysctl.d/60-yazi.conf && sudo sysctl --system` |
+| user namespaces turned off | `user.max_user_namespaces=15000` (or `kernel.unprivileged_userns_clone=1` on older Debian), set the same way |
+| less than 4 GB free where the image goes | free some space |
+
+`/sandbox off` runs the chat without a sandbox instead.
+
+To keep the Ubuntu restriction for everything else, give yazi's runc its own
+AppArmor profile. Save this as `/etc/apparmor.d/yazi-runc`, with the state
+folder of your account, then run
+`sudo apparmor_parser -r /etc/apparmor.d/yazi-runc`:
+
+    abi <abi/4.0>,
+    include <tunables/global>
+    profile yazi-runc /home/*/.local/state/yazi/sandbox/bin/runc flags=(unconfined) {
+      userns,
+    }
 
 ## Linux layout
 
@@ -144,6 +205,22 @@ is in a mapped user namespace, the capability only applies to files whose
 owner is mapped into that namespace. It does not override read-only mounts
 (they fail with `EROFS`) and does not bypass seccomp. Adding `CAP_FOWNER` was
 tested and made no difference.
+
+Resource limits (`Specification.Limits`: memory, CPUs as a fraction of one CPU,
+and PIDs) are written into the container's OCI `linux.resources`, so the kernel
+enforces them through the container's cgroup instead of yazi watching
+processes. The container gets a cgroup namespace, so `/sys/fs/cgroup` inside is
+its own cgroup and a process reads back the limit it runs under. Rootless runc
+needs the host to delegate a writable cgroup v2 with the memory, cpu and pids
+controllers. A limit someone asked for explicitly is refused with the reason
+when the host cannot delegate (`checkLimitDelegation` in
+`internal/sandbox/runc_backend.go`). The default hardening cap (PIDs 1024,
+marked `Limits.BestEffort`) is best effort instead: it is dropped with one
+logged line and the sandbox starts, and if runc itself cannot apply it, `Start`
+retries once without it - a default must never stop a sandbox. The shared suite
+runs under a transient `systemd-run --user --scope` so its limits case has a
+delegated cgroup when the machine has a user manager
+(`scripts/sandbox-suite.sh`).
 
 ### Content-addressed images, Nix stores, and GC
 
@@ -187,6 +264,103 @@ cache on first use); the sandbox logs `Sandbox Nix store refreshed for the new
 image; nix packages you installed will download again on first use.` when a
 new store is seeded and the project already had a previous store (including a
 legacy re-seed).
+
+#### The shared Nix store
+
+A content-addressed image is not copied into every project. The image's `/nix`
+is kept once per digest, beside its digest root, at
+`<images>/<sha256(image)>.cas/.nix-<sha256-digest>` (outside the rootfs, so it
+can be a bind source; the leading dot keeps an older yazi sharing the state
+folder from collecting it, since its collector deletes every other folder in
+`.cas` after an hour). It is made on
+first use from the image root's own `/nix`: files are hard links and
+directories are new (`ensureNixBase` in `internal/sandbox/nix_shared.go`);
+Prepare and the startup prewarm make it when the image arrives. A state folder shared with an older yazi: its
+collector leaves the hidden base alone (tried with the collector of f72c3069
+over such a state folder: the released digest root went, the bases stayed),
+and the current collector takes the base together with its digest root
+(`TestSharedNixBaseIsCollectedWithItsDigest`).
+
+Each project gets a small skeleton instead, `<project>/nix-<digest-short>-shared`:
+`store/` holds one symlink per store entry of the image pointing to
+`/opt/yazi/nix-base/store/<name>`, `store/.links` is an empty writable
+directory, and the rest of `/nix` (the Nix database and the other files of
+`var/`) is copied. The container mounts the skeleton read-write at `/nix` and
+the image's base read-only at `/opt/yazi/nix-base` (a directory in the image
+root, made when the base is). Nix therefore sees the image's paths without a
+copy, and `nix profile install`, `nix shell` or `nix build` write into the
+project's own skeleton. No project can change the image's store or another
+project's: the base is mounted read-only and every skeleton is a directory of
+its own.
+
+**Mount targets stay in the image root.** The only mount targets are `/nix`
+and `/opt/yazi/nix-base`, both directories of the read-only image root. The
+skeleton's `store/` *is* readable and writable by the project's sandboxes, and
+they can exchange it for a symlink; no mount lands there, so that only breaks
+the project's own sandboxes (their `/bin/sh` is not found) and leaves the
+image root, the base and other projects untouched (tried in the VM: 200 starts
+while the folder was swapped 781 times).
+
+A project that already has a full store of its own (`nix-<digest-short>`, made
+by an older Yazi or by the fallback below) keeps using it and whatever was
+installed in it. One whose `store/` holds nothing the image's store does not
+(no package installed; `.links` is not a path) becomes the shared skeleton -
+but only while no live container mounts it: a running chat may still install
+into it. The old full store is then the collector's: taken once the skeleton
+is current, nothing mounts it and its hour has passed
+(`TestAnOwnStoreWithOnlyImagePathsBecomesTheSharedSkeleton`,
+`TestAnOwnStoreWithAPackageInstalledIsKept`,
+`TestAPristineOwnStoreWithALiveMountIsNotConverted`). Once a project points
+at its skeleton, later starts follow the pointer and do not touch the
+released full store. A legacy image layout, or an image whose rootfs carries no
+`/nix`, still gets the full copy from `/opt/yazi-nix-seed.tar` as described
+above. The shared base is collected with its digest root
+(`CollectReleasedStorage`): it is kept while the digest is current, inside the
+one-hour grace, or while a live container mounts a path under it. On an image
+update the pointer moves to the new digest: running sessions keep the mounts
+of the old base and their own store until they stop, and the old base goes
+with the old digest after the grace.
+
+**Which runc.** A runc below 1.4.3 (without the 2021 mount-race fix,
+CVE-2021-30465, and the November 2025 symlink-exchange fixes, CVE-2025-31133,
+CVE-2025-52565, CVE-2025-52881) or one whose version cannot be read gets the
+full copy in each project instead (`sharedStoreAllowed` in
+`internal/sandbox/nix_shared.go`). When a start fails on the shared layout
+itself (runc's error names `/opt/yazi/nix-base`, `/nix` or that `/bin/sh` is
+not there), Yazi makes the project a full copy of the image's Nix store as
+for a project without the shared store, and tries once more; the daemon log
+has one line saying why (`Start` in `internal/sandbox/runc_backend.go`). What
+was installed in the shared skeleton downloads again (the refresh notice says
+so); the skeleton itself stays where it is, for a chat of the project that
+may still be running on it, and the collector removes it once it is no longer
+current, not mounted, and past its hour
+(`TestAReleasedSkeletonIsCollectedWhenNotMountedAndOld`). The full copy the
+fallback made carries a `shared-layout-failed` third line in its marker, so
+later starts and a restarted daemon keep it instead of converting it back to
+a skeleton for that image digest. The backend also remembers the layout
+failed: other projects get a full copy directly until the daemon restarts
+(`TestAFailedSharedLayoutIsRememberedAndMarksItsFullCopy`). Any other failure
+(the network helper, a port, a full disk) leaves the project's store as it
+was (`TestAStartThatFailsForAnotherReasonKeepsTheSharedStore`).
+
+**`nix-collect-garbage` in a skeleton** (tried on the test machine with the
+default image, Nix 2.36.1): it works and ends without an error. On a fresh
+project `nix-store --gc --print-dead` lists no path - every store path of the
+image is rooted by the profile the skeleton copied, so GC does not try to
+delete anything in the read-only base. A path added in the project
+(`nix-store --add`) is listed as dead and deleted from the skeleton; after
+`nix profile install nixpkgs#hello`, `nix profile remove hello` and
+`nix-collect-garbage -d`, 152 paths were deleted (48.4 MiB) and none was the
+base's. `nix-store --verify` passes, and `nix path-info --all` counts as many
+paths as `ls /nix/store` lists, before and after: the database still tells
+the truth. `nix build` of a local derivation (`builtins.derivation` with
+`builder = "/bin/sh"`) builds into the project's store and works.
+
+**Limit: `nix-store --verify --check-contents`** reports every path of the
+image as modified and exits 1. It hashes `/nix/store/<name>` as the symlink it
+is, where the database records the directory of the base; plain
+`nix-store --verify` (existence and registration) passes. Tried on the test
+machine with Nix 2.36.1, 623 paths reported; nothing was changed by it.
 
 #### Daily update check for a tag
 
@@ -254,9 +428,15 @@ function is `CollectReleasedStorage` (`internal/sandbox/prune.go`):
   past the grace. Unreadable entries and invalid pointers are reported as GC
   errors rather than skipped silently.
 
-Prepare runs this GC opportunistically after resolving and stamping its
-storage, under a non-blocking GC lock: if another GC or a prune holds the lock
-it simply skips. `yazi sandbox prune` calls the same function with the same
+Store paths are read-only directories, so a store is deleted by
+`removeNixStore`: it renames the store to `<store>.tmp-gc-<n>`, makes its
+directories writable, and removes it. If Yazi exits halfway, a later GC goes on
+with that leftover, and no session can mount a half-deleted store.
+
+Prepare starts this GC in the background after resolving and stamping its
+storage (`collectInBackground` in `internal/sandbox/runc_backend.go`), so a
+session never waits for old stores to be deleted. It uses a non-blocking GC
+lock: if another GC or a prune holds the lock it simply skips. `yazi sandbox prune` calls the same function with the same
 live references and reports its work and errors (`CollectReleasedStorage`,
 `ReleasedStorageOptions`); `PruneState` appends GC scan errors to
 `report.Errors`. Disk use therefore includes the previous image root and its
@@ -268,21 +448,25 @@ and store survive an update and GC, atomic pointer flip, legacy layout update
 and grace, GC reachability and lock skip, due gate re-checked under the lock,
 pinned reference, failed download keeping the pointer),
 `internal/sandbox/runc_nix_store_test.go` (store per digest, legacy store kept,
-unreadable marker/digest fails Prepare and deletes nothing), and
+unreadable marker/digest fails Prepare and deletes nothing),
+`internal/sandbox/nix_shared_test.go` (skeleton over the image's base, mounts,
+own store kept, a pristine own store becoming the skeleton only when no live
+container mounts it, the fallback's full copy staying and the layout failure
+remembered across starts, base collected with its digest), and
 `TestPruneCollectsReleasedImageDigestsAndNixStores` /
 `TestPruneReportsGCErrors`.
 
 Egress is **not** filtered on this backend. The namespace is backed by
 `slirp4netns` with public access and there is no broker, so `network.url`,
-`network.private`, `network.listen` and `device` approvals are recorded and
-enforced nowhere: an approved URL is not the only URL the sandbox can reach, a
-refusal does not block one, and a `network.listen` grant changes no rule (the
+`network.private` and `network.listen` are never asked for, and a
+grant stored for one is enforced nowhere: an approved URL is not the only URL the
+sandbox can reach, a refusal does not block one, and a `network.listen` grant changes no rule (the
 container's own loopback is already reachable from inside it, and nothing filters
 it per port). `sandbox.PermissionEnforcement(BackendRunc, name)`
 is the predicate that says so, and `sandbox.ScopeEnforceable` is the one the
 prompt's offered choices (`internal/app/permission_choices.go`) and the
-permission guide both ask; `filesystem.read`, `filesystem.write` and `host.ssh`
-are enforced by a rebuild, and `host.kernel`/`host.computer_use` are enforced
+permission guide both ask; `filesystem.read`, `filesystem.write`, `host.ssh` and
+`device` are enforced by a rebuild, and `host.kernel`/`host.computer_use` are enforced
 daemon-side because the daemon performs them. Host-loopback protection comes from
 `--disable-host-loopback` plus the port relay, not from the permission store.
 
@@ -360,6 +544,120 @@ Docker's `--dns` and daemon-level `dns` configuration. Any host binding that
 mounts over `/etc/resolv.conf` still wins, because user bindings are applied
 after the generated one.
 
+### HTTPS on macOS, and programs that ignore the proxy
+
+Two limits explain most "the network is broken" reports from a macOS sandbox:
+
+- **The keychain trust is not in the sandbox.** macOS outside trusts a TLS
+  chain through the system keychain as well as the file bundle at
+  `/etc/ssl/cert.pem`. The sandbox is allowed to read the file bundle, not the
+  per-user keychain (a helper that could would read every item in it). So
+  `curl https://example.com` fails with "unable to get local issuer
+  certificate" for a chain that only the keychain trusts, while github.com,
+  pypi.org and registry.npmjs.org work. `openssl verify -CAfile
+  /etc/ssl/cert.pem` fails for the same host outside the sandbox too. If a site
+  fails that way, use one whose chain is in the bundle, or fetch it outside
+  the sandbox.
+- **Node's `fetch` ignores the proxy.** The sandbox routes network through
+  `HTTP_PROXY`/`HTTPS_PROXY`; `curl`, `git` and `bun fetch` honour them, but
+  Node's built-in `fetch` does not unless the program passes a proxy
+  dispatcher. A Node script that fetches nothing while `curl` works is this,
+  not a sandbox denial.
+
+## How a prompt lists its answers
+
+What allows is listed first and what refuses last, in the terminal and the web,
+for sandbox prompts and for the questions agents and plugins ask. A plain yes/no
+question in the terminal still opens on Deny, so a stray Enter allows nothing. So does
+a question whose author put the refusal first.
+
+In the terminal, a prompt that opens while you are typing does not take your
+keys. For about a second after it appears (and after your last keypress) your
+keys keep going into the message you were writing, the prompt paints no `›`
+marker and its footer says "↑↓ or click to answer · Enter sends your message"
+("↑↓ answer · Enter sends message" where that does not fit). Over a half-written
+message it says so from its first frame, also a prompt that is left when the one
+above it goes, so what Enter does is what the prompt says
+(`internal/tui2/app/approval_draft_test.go`). Once you pause, the prompt takes the
+keyboard; a held key does not answer it,
+and a paste never does. When the message already holds text, only `↑`, `↓`,
+`Tab`, `Esc` or a click on the prompt hand the keyboard to it, so Enter still
+sends your message until you do. A click on one of the prompt's answer rows
+answers it at once, whatever the message box holds - it is a deliberate act -
+except in the moment the prompt appeared (400 ms), when a click was aimed at
+what the screen showed before it did and answers nothing
+(`internal/tui2/app/approval_click_test.go`). The guard is armed again when the
+prompt in front is answered somewhere else - on your phone, say - so the prompt
+revealed underneath is not answered by a click that was already on its way
+(`TestAClickOnARevealedPromptAnswersNothing`,
+`internal/tui2/app/approval_cut_test.go`).
+
+**No letter answers a prompt by itself.** `y`, `n` and `d` move the highlight to
+the narrowest allow, to Deny and to Deny with comment, the way `a`, `p` and `g`
+move it to the session, project and global answers; Enter gives the highlighted
+answer, and `Esc` denies at once. A second, different letter means you are
+writing: the highlight goes back, the letters go into the message box, and Enter
+sends your message while the prompt stays open. So "happy to" or "lg" and Enter
+answer nothing. The same letter twice (`yy`) still only highlights, and a pause of
+a second starts over. Where the prompt stands over another panel there is no
+message box to write into: the word goes nowhere and the prompt waits again, so
+an Enter at its end answers nothing either. This holds for every prompt that opens
+on its own in the terminal: sandbox and file prompts, cards, questions of agents
+and plugins, and the first-run trace question (where Space no longer answers
+either). If you answer one prompt and another is already waiting behind it, the
+same key press does not answer the second one. Tests:
+`internal/tui2/app/approval_words_test.go`.
+
+A diff that hides content (an instruction file's line cut at the size cap, or
+rows cut from the end of the diff) is never allowed by one activation: the
+first Enter or click on an allow answer only arms a confirmation the dialog
+then paints (`again to confirm`), and the second one writes. One gesture never
+does both: a held or doubled Enter only arms (the second Enter counts after the
+same one-second pause as a new prompt), and so does a double click
+(`internal/tui2/app/approval_twice_test.go`). Deny and Esc need only one -
+refusing writes nothing. The web card asks twice the same
+way with its Allow button. A diff that shows whole lines answers on the first
+activation, as before.
+
+In the terminal a prompt that arrives while a password, token or other text
+field is open waits underneath that field, so the rest of what you type never
+leaves it; close the field and the prompt is in front, with the status row
+saying a question is waiting.
+
+A prompt that opens over another prompt or over another panel (the model or
+folder picker, say) hides what you were working in, the message box too. It waits
+the same second, after it appears and after your last keypress, and drops the
+keys you press meanwhile: they answer nothing and do not reach the hidden message
+box, where Enter would send a draft you cannot see. After the pause the prompt
+has the keyboard, also when the hidden box holds a draft. A click answers it as
+above (`TestKeysGoNowhereBehindADialogThatCoversAPanel`,
+`TestKeysGoNowhereBehindAPromptOverAPrompt`,
+`TestAPromptThatSurfacesOverAPanelKeepsItsKeysFromTheMessage`,
+`internal/tui2/app/approval_cut_test.go`).
+
+Proof: `TestApprovalWhileTypingKeepsTheDraftAndTheDialog`,
+`TestApprovalLetterPointsAtALastingScope`,
+`TestApprovalReplacingAnotherDoesNotTakeTheSameKey`,
+`TestHeldLetterDoesNotAnswerTheNextPrompt`,
+`TestPasteWhileApprovalWaitsGoesToDraft`,
+`TestExtensionDialogIgnoresTypingUntilQuiet`,
+`TestAppliedDiffTypingDoesNotUndo` and `TestConfirmDialogIgnoresInFlightKeys`
+(`internal/tui2/app/approval_typing_test.go`); the two-activation allow on a
+cut diff is
+`TestAllowOnACutDiffAsksTwice`, `TestAllowOnACutDiffByClickAndEnterAsksTwice`
+and `TestDenyAndWholeDiffKeepTheirKeys`
+(`internal/tui2/app/approval_cut_test.go`).
+
+You are only asked when you can say yes. On Linux (`runc`) there is nothing to
+approve for `network.url`, `network.private`, `network.ssh` and `network.listen`,
+so the agent is told that right away and you see no prompt. It is told to go
+ahead, because that sandbox filters no connection.
+
+Proof: `TestEveryPromptCanBeAllowed`, `TestSelectListsRefusalsLast`
+(`internal/app/prompt_answers_test.go`), `TestAllowsFirstKeepsTheAgentsOrderWithinEachGroup`
+(`internal/acpbackend`) and `TestAccessDoesNotAskForWhatCannotBeGranted`
+(`internal/tool/sandboxed`).
+
 ## On-demand filesystem grants
 
 When the agent asks for a host path that the sandbox does not expose, the TUI
@@ -377,21 +675,172 @@ with the answer.
 - Only the session a session-scoped grant belongs to is rebuilt; a global or
   project grant rebuilds every matching session.
 
+### Graphics cards and other devices (Linux)
+
+The Linux sandbox starts without your computer's devices. When a program in it
+needs one, the agent asks for it by its path, for example `/dev/dri` for the
+graphics card. Answer **This project** and every chat in this project has it from
+then on, also after a restart of yazi. **Always** gives it to every project. There is
+no "once", because a device stays for as long as the sandbox runs.
+
+You can also set it up yourself:
+
+- For one project, tell the agent "ask for access to `/dev/dri`" and answer
+  **This project**.
+- For every project, in a terminal. `set` replaces the list, so name all devices
+  you want:
+
+  ```sh
+  yazi sandbox permissions set device /dev/dri,/dev/kvm
+  ```
+
+- With home-manager:
+
+  ```nix
+  pinned.sandbox_permissions = [
+    { permission = "device"; resource_pattern = "/dev/dri"; decision = "allow"; }
+  ];
+  ```
+
+To take a device away again, remove its row under `/sandbox permissions` in the
+terminal, or under Settings → Agents & tools → Sandbox permissions in the web
+chat.
+
+Good to know:
+
+- **Your account needs access too.** Graphics devices usually belong to the groups
+  `video` and `render`, `/dev/kvm` to `kvm`. When your account may not open the
+  device, you are not asked; the agent is told which group is missing. Add yourself
+  (`sudo usermod -aG render,video $USER`), log in again and restart yazi.
+- **The drivers are not included.** The sandbox gets the device; the agent still has
+  to install what the program needs, such as Mesa.
+- **A folder stands for the devices in it** when the sandbox starts. Links such as
+  `/dev/dri/by-path` are left out, and a device you plug in later is there after the
+  next sandbox start.
+- **To keep one device out** of an allowed folder, add a rule for it with
+  `decision = "deny"`. It can also name a folder in between.
+- **A device that is missing** stays approved and is left out until it is back.
+- **Never passed on:** disks, under any of their device names, because raw access to
+  one reaches every file on it; text consoles such as `/dev/tty1`; and the parts of
+  `/dev` the sandbox has itself.
+- A chat on another machine and a sandbox in no-file mode get no devices. On macOS a
+  `device` approval is only for a container socket (see "Docker inside the sandbox").
+
+Each device is bound on its own (`deviceMounts` in
+`internal/sandbox/runc_backend.go`); which ones a grant stands for is decided by
+`DeviceNodes` (`internal/sandbox/devices.go`) and `applyDeviceGrant`
+(`internal/app/sandbox_device_grant.go`). Proof: `TestDeviceGrantReachesItsProjectOnly`,
+`TestDeviceFolderGrantLeavesOutRefusedDevices`, `TestDeviceRequestOnLinux`,
+`TestOnlyApprovedDevicesAreMountedWithoutNodev` and the suite's `devices/granted`.
+
+### The project stays where it is
+
+The agent can change everything in the project folder, but it cannot rename, move or remove
+the folder itself. The same goes for the folders between a project and one you let it write to
+above that project.
+
+yazi also remembers where the project really was when the chat first started its sandbox. If the
+folder leads somewhere else later, the chat does not start and names both places. When you moved the
+project yourself, start a new chat in it. A project you reach through a link of your own works as
+before. (`projectPins` in `internal/sandbox/runc_backend.go`, `pinGrantAncestors` in
+`internal/sandbox/seatbelt_githooks_darwin.go`, `internal/app/project_root.go`; the contract cases
+`files/workspace-root-stays`, `grants/folder-above-project` and `grants/project-parent-write`.)
+
+### Denies inside an allowed folder
+
+A deny grant is enforced on runc by masking: after every allowed bind mount,
+the denied host path is mapped through each mount's source to every container
+path it appears at (a binding of `/tmp/x` at `/data` exposes `/tmp/x/secret` as
+`/data/secret`), and each one is covered by an empty file or directory from the
+sandbox's own bundle (a writable directory, so a narrower allow can still be
+mounted inside it; a read-only file). A project path is mapped to
+`/workspace/<relative path>` too, because the workspace is the project mounted
+there. For a `filesystem.write` deny under a read grant the path is instead
+bound read-only (host path as source, container path as target) so reads keep
+working and writes fail; if other mounts live under it, that half-enforcement
+is reported rather than done. A write deny at or under a hidden path adds
+nothing - hiding wins - unless a narrower allow re-opens that path. The mask never creates anything at the denied
+host path. Order carries the permission store's own precedence: a narrower
+allow under a denied folder is mounted after the mask and stays visible,
+because a deny wins only when scope, permission and specificity tie.
+
+A deny that cannot be masked - a path that does not exist yet, a glob such as
+`/data/**`, a link that cannot be resolved - never stops the sandbox from
+starting: the allowed folder containing it is left out instead, and the daemon
+logs why. A missing path or a pattern inside the workspace is only reported as
+not enforced: the workspace is the whole project and cannot be left out, and the
+sandbox starts. A pattern (`**/.env`) or a path that does not exist yet inside
+the project is not enforced on Linux and is reported in the daemon log.
+
+A deny added while the sandbox runs takes effect on the next apply, exactly as a
+revoked allow does: the backend replaces the Seatbelt worker or restarts the
+runc container, so commands started afterwards see it, while commands already
+running keep running (`grants/deny-added-while-running`). On an endpoint sandbox filesystem grants are not mounted at all (the
+endpoint asks again with its own permission flow), so denies are not applied
+there either, exactly like allows.
+
 ### Waiting for the answer: `background`
 
 `request_access(...)` and `host_operation(...)` take `background: bool = False`
 (also `rlm.request_access` / `rlm.host_operation`, and the `background` param of
 the `permission.request` / `permission.host_operation` host methods).
 
+- **Answering on a stopped chat.** A chat you stopped, and a subagent that
+  Cancel stopped, can still have an open prompt. Your answer is recorded (the
+  grant is stored, an instruction file is written or undone) and starts no turn:
+  the agent reads it with your next message
+  (`TestAnAnswerToAStoppedChatStartsNoTurn`,
+  `TestAnAnswerForACancelledSubagentStartsNoTurn` in
+  `internal/app/permission_stopped_test.go`). One case still starts a turn: a
+  chat stopped with `session.stop_work` (which does not archive it) and answered
+  only after a daemon restart, because nothing saved says it was stopped.
 - **`background=False` (default): the call waits.** The agent stops inside the
   call until the user approves or denies, and the decision is the call's result
   ("allowed ..." or "denied by the user. User comment: ..."); an approved
   `host_operation` runs in that same call. The wait ends early, with the
   "approval required" answer, only when the request is withdrawn, the user
   cancels the turn, or the session's last client detaches (nobody can answer).
+  Leaving does not lose the request: if you switch to another session, or were
+  in another one when the agent asked, the prompt is shown when you open the
+  session again, and your answer continues the task. A paid lookup and a
+  subagent spawn on an endpoint are the exceptions: those requests authorize one
+  call, so they end with it — unless a paired phone that is told about
+  permissions would hear of the ask, in which case the request stays open for
+  the phone to answer (see "No window open" below).
   There is no short timeout: `permissionWaitTimeout`
   (`internal/app/permission_wait.go`) is a 24-hour safety cap, so a prompt the
-  user is away from stays answerable. A grant that must restart the sandbox to
+  user is away from stays answerable. Open prompts are also saved in the
+  daemon's database and listed again after a restart, for the rest of that day:
+  the answer you give then still applies the grant and resumes the session. A
+  paid lookup and a subagent spawn are not saved, because the call they
+  authorize is gone. A pending instruction-file change comes back too, with the
+  before and after text the diff was made from, so allowing it writes what the
+  diff showed; a change on a remote endpoint also remembers the endpoint, the
+  folder and the exact edit call (every argument the agent gave), and makes that
+  same call through the session's current edit tool
+  (`TestARestoredRemoteChangeMakesTheSameCall`). If one of those
+  changes cannot be rebuilt after a restart, it is dropped and the agent is told
+  to propose it again.
+  What is saved: the saved prompts live in the `permission_requests` table of
+  the daemon's `state.db` (in yazi's state directory, readable only by you). A
+  row holds what the prompt shows and what its answer needs: the permission and
+  resource, the reason, and for a host command its argv and folder (environment
+  variable names only, never their values). For an instruction-file change it
+  holds the file's whole text before and after the change, because that is what
+  the answer writes. A row is deleted as soon as the prompt is answered, replaced
+  by a newer one, withdrawn, expires after 24 hours, or its session is deleted
+  (`TestAReplacedPromptDoesNotComeBack`). At a restart every row is checked
+  for consistency: a row that names another session, an instruction change
+  whose id does not match its own content, or a change to a file that is not
+  one of the project's instruction files is dropped, and the diff you are shown
+  is rebuilt from the saved change rather than read from the row
+  (`TestAnInconsistentSavedPromptIsDropped` and
+  `TestASavedChangeToAnOrdinaryFileIsDropped` in
+  `internal/app/permission_lost_test.go`). This is a consistency check, not a
+  signature: the id is an unkeyed digest, so it catches a damaged or mixed-up
+  row, not a deliberate edit by someone who can already write your state
+  directory. What protects you there is that the change is still only written
+  after you see its diff and allow it. A grant that must restart the sandbox to
   take effect (`filesystem.*`, `network.private` and `network.listen` on Seatbelt, `host.ssh`: the permissions whose backend entry has `Rebuilds`) cannot continue
   inside the turn, because replacing the runtime waits for the turn to end. The
   call then answers "approved, the sandbox is restarting, the harness continues
@@ -402,6 +851,25 @@ the `permission.request` / `permission.host_operation` host methods).
   request and returns "User approval is required" at once; the decision arrives
   later as a notice that starts a follow-up turn. Use it only when there is
   independent work to do meanwhile.
+
+A one-time approval given while the agent's turn is still running belongs to
+the turn the decision notice starts, not to the turn that raised the request:
+ending that turn does not revoke it, and a prompt you type before the notice
+runs does not spend it either. It ends with the notice's turn (or the next turn
+if the notice could not be queued). Killing the daemon after approving while
+the notice is still queued keeps the one-time grant, because the queued notice
+is the prompt it was given for - but only for the rest of the ask's own day: a
+restored approval ends when the request it was given for would have expired,
+24 hours after it was raised, whether or not the daemon was up in between
+(`TestARestoredOnceApprovalExpiresWithItsRequest`,
+`TestTheExpiryTickEndsARestoredApprovalPastItsAsk`). An approval whose notice
+turn is already running is never ended under it.
+
+When a request is raised together with another
+one, an answer is held until the whole batch is decided; if a later request in
+the batch expires (after a day) or its call gives up, the held answer is sent
+then, so its approval is not lost. A sandbox reload that waits for a long turn
+also waits without a time limit; only the reload itself has one.
 
 Sandboxed `bash` waits by default too, for its host-configuration prompts
 (kubectl, talosctl, helm, docker, cloud CLIs, ssh, ...; not git, see "Git inside the sandbox"). The
@@ -428,17 +896,20 @@ command that raises a prompt reads it. What the model sees:
   task automatically once it is back. The command was not run. Do not retry this
   command or call other tools now; end this turn." The resolve handler ends the
   turn silently and the restart notice continues it.
-- **No answer** (no client attached, last client left, cap, withdrawn): "... no
+- **No answer** (no client attached, last client left): "... no
   answer arrived. The command was not run. Approve it, then retry the same
-  command." A cancelled turn surfaces as the cancellation.
+  command." The request stays open, as above. A prompt nobody answers for a day is
+  withdrawn, whether or not a client is attached; the command asks again when it is
+  retried. A cancelled turn surfaces as the cancellation. When a paired phone is
+  told about the prompts, you can answer it from there too (see "No window open"
+  below).
 - **`background=true`:** "A request was raised for each item. The command was
   not run. The user's decision will arrive later as a notice; do not retry this
   command or call other tools now. End this turn."
-- **`background=true` with nobody attached:** the raise does not promise a
-  notice nobody can deliver. With no client attached it answers
-  "unanswered" at once and drops the requests it had raised
-  (`awaitCommandAccess`, `internal/app/sandbox_command_wait.go`), matching the
-  no-client rule of the waiting path above.
+- **`background=true` with nobody attached:** the same answer. The requests stay
+  open for a day, until someone opens the session, and that decision is the
+  notice; a paired phone that is told about them can answer them from there
+  (`awaitCommandAccess`, `internal/app/sandbox_command_wait.go`).
 
 Several paths in one command: every prompt is raised first and all are waited on
 together; the call answers once every one is decided (restart wins over denial,
@@ -454,6 +925,63 @@ Proof: `internal/app/sandbox_command_wait_test.go`,
 `internal/tool/sandboxed/bash_config_wait_test.go` (including
 `TestConfigAccessBackgroundReturnsAtOnce` and
 `TestBashPassesBackgroundToConfigAccess`).
+
+### No window open: the request waits, and a phone can answer it
+
+**A request stays open for up to a day whether or not anybody is attached; a
+phone that is told about it can answer it from there.** A phone is told when it
+is paired with this computer and has allowed notifications, the **Phone**
+output is on, and its **Sandbox prompt** row is ticked (see
+[notifications.md](notifications.md#phone)). Quiet hours do not change this.
+Without such a phone the waiting rules above apply unchanged: a request nobody
+is attached to answer stays open and answerable on screen until it expires, so
+a prompt you never saw is waiting for you, not gone.
+
+With such a phone, a request raised while no terminal or browser shows the chat
+(or, for a subagent, a chat above it) is also kept for the phone. The same
+happens when the last window closes while a tool waits. The tool does not wait:
+the agent reads "approval required" and goes on or ends its turn. You answer
+from the phone, or later in the terminal or the web chat, where the request is
+listed as usual. yazi then continues the session with your decision.
+
+A push counts against a limit of 30 an hour for one chat and its subagents, and
+30 an hour for one phone. A request past either limit is not kept for the
+phone: the phone did not hear of it. It stays answerable on screen as any
+other.
+
+For example, a scheduled task asks to run one command on the host overnight. The
+phone says the chat needs access; you open it, press **Allow once**, and the
+agent runs that command once.
+
+This works for every permission a tool asks for and waits on: files and network,
+`host_operation`, running a subagent on another computer, and confirming a paid
+call. Answers mean what they always mean. A one-time allow, where it is offered, is for that request:
+for a host operation, a subagent and a paid call it covers only the operation
+that was shown (the same command; the same subagent name and files; the same
+tool and price; a paid call's arguments are not shown, so they are not part of
+it), and what is left of it is removed once the continued work is done.
+
+A kept request ends without an answer:
+
+- a day after it was first asked. Asking again does not add time;
+- when the chat is stopped, archived or deleted;
+- when you edit or retry a message, or go to another branch, and leave behind the
+  part of the conversation it was asked in;
+- when no phone would be told any more (signed out under Settings → Devices,
+  notifications turned off) and no window shows the chat;
+- when yazi restarts, as far as the phone is concerned: the push it was still
+  owed is not sent again. The prompt itself is not lost, with one exception -
+  open prompts are saved in the daemon's database and listed again on screen
+  for the rest of their day (see the saved prompts above), but a paid call and
+  a subagent spawn are not saved, because the call they authorize is gone.
+
+A decision sent after a kept request ended for one of the reasons above is
+refused, and says that nothing was approved. After a restart the saved prompt
+is back, so an answer then applies as always.
+
+Where it lives: `internal/app/permission_phone.go`; tests in
+`internal/app/permission_phone_test.go` and, for the whole way from the push to
+the command running once, `permission_phone_e2e_test.go`.
 
 Proof: `internal/tool/sandboxed/permission_modes_test.go`,
 `internal/app/permission_modes_test.go`, `runtime/python/tests/test_permissions.py`.
@@ -511,8 +1039,7 @@ What a cloud CLI typically needs:
   `TestNetworkHostPatternKeepsGlobRangesCaseSensitive`).
 - On the Linux sandbox no network grant is needed: egress is not filtered
   there (slirp4netns with public access, no broker - see "Linux layout"), so
-  `network.url` and `network.private` approvals are recorded but enforced
-  nowhere on that backend.
+  you are never asked for `network.url` or `network.private` on that backend.
 
 Limitations to know about:
 
@@ -713,8 +1240,8 @@ help. The regression tests are
 `TestSandboxRequestResolveRefusesStaleDeviceRequest`,
 `TestSandboxPermissionsPutRefusesStandingDeviceGrant` and
 `TestSandboxPermissionsReplaceRefusesDeviceGrants`, all in `internal/app`.
-The Linux (runc) backend records device grants without enforcing them, so on
-that backend nothing is refused here.
+The Linux sandbox has a rule of its own: see
+"Graphics cards and other devices (Linux)".
 
 The approved path is re-validated when the docker access is configured for
 the session (`ValidateSeatbeltStoredAuthority` calls
@@ -759,8 +1286,8 @@ Limits to know:
   same fail-closed rule an unpinnable `network.private` destination follows
   (`ValidateSeatbeltStoredAuthority`, `internal/sandbox/seatbelt_authority.go`;
   `TestSeatbeltAuthorityRefusesANonSocketDeviceGrant`). This section applies to
-  the macOS sandbox; the Linux (runc) sandbox has no socket enforcement, so a
-  docker approval there is recorded but enforced nowhere.
+  the macOS sandbox. The Linux sandbox takes device files only, so a request for
+  the docker socket is refused there.
 - Registry authentication is anonymous inside the sandbox: the generated
   configuration carries none of the credential-bearing entries (`credsStore`,
   `credHelpers`, `auths`, `HttpHeaders`, `proxies` - the copy is an
@@ -1005,12 +1532,13 @@ keys with the sandbox:
 With a Home Manager setup, set the option instead:
 
 ```nix
-programs.yazi-agent.settings.sandbox.sshKeys = true;
+programs.yazi-agent.settings.sandbox_ssh_keys = true;
 ```
 
 The flake's `home-manager-module` check pins this mapping: the generated
-config carries `"sandbox_ssh_keys": true` when the option is set and
-`"sandbox_ssh_keys": false` when it is left unset.
+config carries `"sandbox_ssh_keys": true` when the option is set, and the key
+is absent when it is left unset (the module writes only what you set; the
+daemon's own default is `false`).
 
 Setting it shares, and only, these files - copies at 0600 in a directory of
 their own, bind-mounted read-only at `/run/host-services/ssh-keys` so the
@@ -1171,6 +1699,47 @@ of a process lives in the sandbox next to its output, under
   waits on a callback that would have to run in the session being torn down; a
   process it killed is not news, so `OnTerminal` does not fire for it.
 
+## When the sandbox stops
+
+The sandbox's container can stop without the session ending: it is killed for
+using too much memory, something outside yazi kills it, or logging out ends the
+processes it runs under. The daemon notices on the first `bash`, `ipython`, file
+or background-process call that fails because the container is gone, instead of
+failing every later call until yazi is restarted.
+
+What happens then:
+
+- The session's sandbox is rebuilt once, with the settings, permissions,
+  mounts and execution endpoint it had, and the Python kernel is restored from
+  the last snapshot. Several calls that fail at the same moment share that one
+  rebuild.
+- A call that provably never ran (the command was refused before it started)
+  is not retried automatically: the agent is told that nothing ran and to end
+  its turn, and the notice after the restart names the calls by tool and count
+  so it makes them again itself. A call that may have run is not repeated: the
+  agent is told that the sandbox stopped while it ran and that it must not
+  repeat it.
+- Waiting for the turn has no time limit of its own; the five-minute bound
+  covers only the replacement itself, so a long turn (waiting for subagents,
+  for example) still ends with a restart.
+- If you cancelled the turn, or the stop was noticed outside a turn (a kernel
+  prestart, a background process), the agent's notice about the sandbox waits for
+  your next message.
+- The Python state of the old sandbox is gone. The last kernel snapshot
+  ([saved chat state](saved-chat-states.md)) is restored when one exists, and the
+  agent is told in one sentence what came back and that names defined after the snapshot are gone.
+- Background processes that lived in the sandbox have ended with it. An agent that
+  waits for one is woken and told that it
+  [was lost](subagents.md#when-a-background-process-is-lost).
+- You see one notice: "The sandbox stopped and was restarted." When the reason
+  is known it is added, for example "(killed for memory)".
+
+If the new sandbox stops again within two minutes, it is restarted at most
+twice in a row; after that the daemon stops restarting and tells you the reason
+and what to do (raise the sandbox memory limit, or turn the sandbox off for the
+chat). A sandbox you turned off, and a session you are closing, are never
+restarted.
+
 ## Reclaiming disk
 
 A sandbox leaves state behind under `<state>/sandbox` that outlives the session
@@ -1245,8 +1814,8 @@ logs each one (`reapOrphanContainers` in `internal/app/service_new.go`,
   `TestDaemonOwnershipGoneDecidesByPidAndStartTicks`);
 - its project's in-use lock is held, which means a live worker of any daemon
   still uses it (the kernel drops the lock when that process dies);
-- its bundle is younger than two minutes, which covers a start that has not
-  taken its lock yet;
+- its bundle is younger than two minutes, which covers a start by an older yazi,
+  which takes its lock later than this one does;
 - its name does not start with `yazi-`.
 
 Bundles are removed with the same containment check a prune uses
@@ -1254,6 +1823,41 @@ Bundles are removed with the same containment check a prune uses
 `runc create` also deletes the container it created
 (`TestRuncStartDestroysTheContainerWhenItsStateIsUnreadable`), and a delete is no
 longer dropped when the caller's context is cancelled.
+
+The same start also reclaims by lease (`(*RuncBackend).ReapLeased`), which is
+how an endpoint cleans up after a daemon that crashed on another machine: a
+container is in use while its daemon keeps touching
+`<state>/sandbox/leases/<container id>` (every minute while a chat holds it, and
+on every exec or kernel start), so a lease older than ten minutes means no live
+daemon. A stale lease alone is still not proof enough to destroy anything: the
+ownership record, the project lock and the container's own processes all keep
+it, and a local sandbox takes a lease at start too. An init that survives its
+container is killed only when it carries the markers of *this* state directory
+(the container id, the state directory, and the daemon that started it), its
+lease is stale and that daemon is provably gone. Only the init of a container's
+PID namespace counts: a kernel or a command started with `runc exec` inherits
+the init's environment but is not pid 1, so a reaper never mistakes the agent's
+own kernel for an init. The markers have their own variable names, so an older
+yazi's reaper, which scans for the old ones, does not see this version's inits
+at all. An init from a version without the new markers is left alone: its id
+alone does not say which yazi owns it, and two yazi processes (a dev build, a
+test run, an endpoint helper) may run side by side. Before these checks a second
+yazi, or yazi's own test suite, could stop the live sandboxes of the first one,
+and every later command there failed with `cannot exec in a stopped container`
+(`TestReapLeasedLeavesAnInitOfAnotherStateDirectory`,
+`TestReapLeasedKeepsAContainerOfALiveDaemon`,
+`TestReapLeasedKillsALeftoverInitOnlyAfterItsLease`).
+
+### A sandbox that has stopped
+
+When the container behind a sandbox is gone or its init is dead, an exec, a
+kernel start or a process start fails with `the sandbox has stopped` as the
+message (the Go contract is `sandbox.ErrStopped`, checked with `errors.Is`), and
+the runtime's own words follow as detail - on a local runc sandbox and through
+an endpoint helper alike. The check is runc's state, never the error text: a
+command that exits non-zero inside a healthy sandbox is its own failure, not a
+stopped sandbox (`TestRuncExecAFailedCommandIsNotErrStopped`,
+`TestRuncExecOnAGoneContainerReturnsErrStopped`).
 
 To see what is running, list the containers with the managed runtime:
 
@@ -1371,10 +1975,11 @@ macOS below (`ProjectInUse`, `TestPruneKeepsAProjectALiveSandboxHolds`).
 
 "Last use" is the `.yazi-project` marker (`ProjectMarkerFile`), a JSON body of
 `{"project": "<path>", "last_used": "<RFC3339>"}` that `WriteProjectMarker`
-rewrites on every `Prepare` on runc (`(*RuncBackend).Prepare` in
-`internal/sandbox/runc_backend.go`) and on every `OpenSeatbeltProject` on macOS
-(`internal/sandbox/seatbelt_instance_darwin.go`). It therefore means "last
-prepared", not "created once". A directory without a readable marker is dated by
+rewrites when a sandbox starts (`(*RuncBackend).Prepare` in
+`internal/sandbox/runc_backend.go`, `OpenSeatbeltProject` in
+`internal/sandbox/seatbelt_instance_darwin.go`), once an hour while it runs, and when
+it ends (`endProjectUse`, `TestEndProjectUse`). So a sandbox that ran for a week and has
+just closed was used just now. A directory without a readable marker is dated by
 its own mtime and reported as `unknown project`. Each removal names the path, the
 size and the reason — `unused for 21d`, `unknown project, unused for 2d`, or
 `project /old/path no longer exists, unused for 30d`. `humanAge` reads days up to
@@ -1396,12 +2001,17 @@ project is gone but whose last use is within the age is reported under `Kept`
 with the reason "project … no longer exists, but last use is within … and a live
 sandbox cannot be ruled out".
 
-The age alone is not proof for a worker that has been running for longer than the
-age, because the marker's `last_used` is written once, when the worker starts.
-What closes that hole is the in-use lock: `HoldProjectLock` takes an exclusive
-`flock` on `<project>/.yazi-inuse` for as long as a worker uses the storage
-(`OpenSeatbeltProject` on macOS, `(*RuncBackend).Start` on Linux), the kernel
-releases it when the holder dies, and `ProjectInUse` probes it without taking it.
+The age alone is not proof that nobody uses the storage: a yazi from before the hourly
+note writes the marker's `last_used` once, when its worker starts.
+What closes that hole is the in-use lock: `HoldProjectLock` takes a shared
+`flock` on `<project>/.yazi-inuse` before a sandbox puts anything there and for as
+long as it runs (`OpenSeatbeltProject` on macOS, `(*RuncBackend).prepare` on Linux),
+the kernel releases it when the holder dies, and `ProjectInUse` probes it without
+keeping it. Several sandboxes can share a project. Deleting its storage on the
+[Storage page](storage.md) needs the lock alone, also against the sandboxes of the
+same yazi (`TestRemoveProjectStorageRefusesASandboxOfThisProcess`): the folder first
+gets another name, `.deleting-…`, and a sandbox that starts at that moment notices and
+makes a new one (`TestASandboxNoticesThatItsFolderIsGone`).
 `pruneProjectRoots` skips any directory whose lock is held, whatever its age, so
 a long-lived worker's storage survives. If the lock cannot be taken at start
 (a read-only or full state dir) the sandbox still runs and says so on stderr, and
@@ -1479,16 +2089,25 @@ lists the containers.
 
 Typed decisions live in `sandbox-permissions.json`. Supported scopes are once,
 session, project, and global. Session applies to one session; project applies to
-every session using the same project directory; global applies everywhere. A
-one-time deny is an answer for the current prompt only and is not persisted as
+every session using the same project directory; global applies everywhere.
+
+Files, the SSH agent and devices have no "once": the sandbox keeps them until it
+stops, so the shortest answer is **This session**. A one-time answer is there for
+what yazi does itself, one action at a time, such as a command on your machine.
+Until 30 December 2026 Linux offered "once" for files and SSH too, although the
+chat kept the access.
+
+A one-time deny is an answer for the current prompt only and is not persisted as
 standing policy. Deny-with-comment carries the user's comment into the harness
-rejection.
+rejection. A one-time allow is deleted when the turn ends, except while its
+decision notice is still on its way to the agent or a sandbox reload is still
+pending (see "Waiting for the answer: `background`").
 
 ### Answering a request with `/sandbox allow` and `/sandbox deny`
 
 The prompt is not the only way to answer a pending request. The access-request
 notice the model and the transcript show ends with
-`To approve: /sandbox allow <id> once. To deny: /sandbox deny <id> once <comment>`,
+`To approve: /sandbox allow <id>. To deny: /sandbox deny <id> once <comment>`,
 and both clients run exactly that line:
 
 ```
@@ -1500,7 +2119,8 @@ and both clients run exactly that line:
 - Both resolve the request through `sandbox.requests.resolve`, the call the
   prompt makes, so the daemon applies the same rules: an `allow` the backend
   cannot enforce at that scope is refused, a one-time deny is not stored.
-- The scope defaults to `once`. A `deny` whose second word is not a scope
+- Without a scope, `allow` takes the shortest answer the request offers and
+  `deny` is for once. A `deny` whose second word is not a scope
   treats everything after the id as the comment (`/sandbox deny <id> too risky`
   denies once with that comment); an `allow` with an unknown scope is an error.
 - The id is case-sensitive, and so is the comment: only the verb is
@@ -1518,7 +2138,7 @@ Proof: `internal/tui2/app/commands_sandbox_test.go` (terminal),
 
 ### Managed rules and exclusive mode (home-manager)
 
-Rules seeded from home-manager's `settings.sandbox.permissions` are
+Rules seeded from home-manager's `pinned.sandbox_permissions` are
 **managed**: they join the store like any global rule, and the
 `/sandbox permissions` panel lists them with a `· managed by config.json
 (home-manager)` tag on the row. Enter on such a row never asks for
@@ -1549,7 +2169,7 @@ Pinned by `TestManagedNetworkGrantsAreCanonicalized`,
 `TestReplaceSnapshotNeverPersistsManagedRows`
 (`internal/permission/managed_test.go`).
 
-With `settings.sandbox.permissionsExclusive = true` the daemon also refuses
+With `pinned.sandbox_permissions_exclusive = true` the daemon also refuses
 *new* global-scope grants, and the flag rides `sandbox.global_settings` as
 `permissions_exclusive`, so the terminal knows before answering. It re-reads
 the flag on attach, after `/reload` and whenever the `/settings` sandbox rows
@@ -2000,12 +2620,50 @@ caller passes: the session's network broker is one of them
 
 On Linux `runc` the approval is recorded and enforces nothing: the container has
 unrestricted egress and no broker, so a listen grant changes no rule. The
-container's own loopback is reachable from inside it, which is why a curio cannot
-proxy a `runc` session in this phase (see [Curios](curios.md), "Limits").
+container's own loopback is reachable from inside it, and a curio reaches it
+through the relay in [Curios on runc](#curios-on-runc), so a curio needs no grant
+on `runc`.
 
 An unsandboxed session has no profile to compile, so there is no grant to check:
 a server the agent starts on loopback is reachable, and yazi refuses to publish
 one that would proxy the daemon's own ports.
+
+## Curios on runc
+
+A [curio](curios.md) on a `runc` sandbox - local, or on an SSH endpoint - needs no
+`network.listen` grant. The container has its own network namespace, so its
+loopback is not the host's, and the daemon cannot dial it directly. Instead,
+`curios.expose` starts a small Python relay with the sandbox's own kernel
+(`sandbox.OpenPortRelay` in `internal/sandbox/curio_relay.go`):
+
+- The relay runs in the container with the sandbox's Python. The port is passed
+  to it as an argument, never written into the code.
+- It connects to `127.0.0.1:<port>` inside the container and copies bytes both
+  ways until either side closes. That is the only address it reaches.
+- Each new connection to the curio starts its own relay. When the client stops
+  sending, the relay half-closes the socket and keeps passing bytes back until the
+  server side finishes. If the server stays silent for 10 seconds after the client
+  stopped sending, the relay exits with an error, so the response is reported as
+  cut short rather than complete. It also exits when writing its output fails
+  (`portRelayIdleSeconds` in `internal/sandbox/curio_relay.go`;
+  `TestPortRelayExitsIdleAfterStdinEOF`, `TestPortRelayExitsOnStdoutWriteFailure`).
+  A port nothing listens on fails when the relay opens, with `ECONNREFUSED`
+  (`TestPortRelayRefusedFromOpenPortRelay`).
+
+What it does not do:
+
+- It adds no grant and changes no network rule. Egress on `runc` is unrestricted,
+  as it was before, and the relay does not change that.
+- It does not reach the host's loopback, the daemon's ports, or another sandbox.
+- It is not the `sandbox_port_relay` setting (socat) in `config.json`. That one
+  serves `sandbox_bindings` and is a different mechanism.
+
+Lifetime: closing the curio closes its connections, and each relay then exits
+within about 10 seconds, as above. Stopping the sandbox ends the relays with it.
+The runc contract test `TestSandboxContractRunc` (its `network/curio-relay` case)
+runs on Linux only, and only with `YAZI_SANDBOX_TEST_RUNTIME_DIR` set. On Seatbelt nothing
+changes: a curio there still needs the `network.listen` grant (see
+[Listening sockets](#listening-sockets)).
 
 ## Git inside the sandbox
 
@@ -2159,6 +2817,42 @@ ssh and openpgp), `TestSignOnHostTimesOutWhenNobodyApproves`, and, on macOS,
 `host.ssh` is now only about SSH transports (`ssh`, `scp`, `rsync`, `git` over
 SSH); committing never asks for it.
 
+### Instruction files
+
+`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and the skills folders are read-only in a local
+sandbox, whatever is granted around them, because yazi loads them into every session.
+The edit tool asks with a diff instead: [Changes to AGENTS.md and
+skills](instruction-files.md). `Specification.Seals` (`internal/sandbox/seal.go`)
+carries them. On Linux each is a read-only bind mount over the writable project, and
+the folders above it are bound onto themselves so they cannot be moved. A file the
+host replaces by renaming loses its mount; the daemon notices after the next command
+and seals it again before the next prompt. On macOS they are deny rules in the
+profile, which also refuse to create one.
+
+Git on Linux sees the project's files with another owner than the host does, and
+`git checkout -f` or `git rebase --abort` then try to rewrite a file whose
+content did not change, which a sealed file refuses. While files are sealed, the
+sandbox's git config therefore sets `core.checkStat = minimal` and
+`core.trustctime = false`: git compares a file's size and modification time only
+(`TestSealedSandboxGitIgnoresStatNoise`). The limit: a change that keeps both the
+size and the time of a file goes unseen by `git status` in the sandbox. A
+repository's own setting of these keys wins.
+
+"Allow for this session" lifts the seals by rebuilding the sandbox, and the
+rebuild is not tied to a prompt: when the answer arrives after the asking turn
+has ended - or while no turn is running - the session is rebuilt as soon as it
+is idle, the same way any other runtime-replacing grant is applied. When a
+background process still holds the runtime, the rebuild waits and the agent is
+told so: the job keeps running on the sandbox as it is, with the files still
+sealed, the grant is stored, and the rebuild happens before the next prompt.
+The change you allowed is written at once all the same, and the notice says so:
+only commands wait
+(`TestALateApprovalOfAWrittenFileIsNotCalledNotApplied`,
+`TestLateSessionApprovalStillRebuildsTheSandbox` and
+`TestLateSessionApprovalTellsTheAgentAboutABusyBackgroundJob` in
+`internal/app/instruction_reload_idle_test.go`).
+
+
 ### Git hooks
 
 Git hooks are the one place under a project where a file is executed by the next
@@ -2225,37 +2919,83 @@ whole git dir.
 cannot stop (`mv .git .git2 && git init`, an edit to `.git/config`, a background
 process). At open it records a fingerprint: the project root and git dir identity
 (device and inode, not only the path), each hook (name, mode, SHA-256; a symlinked hook
-also its target's hash), the exec-capable keys of the **effective** config
-(`git config --list --show-origin -z --includes`, so includes and `config.worktree`
-count; key, value and origin file), `info/attributes`, and the same for
+also its target's hash), the exec-capable keys of every config file git reads or could
+read (key, value and file: `include.path` and every `includeIf.*.path` are followed,
+whether or not their condition holds and whether or not the file is there yet, as are
+`config.worktree` files), `info/attributes`, `objects/info/alternates` (other
+repositories git takes objects from), and the same for
 `worktrees/*/{commondir,gitdir,config.worktree}` and `modules/**/{hooks,config,
-info/attributes}`. It re-checks after every `bash`, `ipython` and `edit` call, before
+info/attributes}`. Scripts in a project folder that `core.hooksPath` names are watched
+and a change is reported; they are project files, so nothing is moved. It re-checks after every `bash`, `ipython` and `edit` call, before
 every `host_operation`, before every yazi host git call (`bash.HardenedGit`), every
-2 s while the sandbox is open (a background process writes after any call returns),
-and at stop after the sandbox's processes are stopped. A check is stat-only (inode,
+2 s while something runs in the sandbox and for a minute after the last command (a
+background process writes after any call returns), every 10 s while nothing does, and at
+stop after the sandbox's processes are stopped. A check is stat-only (inode,
 size, mode, mtime and change time) until a signature moves; only then does it hash or
-ask git. Exec keys (`gitExecKeyPatterns`, case-insensitive, `*` is a subsection):
+ask git. The keys it watches are those with which git runs a program, reads another
+config that can, or writes or connects elsewhere (`internal/gitexec`, one list for the
+guard and the project sync; case-insensitive, `*` is a subsection):
 
 `core.hooksPath core.fsmonitor core.sshCommand core.editor core.pager core.askPass
 core.gitProxy core.worktree core.alternateRefsCommand sequence.editor
 credential.helper credential.*.helper diff.external diff.*.textconv diff.*.command
-difftool.*.cmd difftool.*.path mergetool.*.cmd mergetool.*.path guitool.*.cmd
-merge.*.driver filter.*.clean filter.*.smudge filter.*.process gpg.program
-gpg.*.program gpg.ssh.defaultKeyCommand pager.* (any value) alias.* (values starting
-with "!") submodule.*.update (values starting with "!") include.path includeIf.*.path
-remote.*.uploadpack remote.*.receivepack remote.*.vcs uploadpack.packObjectsHook
-protocol.allow protocol.*.allow url.*.insteadOf url.*.pushInsteadOf http.proxy
-http.*.proxy hook.*.command interactive.diffFilter browser.*.cmd browser.*.path
-man.*.cmd man.*.path instaweb.httpd trailer.*.command trailer.*.cmd
-sendemail.smtpServer sendemail.toCmd sendemail.ccCmd sendemail.headerCmd imap.tunnel
-lfs.*.path lfs.*.clean lfs.*.smudge lfs.standaloneTransferAgent
-extensions.worktreeConfig`
+difftool.*.cmd difftool.*.path mergetool.*.cmd mergetool.*.path mergetool.*.layout
+guitool.*.cmd merge.*.driver filter.*.clean filter.*.smudge filter.*.process
+interactive.diffFilter gpg.program gpg.*.program gpg.ssh.defaultKeyCommand pager.*
+alias.* hook.*.command include.path includeIf.*.path init.templateDir
+remote.*.uploadpack remote.*.receivepack remote.*.vcs remote.*.proxy
+uploadpack.packObjectsHook protocol.allow protocol.*.allow url.*.insteadOf
+url.*.pushInsteadOf http.proxy http.*.proxy http.curloptResolve http.cookieFile
+http.sslCAInfo http.sslCAPath http.proxySSLCAInfo gc.recentObjectsHook browser.*.cmd
+browser.*.path man.*.cmd man.*.path instaweb.httpd instaweb.modulePath
+trailer.*.command trailer.*.cmd tar.*.command sendemail.smtpServer
+sendemail.smtpServerOption sendemail.toCmd sendemail.ccCmd sendemail.headerCmd
+sendemail.sendmailCmd imap.tunnel svn.authorsProg lfs.*.path lfs.*.args lfs.*.clean
+lfs.*.smudge lfs.standaloneTransferAgent delta.pager delta.*.pager`, and every other key
+whose name ends in `command`, `cmd` or `program`.
+
+Some keys count only with certain values: `submodule.*.update` when it starts with "!";
+a remote's address when it is `ext::` something; `pull.twohead`, `pull.octopus`,
+`branch.*.mergeOptions`, `merge.tool`, `diff.tool` and the like when there is a path in
+the value (git runs `git-merge-x/y` of the project for the strategy `x/y`);
+`rebase.instructionFormat` when it can hold a line break; `submodule.*.gitdir` outside
+`.git/modules`; `http.sslVerify`, `core.protectNTFS`, `core.protectHFS` and
+`credential.protectProtocol` when they are off; `format.outputDirectory`, `lfs.storage`,
+`gc.repackFilterTo`, `extensions.refStorage`, `commit.template` and
+`format.signatureFile` outside the project. An alias always
+counts: `-c core.fsmonitor=./x status` needs no "!" to run a program.
+
+**Remotes on this computer.** A push to a folder on this computer runs the hooks of the
+repository in it, and a fetch from one brings its content into the project, also from a
+folder the sandbox may not read. So a remote's address, `branch.*.remote`,
+`branch.*.pushRemote` or `remote.pushDefault` that names a folder is put back, unless it
+was there when the sandbox opened; to add one, run `git remote add` yourself with the
+sandbox stopped. Remotes on other machines are the agent's to set. The files
+`.git/remotes/*` and `.git/branches/*`, with which old versions of git named remotes and
+which git still reads, are put back as they were
+(`internal/app/sandbox_git_guard_remotes.go`).
+
+Everyday git leaves the guard silent: commits, merges, rebases, stashes, remotes,
+worktrees, submodules, sparse checkouts and `git gc`
+(`TestGuardLeavesOrdinaryGitWorkAlone`). `core.worktree` in a submodule's config is
+accepted where it names a folder of the project outside `.git`, as `git submodule add`
+writes it, and `extensions.worktreeConfig` is no exec key: every `config.worktree` file
+is watched whether it is live or not. The files that tie a linked worktree to its
+repository (`commondir`, `gitdir`) are judged by what they say, since `git worktree add`,
+`move`, `repair` and `remove` write them: a `commondir` has to be `../..`, and a `gitdir`
+must not name a folder of yours that does not point back. One that is empty or gone is
+left alone for 30 seconds, because git writes these files in several steps and on a slow
+drive (a Windows drive under WSL) a check comes in between
+(`TestGuardWaitsUntilGitHasWrittenAWorktree`).
 
 **Quarantine.** A change not covered by a grant is undone, never deleted. What was
 moved lives in `<state dir>/sandbox/git-quarantine/<project hash>/<unix time>/` (0700,
 created with `os.Mkdir` after an `Lstat` of every parent - never inside `.git`, which
-the sandbox writes; a rename across file systems is a no-follow copy, a symlink is
-kept as its target text). New or changed hooks are moved there and the original hook
+the sandbox writes). Everything the guard moves or writes in a repository goes through
+folders it holds open, reached without following any link, so a folder swapped for a
+link while it works cannot send it outside (`sandbox_git_guard_fs.go`); git edits a
+copy of a config, never the file in place, and what your own git writes to it at that
+moment is kept (`TestGuardKeepsWhatIsWrittenWhileItRepairsAConfig`). New or changed hooks are moved there and the original hook
 is put back (a removed one is recreated); exec keys are restored at the file they came
 from (`git config --file` with the hardened git; multi-valued keys are unset and
 re-added in order; every other key is left alone; a key that only lost its value is
@@ -2288,7 +3028,91 @@ open* is moved or reset the same way (and kept in the quarantine). Make such edi
 the sandbox stopped, or grant `filesystem.write` on the hooks dir (hooks) or on
 `<common>/config` (config keys). The stat baseline follows only the guard's own edits,
 so a write that lands while it acts is seen at the next check; a check waits (at most a
-few seconds) for one in progress before a host git call runs.
+few seconds) for one in progress before a host git call runs, and the call is refused
+if that is not enough.
+
+**Nothing git would run stays where the guard cannot check it.** A link the sandbox
+makes where git looks for a folder or file of its own (under `.git/modules`,
+`.git/worktrees`, `.git/info`, or a `commondir` in a main repository) is moved aside,
+the link only. So is one anywhere else among git's own files: git writes through a link
+in the place of `.git/COMMIT_EDITMSG`, `.git/index` or a file under `.git/logs`, and
+`git am --abort` empties the folder that a link in the place of `.git/rebase-apply`
+names. Links that were there when the sandbox opened are yours, and those that git or
+Emacs makes for itself are left alone. A pipe there, on which git would wait for ever, is
+moved aside too (`internal/app/sandbox_git_guard_links.go`). Where
+going through these folders takes long (thousands of branches, a slow drive), a command
+does not wait for it and the check within the next seconds does it. A permission the
+sandbox took away (a hooks folder that cannot be listed or written, an unreadable
+config) is given back. A config that is a pipe or a
+device, or larger than 64 MiB, is moved aside and the file from before is put back. A
+config lock left in place does not keep a planted key: the guard repairs without it.
+
+**A submodule's work folder.** The folder `core.worktree` of a submodule names is
+watched too: a link the sandbox puts in its place is moved aside (the link only), so
+the user's `git checkout .` in the submodule cannot write outside the project. A link
+the user had there at open is theirs and left alone.
+
+**The staging area (index).** Git checks a path when it takes it into the index and
+not again, so an index with `../x` or `.git/hooks/y` in it makes your `git restore .`
+write there. The guard looks at every index of the repository that changed (its own,
+those of linked worktrees, submodules and their worktrees, and the shared files of a
+split one). It copies the index into yazi's state folder, lists it in an empty
+repository of its own there, and has git itself judge the paths that look odd, with
+git's protections for Mac and Windows disks on. A path git refuses is taken out;
+everything else you had staged stays, and the old index is kept in the quarantine.
+Ordinary names such as `testdata/x.git/HEAD`, `a\b` or `.gitignore` are not touched. An
+index git cannot read is a doubt until it can (`sandbox_git_guard_index.go`).
+
+**A rebase in progress.** The `exec` lines of a rebase's todo list run on your computer
+when the rebase goes on. A line that a command in the sandbox put there is taken out,
+and the list as it was is kept in the quarantine. While that command still runs nothing
+is touched, so an agent's own `git rebase -x` works. Lines that were there when the
+sandbox opened stay, and so do those that came while nothing ran in the sandbox: your
+own `git rebase -x "make test" main` in a terminal is left alone, and a notice names what
+it will run (`sandbox_git_guard_rebase.go`).
+
+**Other operations in progress.** A few more files with which git goes on name a program
+or a path, and git uses them as it finds them. One that says what git would not have
+written is moved aside (`sandbox_git_guard_progress.go`):
+
+- a merge strategy with a path in it (`rebase-merge/strategy`, `sequencer/opts`), which
+  git runs as a program of the project,
+- `--build-fake-ancestor` in `rebase-apply/apply-opt`, with which `git am --continue`
+  writes a file anywhere,
+- a file outside the project, or one that is a link, in `MERGE_RR`. The next `git commit`
+  copies every file listed there into `.git/rr-cache`, where the sandbox could read it.
+
+**What the guard cannot read, it does not accept.** A config file that git cannot
+parse, an include that loops or goes more than ten deep, a `HEAD` written over so that
+git no longer opens the repository, or something planted that the guard could not move
+or reset leaves what the guard knew as it was. Until it is resolved:
+
+- you are told once in the chat which file it is,
+- yazi runs no git of its own in the repository and no `host_operation` command for
+  the session, and says why when one is asked for,
+- every check reads everything again, and hooks and the readable files are still put
+  back.
+
+When the file can be read again it is compared with what was there before. For
+example, if you save `.git/config` with a typo while a sandbox is open, you get a
+"Git guard" notification naming the file; fix the typo and yazi carries on, and a
+command the sandbox added in the meantime is removed. A sandbox that is rebuilt or
+restarted while something is unresolved keeps the old baseline, and yazi's git stays
+refused after the sandbox is gone until the file is fine; a restarted daemon forgets
+this and starts from what it finds. To go on without fixing it, switch the sandbox off
+for the chat (the Sandbox menu, or `/sandbox off`).
+
+Git refusing a repository for reasons of its own - another owner (`safe.directory`),
+a newer repository format, a broken line in your `~/.gitconfig` - is not such a case:
+the guard reads the files itself, and tools run. Without a git it can run (none, or
+older than 2.15) the guard watches hooks only.
+
+If the guard cannot read the repository when the sandbox opens, it has nothing to
+compare with: it removes nothing, and no tool of the session runs until a reading
+succeeds, which is tried again at every call. The refusal names the file. A Stop
+while the sandbox is opening does not cut that first reading short
+(`sandbox_git_guard_read.go`, `TestGuard*` in
+`sandbox_git_guard_unreadable_test.go`).
 
 **Global hooks are offered only when safe.** The user's global `core.hooksPath` directory
 is not given to the sandbox when the sandbox could also write it (inside the project or a
@@ -2304,19 +3128,25 @@ minus `GIT_DIR`, `GIT_WORK_TREE`, `GIT_CONFIG_PARAMETERS`/`COUNT`/`KEY_*`/`VALUE
 `GIT_CONFIG_GLOBAL`/`SYSTEM`/`NOSYSTEM` file selectors stay); `GIT_TERMINAL_PROMPT=0
 GIT_OPTIONAL_LOCKS=0`; and `-c core.fsmonitor=false -c core.hooksPath=/dev/null
 --no-optional-locks`, so `git status` cannot run a `core.fsmonitor` the sandbox wrote
-(`TestGitDirtyNeverRunsTheRepositoryFsmonitor`). The guard runs first (stat-only) before
-each such call.
+(`TestGitDirtyNeverRunsTheRepositoryFsmonitor`). `status` and `diff` get
+`--ignore-submodules=dirty`, so git does not start itself inside a submodule or nested
+repository under that repository's config (`TestHostGitStatusStaysOutOfNestedRepositories`).
+The same command (`internal/hostgit`) is used for `ls-files`, `check-ignore` and remote
+discovery. The guard runs first (stat-only) before each such call.
 
 **Limitations.**
 
 - On runc a hook that points at a host-only path (a Nix store script, `/usr/local`
   tool) fails at run time; the mount does not carry closures.
 - Nested repositories inside the project are not protected, except submodule git dirs
-  under `<common>/modules`. A user who `cd`s into a repository the agent created and
-  runs git is in the position of cloning an untrusted repo. Submodule *worktree*
-  `.git` entries are not fingerprinted yet.
+  under `<common>/modules` - also not one the project records as a gitlink (`git add
+  vendor`), although your own `git status` then runs git inside it, under its config.
+  A user who `cd`s into a repository the agent created and runs git is in the position
+  of cloning an untrusted repo. Submodule *worktree* `.git` entries are not
+  fingerprinted yet.
 - The guard is detective for config: between a write and the next check (at most
-  about 2 s, or the next host git call) the host could run git on a changed config.
+  about 2 s, or the next host git call; 10 s for a process that detached itself from its
+  command, once no other has run for a minute) the host could run git on a changed config.
   A process the agent leaves running on Seatbelt can outlive the sandbox's stop and
   write after the last check; the sandbox is stopped before that last check.
 - Files that host tools run from the *worktree* are ordinary project files and
@@ -2325,15 +3155,90 @@ each such call.
   repo-level `core.hooksPath` pointing into the project (the read-only mount of
   `.git/hooks` then protects nothing - the real hooks are project files),
   Makefile and `package.json` scripts, `.envrc`, `.vscode/tasks.json` and settings,
-  `.devcontainer/`, `.mise.toml`, `.gitmodules`, and an `exec` line left in an
-  in-progress rebase todo. Review agent-edited project files before running them on
-  the host.
+  `.devcontainer/`, `.mise.toml` and `.gitmodules`. Review agent-edited project files
+  before running them on the host.
 - Follow-ups, not built: persisting the last known-good fingerprint per project in the
   state dir so the *next* open compares against it (catches a write after the last
   check, or by a crashed session); fsnotify instead of the 2 s ticker; notify when an
   effective repo-level `core.hooksPath` resolves inside the project; a "changed since
   session start" advisory for auto-executed project files; a strict mode with a
   read-only `.git/config`.
+
+## The shared sandbox test suite
+
+`internal/sandbox/contracttest` is one set of cases that runs against every
+sandbox backend: the native macOS sandbox (`TestSandboxContractSeatbelt`), the
+Linux container backend (`TestSandboxContractRunc`, run on the Linux machine
+itself) and a Linux endpoint (`TestSandboxContractEndpoint`, run only when
+`YAZI_SANDBOX_TEST_ENDPOINT` names an SSH destination). A case drives a sandbox
+only through the public `Backend`/`Instance` interfaces and the permission
+store, so it never names a backend; a new backend joins by adding a factory.
+`TestCasesDoNotNameABackend` holds that line.
+
+Run all of it with `scripts/sandbox-suite.sh` (`--mac`, `--linux`), or one
+backend directly:
+
+```sh
+go test -run TestSandboxContractSeatbelt ./internal/sandbox
+YAZI_SANDBOX_TEST_ENDPOINT=user@example-host go test -timeout 15m -run TestSandboxContractEndpoint ./internal/sandbox
+```
+
+`scripts/check.sh` runs the first two. The endpoint run takes four to five
+minutes over ssh, so it is started by hand, with `-timeout 15m`, when
+`internal/endpointagent` or the endpoint path of the sandbox changes.
+
+The runner prints one line per backend - `PASS|FAIL|NOT RUN  <backend>  <n>
+cases, <m> skipped  <seconds>s` - and the reason of every skip. A skipped case
+always names its reason; a run that cannot happen says NOT RUN, never PASS.
+The targets are 60 s and 500 MB of temporary disk on the Mac, and 180 s with a
+warm image and 1 GB of temporary disk on Linux (not counting the sandbox image);
+nothing the run creates may be left behind.
+
+### Adding a case
+
+Add a `<area>/<case>` function to one `cases_<area>.go` file and register it in
+its `init`. Use the `Env` helpers - `Start`, `Exec`/`Shell`, `Grant`, `Apply`,
+`Host` - and nothing backend-specific; `TestCaseNames` checks the area list and
+`TestCasesDoNotNameABackend` checks the rest. A refused case must prove the
+action did not happen (the file unchanged, the server saw no connection), not
+only that an error came back.
+
+### Listing a difference
+
+When a backend really behaves differently, add a
+`Difference{Case, Backend, Instead, Why}` to `Differences` in
+`internal/sandbox/contracttest` and branch in the case on `e.Differed()`,
+checking what happens instead. An unlisted difference fails the suite (the
+strict expectation fails) and a listed one that no longer happens fails it too
+(the alternative check fails, or `Run` reports that the case never asked). A
+difference about a permission must agree with `sandbox.PermissionEnforcement`;
+`TestDifferences` checks that. The table below is generated from the code:
+
+```sh
+go test -run TestDifferencesDocumented ./internal/sandbox/contracttest -update
+```
+
+<!-- sandbox-differences:start -->
+Intended differences:
+
+| Case | Backend | What happens instead | Why |
+| --- | --- | --- | --- |
+| `devices/granted` | seatbelt | the grant opens no device file: it names one unix socket there | the macOS sandbox enforces a device grant as a connect rule for a container daemon's socket and has no rule for a device file |
+| `grants/one-time` | seatbelt | activation is refused: the profile carries standing grants only | a Seatbelt worker's grants are compiled into its profile, which has no request-scoped enforcement for a one-time allow |
+| `limits/resources` | seatbelt | the sandbox refuses to start with resource limits | a Seatbelt worker is a set of host processes with no cgroup, so there is nothing to apply a container limit to |
+| `network/listen` | runc | the sandbox listens on any port; the grant changes nothing | PermissionEnforcement(runc, network.listen) is not enforced: nothing filters ports in the container's network namespace |
+| `network/private` | runc | the connection is decided by the container's network mode; the grant changes nothing | PermissionEnforcement(runc, network.private) is not enforced: the container has unrestricted egress and no broker |
+| `network/ssh` | runc | the connection is decided by the container's network mode; the grant changes nothing | PermissionEnforcement(runc, network.ssh) is not enforced: the container has unrestricted egress and no broker |
+| `network/url` | runc | the connection is decided by the container's network mode; the grant changes nothing | PermissionEnforcement(runc, network.url) is not enforced: the container has unrestricted egress and no broker |
+| `tools/curl-https` | runc | the request is allowed by the container's own public egress; no grant is involved | the runc backend has unrestricted egress and records network grants without enforcing them |
+
+Known problems awaiting a decision (unintended differences: the suite checks them, but they are the user's decision):
+
+| Case | Backend | What happens today | Decision needed |
+| --- | --- | --- | --- |
+| `process/background-after-close` | runc | a process detached by its shell survives Close and writes its marker | make container teardown kill every process in the container, or document the lifetime |
+| `tools/curl-https` | seatbelt | for example.com the TLS handshake completes but certificate verification fails (github.com succeeds) | decide whether the Seatbelt sandbox must reproduce the macOS keychain trust, or document that HTTPS works only for chains in the file bundle |
+<!-- sandbox-differences:end -->
 
 ## What the sandbox is, and what is outside it
 

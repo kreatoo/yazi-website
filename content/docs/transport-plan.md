@@ -102,7 +102,11 @@ The bridge had no version exchange until `bridge.hello`: the web page ships
 with the daemon, so it never needed one, but a client with its own release
 cycle does. **Today** the first event on every socket is
 `{"event":"bridge.hello","payload":{"contract_version":1,"methods":[...]}}` -
-the contract version and the sorted list of methods this bridge forwards.
+the contract version and the sorted list of methods this bridge forwards. It
+also carries `capabilities` and, in bytes,
+`"limits":{"frame":16777216,"upload":10485760,"upload_unpacked":52428800}`
+([File sizes](remote.md#file-sizes)); a client reads absent limits as 8 MiB a
+frame, 4 MiB a file and no gzip.
 `bridgeContractVersion` bumps only for a breaking change (a removed method, a
 changed frame shape, a renamed event), never for an addition, and a client that
 does not understand the version must refuse loudly rather than half-work. The
@@ -457,8 +461,15 @@ Status:
   id is present), and accepts `request_id` only as a non-empty string of at
   most 256 bytes, refusing any other shape before it attaches the socket
   (`promptIdentity` in `internal/remoteui/session.go`). `bridge.hello` lists
-  `"capabilities": ["prompt_receipts"]` so a page can tell the support is
-  there; adding a capability does not bump the contract version.
+  `"capabilities": ["create_receipts", "prompt_receipts"]` so a page can tell
+  the support is there; adding a capability does not bump the contract version.
+  `create_receipts` says `session.create` takes `request_id` the same way: the
+  same device asking again gets the same chat, while the first call still runs
+  and after a daemon restart; the same id with other parameters is refused, a
+  create that failed can be tried again with it, and a chat deleted meanwhile is
+  not made again. A bridge without it refuses the field, so a client sends it
+  only when the capability is listed (`createOnce` in
+  `internal/app/session_create_receipt.go`).
   `internal/remoteui/prompt_receipts_test.go` proves the stamp, the forwarding
   of a 256-byte `request_id`, and that a malformed one is refused with no
   prompt call and no attachment.

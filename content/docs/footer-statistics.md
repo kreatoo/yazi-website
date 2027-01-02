@@ -10,10 +10,10 @@ project · $0.42 · openai/gpt-4.1:high · ↑ 12.3k · ↓ 4.1k · ↺ 88.2k (8
 
 | Reading | What it counts |
 | --- | --- |
-| `$0.42` | What this branch has spent, at the price each answer was billed at. A branch on a subscription reads `plan`, a mixed one `$0.42 + plan` (see [Sessions on a plan](#sessions-on-a-plan)); the **Session cost** setting can show the money with plan calls at API prices instead ([usage.md](usage.md#session-cost)). |
-| `↑ 12.3k` | Fresh prompt tokens: the input that was not served from cache. |
+| `$0.42` | What this branch has spent, at the price each answer was billed at. A branch on a subscription reads `plan`, a mixed one `$0.42 + plan` (see [Sessions on a plan](#sessions-on-a-plan)); the **Session cost** setting can show the money with plan calls at API prices instead ([usage.md](usage.md#session-cost)). Writing the summary of a compaction is not in it; the session list and the Usage page count it. |
+| `↑ 12.3k` | Fresh prompt tokens: the input that was not served from cache, including the part written to the cache for next time. |
 | `↓ 4.1k` | Output tokens the model generated. |
-| `↺ 88.2k (87%)` | Cache-read tokens and their share of the prompt. |
+| `↺ 88.2k (87%)` | Cache-read tokens and their share of the prompt, which is `↺` out of `↑` and `↺` together. |
 | `◔ 34.5k (3%)` | The size of the context the model will be sent, and its share of the model's window. |
 
 The model segment names the model by its full identity, `provider/model-id`,
@@ -116,6 +116,12 @@ the append and reuses everything before it. Nothing about the number changes: an
 unknown window still reports the tokens alone, an ACP agent's reply in the
 history of a session that switched to a yazi model is still estimated rather than
 trusted, and a compaction still measures its summary plus the retained tail.
+
+Until the first reply after a compaction, and for text newer than the last reply, the
+size is an estimate, corrected by how the chat's model has counted so far (see
+[How yazi knows the size](compaction.md#how-yazi-knows-the-size)). The next reply
+replaces it with the provider's own count, or the one after it when the compaction
+came in the middle of the model's work.
 
 The cache is invalidated by the entries themselves, never by a clock: a branch
 switch, a rewind or a fork is not an extension of the cached branch and is
@@ -239,7 +245,9 @@ in `internal/app/catalog_failure_ttl_test.go`.
 
 Every answer is priced from the model catalog when it is recorded, at the model's
 per-token API rate, including answers on a subscription (commit 4ddc53ca, "price
-every answer from the catalog"). That price is still stored on every usage row. What
+every answer from the catalog"). Cache writes and the higher prices some models have for
+long prompts are part of it ([usage.md](usage.md#how-a-request-is-priced)). That price is
+still stored on every usage row, and a later change of the catalog does not alter it. What
 changed is how it is shown: a call made on a subscription (the ChatGPT sign-in, the
 Antigravity sign-in, or Anthropic with a Claude sign-in token) is not money you were
 billed, so it is no longer added to the cost.
@@ -301,100 +309,110 @@ Proven by `TestSnapshotAdoptsTheDaemonTurnStart` and
 
 ## The tok/s readout
 
-With `/speed` on (or the `settings.speed` default), the footer's speed row shows
-how fast the model is generating. The number is one provider call's output
-tokens divided by the time that call spent generating them, where both halves
-come from the daemon: it watches each call's stream, decides once what the
-numerator and the window are, and reports the pair on the usage event (and
-persists the same pair for the branch rate). The client never re-derives the
-rule, so the footer, the average and the web usage bar's `Speed` reading all
-use the same numbers.
+The speed row under the prompt shows how fast the model writes. It is on by default;
+`/speed` hides it.
 
-The window always starts at a delta the call really streamed and ends when the
-call settles. While text streams, the row is a live estimate from the
-characters seen so far; the moment the call settles, the provider's own counts
-replace it.
+```text
+92.4 tok/s · avg 88.0 tok/s
+```
 
-How reasoning is handled, per provider:
+- The first number is the last finished call: the tokens the model wrote over the time
+  the call took, from sending the request to the end of the answer.
+- `avg` is the same over all calls on the branch: all their tokens divided by all
+  their time. The daemon works out both, so they are right as soon as you open a session.
 
-- **The reasoning streamed as deltas** (Anthropic thinking, Gemini with
-  `includeThoughts`, OpenAI reasoning summaries, ACP agents that stream
-  thoughts): the thought is inside the window, so every output token counts
-  over the whole window, from the first delta of any kind.
-- **The reasoning was hidden** and the provider reports how many tokens it
-  was (OpenAI `completion_tokens_details.reasoning_tokens` / Codex
-  `output_tokens_details.reasoning_tokens`, ACP `thoughtTokens`): those tokens
-  never streamed, so a window that starts at the first visible delta cannot
-  contain them. The daemon subtracts them and measures the visible remainder
-  over that window. A round with 4308 output tokens of which 4200 were hidden
-  reasoning, over a 1 s visible window, reads ~108 tok/s — not 4308.
-- **The provider reports no separate count** (Anthropic and Bedrock stream
-  their thinking; Gemini's `candidatesTokenCount` already excludes the
-  thoughts it reports in `thoughtsTokenCount`): nothing is subtracted, because
-  there is nothing hidden left in the numerator.
+Thinking counts. A provider that reports thinking tokens outside its output count
+(Gemini, in `thoughtsTokenCount`) adds them to the sample, because the model spent the
+call writing them. A provider whose output count already contains its thinking
+(Anthropic, OpenAI) adds nothing, so nothing is counted twice
+(`usage.RateSample`, `internal/usage/usage.go`, with the `separate` count set only by
+the Google adapter, `internal/provider/google/google.go`).
 
-A tool or command execution never contributes to the speed. The clock stops
-when the model finishes its reply, and the tool's runtime and its output arrive
-as tool events that the readout ignores. Each tool-call round is measured on
-its own, so the next round's window never includes the previous round's tool
-time.
+The web chat shows the first number in the row under the message box, and both in the panel
+of the context ring.
 
-Two kinds of rounds contribute no sample, because the numerator and the window
-would not describe the same generation:
+The time includes the wait for the first token, so the number is a little lower than the
+speed at which text appears. That is on purpose. Many providers let the model think without
+saying so, or hold the answer back and send it in one go. Measured from the first piece of
+text, a call that wrote 1,004 tokens in 10.8 seconds read 9,045 tok/s, because they arrived
+in the last 0.1 seconds. It now reads 93.
 
-- a round with no measurable window: nothing observable streamed (a reply
-  delivered in one buffered burst), or the window is under 100 ms — delivery
-  speed, not generation speed;
-- a round the daemon could not reduce to a visible numerator (hidden reasoning
-  with no provider count for it).
+- While an answer is being written the row keeps the last finished call. Counting the
+  letters that arrive would measure the delivery again.
+- Tools do not count: a call ends when the model asks for the tool, and the next one starts
+  after it.
+- An ACP agent reports the tokens of a whole prompt at its end. They are divided by the
+  time of all its answers in that prompt, without the tools between them.
+- A call without a number leaves the last one: a stopped or failed answer, one without
+  output, and one shorter than 100 ms. Compaction summaries are not part of it either.
+- The span starts when the daemon asked the provider for the stream, not when the
+  answer's message began. The work a request needs in front of that ask - the branch
+  read and projection, a compaction the request itself triggered, a first attempt the
+  provider refused outright, and the retry that followed it - is not part of the call
+  that wrote the tokens, and it is not counted. Inside the ask, the open and the wait
+  for the first token stay in: that is the model call being slow, which the whole-call
+  rule above is about. An account switch the provider stack makes on its own (a plan
+  running out, an in-dispatch retry ladder) still counts; it happens inside the one
+  dispatch the answer came from.
 
-A skipped sample leaves the previous reading on the footer and does not enter
-the average; the average is taken over the accepted samples of the session.
-The same persisted numbers feed the branch rate the daemon computes for the
-web usage bar's `Speed` reading: rows without a measured window stay out of
-that average while their tokens still count in the totals. Rows written before
-the rate columns existed (migration 030) carry no persisted window; they keep
-the earlier rule - output tokens over first output to the end - and do enter
-the average, so an older session can still show a high average from a round
-that mostly reasoned. A compact fork copies the source session's usage rows
-with their reasoning and rate columns intact
-(`copySession`, `internal/store/treeops.go`), so the fork reads the same tok/s
-as the source instead of falling back to that legacy rule.
+The rows recorded before the whole-call rule are measured again when the database is
+upgraded. The upgrade itself only prepares the change (migration 043); the daemon then
+re-derives the stored samples in the background, a few thousand rows per step, and goes on
+where it was after a restart (`internal/store/usage_recompute.go`). It measures the calls of
+deleted chats too, which the Usage page still counts
+(`TestUsageRateBackfillCoversDeletedChats`); a database whose walk had already finished with
+an earlier build keeps their old readings. Until that walk is
+done, the medians and averages on the Usage page mix samples of both rules — a row it has
+not reached yet shows the old reading of the same call, not a wrong one. Calls recorded
+from the upgraded daemon carry the new rule from the first moment. Only the old rows of
+ACP agents have no speed: their times did not cover the whole prompt.
 
-For OpenAI Responses and Codex the streamed reasoning is a summary of the
-hidden reasoning, not the reasoning itself, so the "reasoning streamed" window
-starts at the first summary delta and the reading is approximate for those
-providers.
+A database that ran an earlier build of this change recorded these migrations under the
+numbers 41 and 42, which the search index and the Storage page now use. Its next start
+repairs that by itself: the two rows are re-recorded as 43 and 44, the search index applies
+as 41, and the samples are not measured a second time.
 
-There is no upper bound on the displayed rate: a fast model's real generation
-speed is shown as measured. The estimate is only fed by deltas this client
-received after it attached — the history a mid-stream attach replays arrives
-in one burst, which is delivery, not generation, and it neither starts nor
-feeds the estimate. The events a rebind replays to catch the client up count
-the same way: the connection marks the updates its flush returns as replayed
-(`internal/connection` `Update.Replayed`, set where a flush publishes the
-events the stream missed), and the host projects them as `Event.Replay`
-(`internal/tui2/host` `pump`), so a burst the daemon buffered while the
-transport was down cannot become a reading either.
+Rows recorded before the thinking rule are left as they are, and no migration recomputes
+them: the only samples that change meaning are Gemini's, and the calls behind them never
+reported how many of their tokens were thoughts, so the old rate cannot be corrected from
+what was stored. A Gemini sample from an older daemon runs a little low for exactly this
+reason; every call recorded from this one includes the thoughts.
 
-Proof: `TestSpeedSampleMeasuresAHiddenReasoningRoundOverItsVisibleWindow`,
-`TestSpeedSampleUsesTheWholeWindowWhenReasoningStreamed`,
-`TestSpeedEstimateIgnoresAReplayedBurst`,
-`TestRebindCatchUpIsMarkedReplay` (`internal/tui2/host/daemon_test.go`) and
-`TestSpeedEstimateSurvivesAFastModel` in
-`internal/tui2/app/speed_sample_test.go` and
-`internal/tui2/app/speed_estimate_cap_test.go`;
-`TestAssistantRoundRateMatchesTheWindowToTheNumerator` and
-`TestRecordAssistantUsagePersistsTheHiddenReasoningRate`
-(`internal/app`); `TestSpeedSampleRule` in `internal/usage/usage_test.go`;
-`TestUsageSummaryRatesUseThePersistedNumbers` and
-`TestUsageSummaryRateLeavesOutBursts` in `internal/store/usage_test.go`; the
-provider splits are pinned per provider:
-`TestStreamParsesReasoningTokens` (`internal/provider/openai`,
-`internal/provider/codex`), `TestStreamKeepsReasoningTokensZero`
-(`internal/provider/google`), `TestUsageOfMapsThoughtTokens`
-(`internal/acpbackend`), and `TestUsageReasoningTokensRoundTrip`
-(`internal/provider/pluginstream`).
+### Undoing the whole-call change
+
+The change is migration 043. It keeps every sample it replaces in the `usage_rate_before_041`
+table of the daemon's `state.db` (the name keeps the number the table was first made under).
+The background walk copies a sample into the table before it overwrites the row, so the copy
+is complete once the walk is done; a database that ran an earlier build of this change
+already has its copy, made when its migration ran in one transaction. To go back to the old
+numbers, stop the daemon, back up `state.db`, and run:
+
+```sql
+UPDATE usage_events SET rate_tokens = b.rate_tokens, rate_span_ms = b.rate_span_ms
+  FROM usage_rate_before_041 AS b WHERE usage_events.id = b.id;
+UPDATE deleted_usage SET rate_tokens = b.rate_tokens, rate_span_ms = b.rate_span_ms
+  FROM usage_rate_before_041 AS b WHERE deleted_usage.id = b.id;
+```
+
+A daemon from this version measures new calls with the new rule either way; the table only
+brings back the rows that existed before the upgrade.
+
+What proves it: `usage.RateSample` (`internal/usage/usage.go`) is the only rule, with
+`TestRateSampleIsOverTheWholeCall`; the span's start is the provider dispatch
+(`internal/app/assistant_round_dispatch.go`), with
+`TestRateSpanStartsAtTheDispatchNotAtMessageStart`,
+`TestRateSpanStartsAtTheRetryNotAtTheRefusedAttempt` and
+`TestRateSpanKeepsMessageStartWithoutADispatchOfItsOwn`
+(`internal/app/rate_span_dispatch_test.go`);
+`TestAssistantRoundRateIsOverTheWholeCall` and
+`TestACPRateIsOverAllSegmentsOfThePrompt` (`internal/app/assistant_round_test.go`);
+`TestUsageSummaryRateIsOverWholeCalls` (`internal/store/usage_test.go`) and
+`TestUsageRateBackfillMeasuresOldRowsOverTheWholeCall`,
+`TestUsageRateBackfillBacksUpEveryReplacedSampleOnce` and
+`TestUsageRateMigrationOpenIsFastOnHundredThousandsOfRows`
+(`internal/store/usage_recompute_test.go`);
+`TestSpeedIsTheLastSettledCall` and `TestSpeedAverageIsTheDaemons`
+(`internal/tui2/app/speed_sample_test.go`).
 
 ## The workspace branch
 

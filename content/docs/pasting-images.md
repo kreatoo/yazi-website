@@ -100,6 +100,12 @@ local number: the session cache refused it: …*). The number is only meaningful
 in this composer: another client of the session resolves the same `[image #N]`
 through the session's cache, to a different image.
 
+**The web page's sizes are its own.** A browser sends an image in one frame,
+so from the web one image travels at most 10 MiB and the images of a message
+at most 14 MiB as they travel; a picture over that is made smaller in the
+browser first. The terminal's limits are the ones under "What the clipboard
+can hold" below. See [Remote web UI](remote.md).
+
 **A send discards what you detached.** When you delete a token and the
 message goes out, that image is dropped from the session's cache so it does
 not linger for the other clients. Images the sent text still references stay

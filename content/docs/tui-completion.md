@@ -109,7 +109,7 @@ scope after them are typed (see "Answering a request" in
 [sandbox.md](sandbox.md)).
 
 Commands whose argument is a value you type (`/model [search]`,
-`/compact [instructions]`, `/goal [objective]`, `/btw [question]`, `/name`, `/new`,
+`/compact [instructions]`, `/goal [objective]`, `/btw [question]`, `/name`, `/new`, `/chat`,
 `/resume`, `/export`, `/import`, `/preview`) open no verb menu and keep no
 default: their argument is yours to type.
 

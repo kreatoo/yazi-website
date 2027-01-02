@@ -414,14 +414,36 @@ strings, and `OpenSeatbeltProject` stores the workspace resolved, so every
 background command for a project under `/tmp` or a symlink (on macOS `/tmp` is
 `/private/tmp`) was refused and `bash(background=True)` could not start at all.
 
+## Log files are capped
+
+Four logs live in the state directory: `daemon.log`, `store.log` (yazi-store),
+`web.log` (yazi-web) and `compaction.log`. Each is capped at 10 MB with one older
+copy beside it (`daemon.log.1`, ...): `internal/logfile` (`TestOpenRotatesAnOversizedLog`,
+`TestOneRotatedCopyOnly`).
+
+The daemon, yazi-store and yazi-web write their log through the descriptor they
+were started with, so their log is checked when the process starts: one already
+over the cap becomes `<name>.1` and the process starts a fresh file
+(`TestStartDaemonRotatesAnOversizedLog`, `TestStartExecCapsTheStoreLog`,
+`TestStartExecRotatesAnOversizedWebLog`). `compaction.log` is written by the
+daemon itself and rotates as soon as a write would cross the cap
+(`TestCompactionDiagnosticRotatesAnOversizedLog`).
+
+What is no longer logged, because it said nothing on every turn or every
+second: the skipped outputs of one notification are one line, not one per output
+(`TestNotifyDispatchAggregatesSkippedOutcomes`); yazi-web does not log the
+daemon's status probe (`TestAccessLogSuppressesTheStatusProbe`); yazi-store does
+not log `/v1/health` and logs an empty change-feed poll once a minute
+(`TestAccessLogSuppressesHealthAndThrottlesKeepalives`).
+
 ## Database maintenance
 
 `yazi db` runs store maintenance against the local database without a daemon:
 
 ```sh
-yazi db status                      # file, WAL and free-page counters
+yazi db status                      # file and WAL size, and what a rebuild would free
 yazi db checkpoint                  # flush and truncate the write-ahead log
-yazi db vacuum [--full]             # incremental (default) or full VACUUM
+yazi db vacuum [--full]             # give free pages back, or rebuild the whole file
 yazi db prune --older-than 30d      # dry run: reports what would be deleted
 yazi db prune --older-than 30d --yes
 ```
@@ -439,6 +461,12 @@ its first answer instead of queueing the prompt twice (see "Sending a prompt
 exactly once" in [plugin-api.md](plugin-api.md)); the report counts them
 separately as "prompt receipts".
 
+With a conversation go the files of its [background
+jobs](subagents.md#when-a-background-process-is-lost), in `processes/` in the state
+folder, and its [saved Python variables](saved-chat-states.md), in `artifacts/`. With
+`--db`, those files stay for the moment, because that database may be a copy; yazi deletes
+them later.
+
 Prune's steps (sessions, then receipts, then leases) commit separately, so a
 failure in a later step leaves the earlier ones done. The command prints the
 partial result with a `partial prune:` note and then the error, so a user always
@@ -454,24 +482,90 @@ adds a table scan to a hot path; `yazi db prune` is what removes the rest.
 A prune is safe to run against a live daemon. Two things protect a session that
 is in use: the command adds every session holding a live lease (the daemon
 renews a lease every ten minutes for each session it is serving) to the keep
-set, and the delete itself re-checks `last_activity_at` inside the same
-`BEGIN IMMEDIATE` transaction that selected the rows, so a session resumed
-between the select and the delete survives and is not reported as removed.
+set, and it chooses and deletes in one write transaction, so a session that
+somebody resumes at that moment either survives or was not there any more
+(`TestPruneDoesNotDeleteASessionResumedWhileItWaits`).
+
+The conversations are gone from every list and search at once. Their messages
+take longer, because each has to leave the search index too: they go in short
+steps, and a running yazi saves in between. The command returns when the last
+one is gone. If you interrupt it before that, nothing comes back: it says that
+messages still take space, and yazi deletes them the next time it runs
+(`internal/store/session_delete.go`, `TestPurgeGoesOnWhereItStopped`). What the
+conversations cost stays on the [Usage page](usage.md#every-call-counted-once).
 
 `checkpoint`, `vacuum` and `status` change no rows and need no confirmation.
 
-`--full` rewrites the whole database, needs free disk space equal to its size,
-and holds the write lock for its entire duration — so it is never implicit and
-the command refuses it while a daemon is serving sessions on the database
-(`--full` against a live daemon is a busy-timeout failure at best and a stalled
-daemon at worst). Stop the daemon, run `yazi db vacuum --full`, start it again.
-Incremental `yazi db vacuum` is safe while the daemon runs: it releases free
-pages without rewriting the file.
+### Getting space back
 
-A full vacuum is also the only way a database created before `auto_vacuum` was
-set adopts it. `yazi db vacuum --full` sets the pragma on the connection that
-runs the VACUUM and fails if `auto_vacuum` is still 0 afterwards, so a report
-saying it succeeded means incremental vacuum will actually reclaim space.
+The easiest way is the [Storage page](storage.md) in Settings: it shows what takes the
+space, deletes chats, subagents and files you choose, and makes the database smaller at
+the next start. The commands below do the last part by hand.
+
+When yazi deletes something, the database file does not get smaller. The space stays inside
+the file as *free pages*, and new messages use those first. A file with free pages is healthy,
+and it does not grow until they are used up. There are two ways to give the space back to the
+disk, and `yazi db status` says which one fits
+(`TestDBStatusShowsWhatARebuildFreesAndNeeds`).
+
+**`yazi db vacuum`** cuts the free pages off the file
+(`TestIncrementalVacuumGivesBackEveryFreePage`). yazi can keep running: the command works in
+short steps, and yazi can write between two of them
+(`TestIncrementalVacuumLetsOthersWriteInBetween`). It only works when the status line says
+`auto_vacuum 2`. A database made by an old release says `auto_vacuum 0`: there this command
+frees nothing, and tells you so. One full rebuild changes the database to `auto_vacuum 2`, and
+from then on `yazi db vacuum` works (`TestDBVacuumSaysWhenAnOldDatabaseNeedsARebuild`,
+`TestFullVacuumAdoptsAutoVacuumOnALegacyFile`).
+
+**`yazi db vacuum --full`** rebuilds the file: it writes everything that is still in use into a
+new copy, without the free pages. It is worth it when status shows `auto_vacuum 0` and a size
+you would like to have back on your disk. It is not worth it for a few MB, or when the disk has
+plenty of room: yazi uses the free pages by itself.
+
+- **yazi has to be stopped**, because nothing else can write to the database during a rebuild.
+  The command refuses while a daemon is serving sessions
+  (`TestDBVacuumFullRefusesWhileADaemonIsServing`), and yazi never starts a rebuild by itself
+  (`TestOnlyDBVacuumFullRebuildsTheDatabase`).
+- **It needs free disk space for a while**: about twice the size of what stays in the file, free
+  pages not counted (`TestRebuildSpaceCoversWhatVacuumWrites`). One copy goes to the folder for
+  temporary files, a second one to the write-ahead log beside the database. The command checks
+  this first. When the space is not there, it says how much it needs and how much is free, and
+  leaves the file as it is (`TestDBVacuumFullChecksTheFreeDiskSpaceFirst`).
+- **If the disk is too full**, put the temporary copy on another disk, for example
+  `SQLITE_TMPDIR=/Volumes/Big yazi db vacuum --full`. Each disk then needs only its half
+  (`TestRebuildNeedsAreCountedPerDisk`, `TestSQLiteTempFolderIsWhereVacuumWrites`).
+
+An example; the numbers are made up. First look:
+
+```console
+$ yazi db status
+/home/you/.local/state/yazi/agent.db: status bytes 12500000768 -> 12500000768, wal 0, free pages 708008, auto_vacuum 0
+A rebuild would free at least 2.9 GB.
+It needs 20.2 GB of free disk space in /home/you/.local/state/yazi while it runs; 45.0 GB is free there.
+To get the space back, stop yazi and run `yazi db vacuum --full`.
+```
+
+Then let running work finish, stop yazi, and rebuild:
+
+```console
+$ yazi shutdown
+$ yazi db vacuum --full
+/home/you/.local/state/yazi/agent.db: vacuum bytes 12500000768 -> 9500000256, wal 0, free pages 0, auto_vacuum 2
+The rebuild freed 3.0 GB.
+It needed up to 20.2 GB of free disk space in /home/you/.local/state/yazi while it ran.
+```
+
+Look again, and start yazi as usual:
+
+```console
+$ yazi db status
+/home/you/.local/state/yazi/agent.db: status bytes 9500000256 -> 9500000256, wal 0, free pages 0, auto_vacuum 2
+A rebuild would free next to nothing: the file has almost no free pages.
+It needs 20.0 GB of free disk space in /home/you/.local/state/yazi while it runs; 48.0 GB is free there.
+```
+
+The rebuild freed a little more than status promised, because it also packs pages that were
+only partly filled. That is why status says "at least".
 
 `checkpoint` and `vacuum` report a busy checkpoint as an error ("another
 process is reading the database; retry when it is idle") instead of claiming
@@ -480,6 +574,39 @@ old size.
 
 These commands open the configured database directly. SQLite serialises access
 through the WAL, so a concurrent daemon is safe for everything except `--full`.
+
+### The write-ahead log
+
+New data goes into `agent.db-wal` first and from there into `agent.db`. SQLite uses the start of that file again only
+when nothing is reading it, so reads that never leave a gap would make it grow until the disk is full. When it passes
+256 MB, yazi therefore holds new writes back for a moment (at most 2 seconds), waits for the reads that are running,
+and empties it (`TestLogStaysSmallBesideReadsThatTakeTurns`, `TestLogRestartsBesideAnotherProcess`).
+
+One read that does not end, for example a `sqlite3` shell left inside a transaction, cannot be waited out. Saving goes
+on and the log keeps growing; after five minutes `daemon.log` says so
+(`TestLogKeeperBesideAReadThatDoesNotEnd`):
+
+```
+yazi: the database's log (/home/you/.local/state/yazi/agent.db-wal) is 1.4 GB and cannot be emptied: something has been reading the database for a long time
+```
+
+### Statistics and shutdown
+
+Closing the database no longer analyzes it. Close used to run `PRAGMA optimize`;
+on a large database that takes seconds, it was cut off after two, and the next
+close started the same work over. Shutdown now only checkpoints the
+write-ahead log, with the whole budget for that.
+
+The daemon refreshes SQLite's planner statistics itself, in the background,
+and only while it is idle: no turn running, and two minutes without session
+activity. A pass runs at most once a day and only after the database grew by at
+least 64 MB (or 5% of the size at the last successful pass, whichever is
+larger). Each table is analyzed in its own short transaction with a bounded
+sample (`analysis_limit`), so a turn that starts in the middle waits for one
+step, not for one long `ANALYZE`. A pass interrupted by shutdown or by a busy
+database is tried again the next day; a completed one is not due again.
+The `yazi db ...` commands above never start it. The code is
+`internal/store/optimize.go` and `internal/app/store_optimize.go`.
 
 ### `yazi doctor` exits non-zero when it finds a real problem
 

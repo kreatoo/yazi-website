@@ -57,9 +57,14 @@ Keep the two executables in the same directory. `YAZI_RUNTIME` can point
 the frontend at another runtime for development and tests. Release archives and
 managed updates always ship and replace both files as one verified unit.
 
-The Nix package also bundles pure-Go `yazi-runtime` helpers for managed SSH
-endpoints under `lib/yazi/remote/<goos>-<goarch>/`. Supported managed targets
-are Linux and macOS on amd64 and arm64. When an endpoint has
+The Nix package, the release archives and the desktop app all bundle the pure-Go
+`yazi-sandbox` helper for managed SSH endpoints under `lib/yazi/remote/linux-amd64/` and
+`lib/yazi/remote/linux-arm64/` (about 7 MB each, 2.7 MB compressed each). Each release
+archive carries both, which adds about 5.8 MB to its `.tar.gz`. The helper runs sandboxes
+through runc, so only Linux endpoints get a packaged copy; the Nix package also carries the
+darwin agents. Older packages ship `yazi-runtime` there instead, which the client still
+accepts. Managed targets are Linux and macOS on amd64 and arm64; a macOS endpoint has no
+packaged helper and needs a source checkout or a cached helper. When an endpoint has
 `managed_binary = true` and no explicit `remote_binary`, Yazi detects the
 remote platform, uploads the matching helper into the remote user's private
 cache, verifies it, and reuses it. An explicit `remote_binary` is unmanaged:

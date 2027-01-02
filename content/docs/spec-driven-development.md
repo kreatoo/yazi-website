@@ -1,7 +1,12 @@
 # Spec-driven development
 
-The daemon stores specs in `agent.db`. SQLite is authoritative. Specs are not
-Markdown files, and Python never opens the database.
+The yazi-store service stores specs in its own SQLite database, `store.db`.
+SQLite is authoritative. Specs are not Markdown files, and Python never opens
+the database. The daemon keeps the conversation side - sessions, transcript,
+notifications and the task execution journal - in `agent.db`, and talks to the
+store over a unix socket by default or HTTPS when a team shares a central one.
+[The yazi-store](yazi-store.md) covers running it, keys, project members,
+offline behaviour, matching projects across machines and pushing a project.
 
 A spec has an objective, requirements, tasks, evidence, a lifecycle status, and a
 monotonically increasing revision. Every successful edit writes an append-only
@@ -14,8 +19,8 @@ There are two parties and the daemon keeps them apart:
 - **The agent** proposes: requirements, tasks, evidence, status moves up to
   `review`. It uses the Python `spec` facade (the kernel host methods `spec.*`).
 - **The user** decides: approves or rejects requirements, approves the spec,
-  accepts completion, releases, blocks, cancels or reopens a task, supersedes,
-  attaches. The user acts through the daemon methods below, from the web UI and
+  accepts completion, releases, blocks, cancels or reopens a task, supersedes or
+  cancels a spec, attaches. The user acts through the daemon methods below, from the web UI and
   the terminal UI. They are not in the kernel host dispatch and not reachable
   from a plugin. The Projects page ([docs/projects.md](projects.md)) is where
   both clients show them.
@@ -30,14 +35,14 @@ TUI doc.)
 | Method | What it answers |
 | --- | --- |
 | `specs.list` | Every spec (one project, or all) with progress counts, `needs_user`, the last-seen revision and which sessions are attached. Specs that need the user come first. |
-| `spec.view` | One spec in full, the items the **agent** changed since the user last looked (`changed`), and the actions that are legal right now (`actions`, `requirement_actions`, `task_actions`). It never marks anything seen. |
+| `spec.view` | One spec in full, the items the **agent** changed since the user last looked (`changed`), and the actions that are legal right now (`actions`, `requirement_actions`, `task_actions`). `edit` in `actions` means requirements and tasks may be written; a completed, cancelled or superseded spec has no `edit`, and neither client draws an add or edit control for it. It never marks anything seen. |
 | `spec.revisions` | The revision log, newest first, each row worded by the daemon ("The agent edited requirement R5"). |
 | `spec.diff` | Two revisions compared item by item and field by field (`before`/`after`). The revision rows in the reply are capped at 200 (the newest; `revisions_truncated` says so) and read with a SQL `LIMIT`; `evidence_added` holds at most 100 records with summaries cut at 300 bytes (`evidence_added_truncated`). The item diff is never cut. |
 | `spec.seen` | The user looked at revision N. |
 | `spec.review.apply` | The one write: a verb plus the revision the user was shown. |
 | `projects.list` | Every project - one per (endpoint, folder) - with its spec and task counts and last activity, plus an `all` row. |
 | `project.board` | One project's task board (or every project's): columns, cards, owners, filters by spec and owner. |
-| `project.task` | One task's detail: description, dependencies, files, validation, evidence, owner session, and the moves the user may make. |
+| `project.task` | One task's detail: description, dependencies, files, validation, evidence, owner session, the moves the user may make, and `actions` (`edit` while the spec is open). |
 
 `specs.list` is plural because the agent's host methods already own `spec.list`
 and `spec.get`.
@@ -74,6 +79,7 @@ user never types a revision. Verbs:
 | `cancel_task` | `task_key`, `generation_seen` | any but completed/cancelled -> cancelled |
 | `reopen_task` | `task_key`, `generation_seen` | cancelled -> pending, owner cleared |
 | `supersede` | `by` | -> `superseded`, naming the replacement spec |
+| `cancel` | | any status that is not `completed`, `cancelled` or `superseded` -> `cancelled`, for good |
 | `attach` / `detach` | `session_id`, `mode?` | attach or detach a session; a mode chosen here is the user's |
 
 **Stale views are refused, but only when it matters.** If something the verb
@@ -147,7 +153,8 @@ carries `seen_revision` and is announced only when that value moved forward).
 A notification category `spec_review` ("Spec waiting for your review") fires
 when the **agent** moves a spec into `review`, or edits a requirement of a spec
 already in `review`. It goes through the notification router like any other
-category and is **off in every output by default**; turn it on per output in the
+category and is **off by default except for a
+[phone](notifications.md#phone)**; turn it on per output in the
 notification settings (both clients show it, the daemon sends the catalog). Your
 own actions never notify you. It is raised once per revision, bursts inside two
 minutes after the first are coalesced (entering review always notifies), and it
@@ -159,8 +166,8 @@ Your actions on a spec reach the agent as a harness notice, so it does not wait
 until its next turn to find out that the spec moved. These notify: the approval
 that leaves every requirement approved, rejecting a requirement, approving the
 spec, sending it back to review, approving completion, releasing a task,
-superseding, attaching, detaching, and changing an evidence item's search state
-(`set_evidence_state`). The first line of the notice names the action; the rest
+superseding, cancelling, attaching, detaching, and changing an evidence item's
+search state (`set_evidence_state`). The first line of the notice names the action; the rest
 is factual, in the spec's title and revision:
 
 ```text
@@ -189,7 +196,7 @@ Notifications (rev 30): R5 rejected by the user: no retry on timeout. Revise or 
 
 A rejection quotes your comment, sanitised and cut at 300 characters. The other
 tags are `[spec sent back to review]`,
-`[completion approved]`, `[task released]`, `[spec superseded]`,
+`[completion approved]`, `[task released]`, `[spec superseded]`, `[spec cancelled]`,
 `[spec attached]`, `[spec detached]` and `[evidence updated]`.
 
 **One notice per burst.** Your actions on the same spec that follow each other
@@ -289,14 +296,55 @@ contract between the page and the daemon.
   is no HTML or markdown rendering for them. Proof: `web/tests/ui_spec_pane.test.ts`
   (hostile-title and no-raw-HTML tests).
 - **Not in the web client:** a control for `supersede` (use the terminal).
+- **Cancel** asks first: `web/tests/spec_cancel_browser.test.ts`.
 <!-- END web client -->
+
+## Cancelling a spec
+
+When you no longer want a spec, cancel it. It works from any state that is not
+finished yet, also after you approved it and while the agent works on it.
+
+- **Web** (desktop and phone): open the spec, then the ⋯ menu, **Cancel spec**,
+  and answer **Cancel spec** to the question (**Keep** leaves it as it is).
+- **Terminal:** press `C` in the spec panel, or type `/spec cancel` (with an id
+  prefix for another spec). Enter cancels, Esc keeps.
+
+The answer is about the spec as it was when you were asked: if the agent changed
+it meanwhile, nothing is cancelled and you are shown what changed. A shared spec
+store must be updated along with yazi; an older one refuses with
+`unknown review verb "cancel"`.
+
+It cannot be reopened. The spec no longer waits for you, the header button moves
+on by the rule below, and the agent reads `[spec cancelled]` in its chat. Task
+claims stay as they were, as when a spec is superseded: nothing more can be
+claimed or completed on it. Only you can do this: the agent may cancel only a
+proposal you never approved.
+
+## Which spec opens
+
+A conversation can have several specs. The checklist button in the web's header (with its dot and
+tooltip), **Open spec** in the ⋯ menu and the palette, and `/spec` in both clients open the latest one:
+
+1. the conversation's newest spec that waits for you (in review, or finished and to be accepted);
+2. else its newest live spec;
+3. else its newest finished, replaced or cancelled spec;
+4. without a spec of its own, the project's live one that waits for you, else the one changed last.
+
+Newest means created last. When the agent adds a line to an older spec, the button stays on the newer one.
+
+A spec is the conversation's own when it was written there or is attached to it. Opening one does not
+change what the agent works with: that is the attached spec, and only attach and detach move it.
+
+`focusSpec` in `web/src/lib/spec.ts` and `internal/tui2/app/commands_spec_focus.go` hold the rule, and one
+table of cases tests both (`internal/tui2/app/testdata/spec-focus-cases.json`).
 
 <!-- BEGIN terminal client (TUI) -->
 ## The terminal panel and the `/spec` shortcuts
 
-`/spec`, or the key shown in the footer chip (`● spec: review needed · Alt+s`), opens the spec panel:
-the project's specs (the ones that need you first), then one spec with the tabs Requirements, Tasks,
-Evidence and History. `a` approves the requirement under the cursor, `x` rejects it with a comment,
+`/spec`, or the key shown in the chip above the prompt (`● spec: review needed · Alt+s`), opens the spec panel on
+the conversation's latest spec, the same one the web's button opens (see
+[Which spec opens](#which-spec-opens)), with the tabs Requirements, Tasks, Evidence and History.
+`/spec list` shows the project's specs, the ones that need you first. `a` approves the requirement under the cursor, `x` rejects it with a comment,
 `A` approves every waiting one after listing their keys, `S` approves the spec or accepts completion,
 `d` shows the diff, `r` releases a claim after naming its owner. The panel sends every review through
 `spec.review.apply` with the revision it displayed, enables a key only when the view's own action lists
@@ -304,8 +352,8 @@ name it, and keeps your place and shows the daemon's message when a click was re
 the chip, narrow terminals and the limits are in [tui-specs.md](tui-specs.md).
 
 The old verbs are shortcuts over the same call. They no longer need a revision or, usually, an id: the
-client reads the spec (the attached one, else the only one that needs you, else the id or id prefix you
-typed) and sends the revision the daemon last recorded as seen for it, so a shortcut only approves what you
+client reads the spec (the id or id prefix you typed, else the conversation's own that `/spec` opens, else
+the only one that needs you; `attach` and `detach` without an id mean the attached one) and sends the revision the daemon last recorded as seen for it, so a shortcut only approves what you
 have looked at; a spec you never opened is refused ("Open the spec first"). A revision you do type is sent
 as the one you saw. `spec.user`
 still serves scripts and `/spec create`.
@@ -318,6 +366,7 @@ still serves scripts and `/spec create`.
 /spec attach [id] [advisory|approval-required]
 /spec detach [id]
 /spec review [id]                      # send an approved spec back to review
+/spec cancel [id]                      # cancel a spec for good (asks first)
 /spec approve requirement [id] <requirement-key>
 /spec approve all [id]
 /spec reject [id] <requirement-key> [comment]
@@ -389,8 +438,10 @@ the creating transaction, as the agent's own attachment: one revision, not two,
 and the agent can change the mode or detach it while the user can still replace
 it (`internal/app/spec_host.go` `createdSpec`, `internal/store/specs.go`
 `CreateSpec`). If the session already has a spec attached, the new one is created
-but not attached, and the result says so: `attached: false` and a `note` telling
-the agent to detach first.
+but not attached, on purpose: a create never moves the session off the spec it works
+with, whether you or an earlier create attached it. The result says so: `attached:
+false` and a `note` telling the agent to detach first. You still find the new one: it is
+the conversation's latest, so the button and `/spec` open it.
 
 Claims include a generation. Completion and release require both the current
 spec revision and the claim generation. Releasing and reclaiming work advances
@@ -446,7 +497,7 @@ are preserved by an additive migration (`033_spec_review.sql`).
 | Approval-required blocks claims for every session on the spec; the user's lock holds and ends with the spec | `TestSpecApprovalRequiredBlocksClaimsUntilApproved`, `TestApprovalRequiredGatesEverySessionOnTheSpec`, `TestSpecUserSetAttachmentLock`, `TestUserSetLockEndsWithTheSpec` |
 | An edit that flips status is in the log | `TestImplicitStatusFlipIsRecordedInTheLog` |
 | `spec.changed` follows every mutation, in the right shape | `TestSpecChangedPublishedAfterEveryMutation`, `TestSpecChangedNotPublishedForRefusedWrites`, `TestSpecChangedAttachedSessionsArePerSpec` |
-| The notification is off by default, agent-caused only, once per revision, coalesced | `TestSpecNotifyCategoryIsOffByDefaultEverywhere`, `TestSpecNotifyFiresWhenTheAgentMovesASpecToReview`, `TestSpecNotifyNeverForTheUsersOwnActionsOrDrafts`, `TestSpecNotifyCoalescesBurstsAndEnteringReviewBypassesCooldown`, `TestSpecNotifyOncePerRevision` |
+| The notification is off by default outside the phone, agent-caused only, once per revision, coalesced | `TestSpecNotifyCategoryIsOffByDefaultOutsideThePhone`, `TestSpecNotifyFiresWhenTheAgentMovesASpecToReview`, `TestSpecNotifyNeverForTheUsersOwnActionsOrDrafts`, `TestSpecNotifyCoalescesBurstsAndEnteringReviewBypassesCooldown`, `TestSpecNotifyOncePerRevision` |
 | Your actions reach the agent as one harness notice, and nothing else does | `TestUserApprovalReachesTheAttachedAndCreatingSessions`, `TestCreatorHearsTheActionAfterItWasDetached`, `TestAgentEditsAndSeenSendNoNotice`, `TestUserActionsInOneBurstCoalesceIntoOneNotice`, `TestRejectNoticeCarriesTheSanitisedComment`, `TestSpecUserNoticeWording` (`internal/app/spec_notice_test.go`) |
 | `spec.create` attaches to the creating session, or says why it did not | `TestCreateAttachesTheSpecToTheCreatingSession`, `TestCreateWhileAttachedLeavesTheAttachment` (`internal/app/spec_notice_test.go`), `TestCreateSpecAttachesToTheCreatingSession` (`internal/store/spec_create_attach_test.go`) |
 | The user's attach and detach are user revisions, not system events | `TestUserAttachAndDetachAreUserRevisions` (`internal/store/spec_create_attach_test.go`) |

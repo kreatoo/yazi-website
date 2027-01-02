@@ -144,6 +144,16 @@ Two more limits keep that cache from growing with whatever a client types:
   once per five seconds rather than once per keystroke, unless enough other
   folders are opened to push it out of the 16-entry cache.
 
+## A slow disk does not freeze the terminal
+
+The terminal client walks the tree itself (`internal/tui2/app/filecache`), and on a slow disk
+(a Windows drive under WSL, a network mount) one walk takes seconds. It runs beside the loop
+that answers keys: the menu waits 50 ms for it, which a local disk needs no more than, and
+otherwise opens when the walk ends, while typing goes on. A listing older than five seconds
+answers while it is walked again. Until this, every key waited for the walk. Proven by
+`TestASlowWalkDoesNotHoldUpTheKeys` (`filecache/slow_walk_test.go`) and
+`TestTheFileMenuOpensWhenASlowWalkLands` (`file_suggest_slow_test.go`).
+
 ## Very long queries
 
 The fuzzy match scores a path fragment, so the query is clipped to 256 bytes

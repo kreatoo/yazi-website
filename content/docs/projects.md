@@ -138,7 +138,10 @@ measures a client's refetch or its paint; those are the clients' own tests.
 `depends_on` (key, title, status), affected files, validation, evidence
 (id, kind, summary, created at, by), the owner session link, and `moves`: every
 column except the current one with the verb to send and, when refused, why
-(`TestProjectTaskDetail`).
+(`TestProjectTaskDetail`). `actions` holds `edit` while the task's spec is
+open: a completed, cancelled or superseded spec is read-only, so neither client
+offers to edit its tasks or add to it
+(`TestSpecEditIsOfferedWhileTheStoreTakesIt`).
 
 The user may move a task with the verbs on `spec.review.apply`
 (`internal/app/spec_review.go`, store in `internal/store/projects.go`):

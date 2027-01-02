@@ -102,11 +102,20 @@ The origins are:
 
 | origin           | what queued it                                   | label                                   |
 |------------------|--------------------------------------------------|-----------------------------------------|
-| `automatic_wake` | a subagent or background process completion      | `subagent completed: w-paste-n finished` |
+| `automatic_wake` | a subagent or background process completion, or a [lost process](subagents.md#when-a-background-process-is-lost) | `subagent completed: w-paste-n finished` |
 | `agent_message`  | a message from another agent (`agent.send`)      | `agent message from <sender>: <line>`   |
 | `heartbeat`      | a heartbeat beat                                 | `heartbeat: <label> · every 30m`        |
 | `scheduled`      | another scheduled job (`jobs.add`)               | `scheduled: <line> · every 1h`          |
 | `harness`        | everything else the harness queues               | the bracketed tag plus its first line   |
+
+One notice is not queued and starts no turn: `notes: …` (origin `harness`) tells the
+model which of its notes changed, and the daemon writes it just before a request that is made
+anyway. See [How the agent learns about a
+change](refinement.md#how-the-agent-learns-about-a-change).
+
+The same goes for `answer cut off at …`: the turn that was cut off goes on with it. See
+[How long an answer can be](answer-length.md#when-an-answer-is-cut-off). A chat that does
+not wait for a background process reads the notice that it was lost in the same way.
 
 Agent messages queued back to back still combine into one turn, as before;
 the combined notice names every sender (`agent messages from a, b: …`, at

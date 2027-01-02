@@ -5,17 +5,17 @@ The plugin API is described by one generated registry:
 runtime by `api.describe()` and is checked by coverage tests, so a plugin can
 discover the host surface without matching a documentation release.
 
-The generator currently sees **235 daemon RPC descriptors**, **105 kernel host
+The generator currently sees **277 daemon RPC descriptors**, **106 kernel host
 methods**, and **39 custom methods**. Eleven daemon/host names collide; the host
-descriptor wins, so the checked-in registry contains **368 unique methods**
+descriptor wins, so the checked-in registry contains **411 unique methods**
 (`TestGeneratedAPIDocumentMatchesRegistry` keeps this table honest):
 
 | Plane | Registered | Shared with another plane | In the registry |
 |---|---:|---:|---:|
-| `daemon` | 235 | 11 | 224 |
-| `host` | 105 | 0 | 105 |
+| `daemon` | 277 | 11 | 266 |
+| `host` | 106 | 0 | 106 |
 | `custom` | 39 | 0 | 39 |
-| **Total** | **379** | **11** | **368** |
+| **Total** | **422** | **11** | **411** |
 
 The counts are generated from the current source tree (`python3
 scripts/generate-plugin-api.py` prints them). Regenerate and compare the JSON
@@ -124,7 +124,10 @@ host or user authority, not session authority:
 - **`harness.put`, `harness.delete` and `harness.record_refinement` are
   `user-only`.** They write the harness entries that render into every session's
   system prompt, so a plugin holding `sessions:write` could plant or erase
-  global memory. `harness.get` and `harness.list` stay `plugin-safe`.
+  global memory. `harness.get`, `harness.list` and `harness.digest` stay
+  `plugin-safe` and answer with the current state. The text in a session's
+  system prompt can be older: it is frozen, and the model hears of a change by
+  a notice ([refinement.md](refinement.md#how-the-agent-learns-about-a-change)).
   `harness.put` requires `name` (an entry with no name is not addressable in the
   digest) and accepts `description`; `harness.list` accepts `kind` and `scope`
   filters; `harness.delete` requires `revision`, because deleting without one
@@ -175,8 +178,8 @@ host or user authority, not session authority:
   `curios.session_list`, `curios.session_url` and `curios.session_close` - are
   `user-only` in the table *and* refuse a plugin caller in the handler
   (`refusePluginCurioCaller`, `internal/app/curio_host.go`), because `user-only`
-  alone is satisfied by the `unsafe` grant and Phase 1 gives a plugin no curio
-  access whatsoever. The web bridge reaches all three because the paired browser
+  alone is satisfied by the `unsafe` grant, and Curios are not reachable from a
+  plugin, so a plugin gets no curio access whatsoever. The web bridge reaches all three because the paired browser
   is the user. `TestUnsafeCannotReachCurios` (`internal/app/exposure_test.go`)
   drives both doors with `unsafe` held.
 - **`daemon.timings` and `daemon.profile` are `user-only`.** They report the
@@ -364,6 +367,24 @@ The rules that follow from that, all enforced centrally:
   `tools.invoke`, `tools.register`, `tools.replace`, `tools.remove`,
   `commands.register`, and `commands.remove` also need `sessions:write`. An
   unknown session is an error.
+- Every `session.*` call about one session is refused when it names none, or one
+  that does not exist.
+- In the Python SDK the session argument is always `session_id`
+  (`await ctx.session.stop()` stops the calling session,
+  `await ctx.session.stop(session_id=other)` another). A call you build yourself
+  uses the name in the method's generated parameters: `id` for `session.stop`,
+  `suspend`, `delete`, `cancel`, `resume`, `info`, `status`, `export`, `share`,
+  `goal.pause`, `goal.resume` and `tree.all`, `labels`, `projection`. The scope
+  rule for a named session applies under either name. The scopes do not tell the
+  plugin's own session from another: with `sessions:write` it may stop or
+  suspend any, and `delete` needs the `unsafe` grant.
+- Several other calls declared parameters the daemon did not read, so their SDK
+  methods could not work. They now are: `ctx.session.export(scope=...)`,
+  `ctx.session.import_(document)`,
+  `ctx.agents.send(message, to)` (sent from the calling session unless
+  `from_` says otherwise), `ctx.jobs.cancel(id)`, `pause(id)`, `resume(id)`,
+  `ctx.plugins.install(source, trust=True)` and `ctx.plugins.status(id)`,
+  `enable(id)`, `disable(id)`, `remove(id)`, `revoke(id)`, `grant(id)`.
 - A hook is registered only with `sessions:read`, and a hook on a boundary that
   can block or modify also needs `sessions:write`. A dropped hook is logged.
 - `events.subscribe` needs `events:subscribe` and `sessions:read`; emitting an

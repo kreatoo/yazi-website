@@ -2,14 +2,146 @@
 
 An answer can show a picture. When the agent puts an OpenUI `Image` or
 `ImageGallery` in a reply (see [Generative UI blocks](openui.md)), the terminal
-and the web chat can draw the real picture instead of a placeholder tile. The
-daemon downloads the picture, checks it and hands the client a clean PNG; the
-client never loads the address itself.
+and the web chat can draw the real picture instead of a placeholder tile.
 
-Loading a picture tells the site that hosts it that someone opened the
-conversation, so by default yazi asks first, once per site.
+A picture can be a file — a screenshot, a mockup or a chart the agent made —
+or a web address. For a file the daemon makes its own copy when the reply is
+saved and hands the client a clean PNG or JPEG; the client never opens the
+path itself. For a web address the daemon downloads the picture, checks it and
+hands the client a clean PNG; the client never loads the address itself.
 
-## Try it
+Loading a web picture tells the site that hosts it that someone opened the
+conversation, so by default yazi asks first, once per site. A file sends
+nothing anywhere and asks nothing.
+
+## Pictures from files
+
+Ask the agent to make and show a picture:
+
+```text
+Take a screenshot of the settings page, save it in the project, and show it
+in the reply with an OpenUI Image.
+```
+
+The agent writes the file's path as the `src` of an `Image` (or of an
+`ImageGallery` item, or as a `ListItem`'s image):
+
+```openui
+root = Card([shot])
+shot = Image("The settings page", "docs/settings.png")
+```
+
+A gallery with two files, and a list row with a thumbnail, look the same
+(`{src, alt}` objects):
+
+```openui
+root = Card([gallery, row])
+gallery = ImageGallery([
+  {src: "docs/settings-dark.png", alt: "Settings, dark"},
+  {src: "docs/settings-light.png", alt: "Settings, light"}
+])
+row = ListBlock([item])
+item = ListItem("Settings", "390x844", {src: "docs/settings-phone.png", alt: "Phone"})
+```
+
+What counts as a file: a path with no scheme (`docs/settings.png`,
+`/workspace/settings.png`, `~/notes/chart.png`), or a `file:///...` URL. A
+relative path is inside the project, and `~` means your home folder only when
+the chat has no sandbox. A web address (`http`/`https`), a `data:image/...`
+URL and anything else stay a web picture or an alt tile as before. The src is
+at most 4000 characters and has no control characters.
+
+### How it works
+
+- **When:** the daemon copies the file as soon as the reply is saved (its
+  `message_end`), in the background. The end of the reply is not held up by
+  the file or the picture; a client shows **Loading…** in the picture's place
+  until `session.picture` answers.
+- **The copy:** one copy is kept per chat and reply entry, named by the
+  file's SHA-256 in `<state>/pictures/<sha256>`, mode `0600`, written to a
+  temporary file and renamed into place. The same picture in several replies
+  is stored once. A file up to 4 MiB is kept byte for byte; a larger one is
+  re-encoded to at most 4 MiB. Changing, moving or deleting the original later
+  does not change an old reply.
+- **What a client gets:** `session.picture` always decodes and re-encodes the
+  stored copy (PNG, or JPEG when the picture is opaque and smaller), so the
+  place or camera details in the original file never reach a client. A box
+  request is contain-fitted into the box and never enlarged; `full: true`
+  asks for the picture at its own size, at most 4 MiB encoded, made smaller
+  beyond that.
+- **Limits:** files up to 20 MiB, 16 megapixels and 16384 pixels a side (a
+  whole-page screenshot like 1440×11000 works); formats are PNG, JPEG, GIF
+  (first frame) and still WebP, judged by the bytes. A pipe, device or
+  directory is not a picture. One reply copies at most 100 different files,
+  and at most four copies read their file at once across the whole daemon.
+  A copy left pending by an older daemon is copied again at the next start or
+  config reload when it is younger than one hour; older ones answer
+  **unreachable**. A pending row shared with a fork is finished by the one
+  copy for its entry and file.
+- **Off:** with **Load images in replies** set to **Off**, a file picture
+  shows only its description (alt text and the reason, like a web picture)
+  and `session.picture` refuses with a bad request. **Ask** and **On** are the
+  same for files: there is nothing to approve.
+- **Failures:** the reply shows the file name and the reason — *was not
+  found*, *is not allowed in this chat*, *is too large*, *is not a picture*,
+  or *could not be read*. The agent also learns it once, at its next dispatch,
+  as one ordinary daemon notice naming every failed file of that reply and its
+  reason (for example `These pictures of your last reply were not shown:
+  chart.png: was not found`), which starts no new turn. The `told` flag on
+  each failed row survives a daemon restart, a fork copies it, and an ACP
+  session reads the same sentence through `NotesSince`.
+- **Storage and deletion:** the Storage page counts each physical picture
+  file once with the Chats group (even when several chats name the same
+  stored file), and Other neither loses nor doubles those bytes. Deleting the
+  chat deletes its rows and any stored file no other row names (safely while
+  another copy of the same file is being made). A branch or a forked or
+  cloned chat keeps the copies of the entries it has.
+- **Proof:** the daemon side is `internal/app/reply_pictures.go` and
+  `internal/app/reply_pictures_parse.go`, with `internal/imagefetch/files.go`
+  for the limits and re-encode. `internal/app/reply_pictures_test.go` and
+  `internal/app/reply_pictures_unix_test.go` cover a project file, source
+  changes and deletes, every format, a large file, a 1440×11000 screenshot,
+  problems, sandbox and no-file rules, a swapped link and granted-path link,
+  a pipe, a failed write, a truncated stored file, limits of 100 files and four
+  copies, a shared fork copy, resumed and expired pending rows, the one
+  dispatch notice and ACP `NotesSince`, storage counting, a fork and clone, a
+  split copy, and the remote paths; `internal/app/reply_pictures_endpoint_test.go`
+  runs a 7.26 MB picture, relative and `~` paths and an escaping link through
+  the real endpoint agent; `internal/imagefetch/files_test.go` pins the image
+  limits and the metadata-free re-encode. The migration is
+  `internal/store/migrations/045_reply_pictures.sql`; its rows are covered by
+  `internal/store/session_delete_test.go` and the tree copy in
+  `internal/store/treeops.go`.
+
+### Which files a chat may show
+
+A reply can only show what the agent could read itself, with the same rule as
+`image.attach` (`requireSandboxReadablePath` and the no-file mode):
+
+- An **unsandboxed** chat may show any file the agent may read, relative to
+  the project or anywhere on the machine, and `~/...` means your home folder.
+- A **sandboxed** chat may show files inside its project and files covered by
+  a `filesystem.read` grant. In the Linux sandbox a path under `/workspace` is
+  the project. The whole path is resolved before it is opened, the resolved
+  place must be allowed too when it differs from the path you granted, and
+  the file is then opened through its held parent directory with no symlink
+  following. A link inside the project that leads out of it is refused, and a
+  link swapped in while the copy is read is refused too: the project is
+  opened through `os.Root`, outside files are re-checked after opening, and
+  only regular files are read (a pipe or device opens non-blocking and is
+  refused without hanging). A **no-file** sandbox shows no file pictures.
+- A chat on **another machine** reads the path through that machine's
+  endpoint connection (`endpointconn` `FsRead`, which streams the file in
+  chunks with no 5 MiB call limit) with the same rules there; relative paths
+  and `~/...` are resolved by the remote agent. The copy is stored on this
+  computer, so once shown it still appears when that machine is off.
+- A **plugin** cannot call `session.picture` (user-only, like `image.fetch`),
+  and its request parameters are not written to the audit log
+  (`scripts/generate-plugin-api.py`; `TestReplyPictureIsUserOnlyAndUnlogged`).
+  The daemon never opens a path a client sends; it only looks up what it
+  copied for that entry.
+
+## Try it (web pictures)
 
 Ask the agent:
 
@@ -205,9 +337,9 @@ allowed sends nothing (`TestPreferenceWritesBroadcastPreferencesChanged`).
 ## Managed by home-manager
 
 Both keys can be pinned with home-manager
-(`settings.preferences.load_images_in_replies` and
-`settings.preferences.image_hosts`, see
-[Home Manager](home-manager.md#pictures-in-replies)). While the allowed sites
+(`pinned.load_images_in_replies` and
+`pinned.image_hosts`, see
+[Pinned preferences](home-manager.md#pinned-preferences)). While the allowed sites
 are managed, the daemon refuses to add one ("the allowed image sites are
 managed", `TestImageFetchManagedHosts`), so neither client offers **Load
 from**: the terminal shows the plain tile, whose `Enter` and click open the

@@ -27,7 +27,10 @@ never collides with a token that is already in the conversation history.
 ## Limits and lifetime
 
 - Only `image/png`, `image/jpeg`, `image/gif` and `image/webp` are accepted,
-  and one image is at most 20 MiB decoded (`model.MaxImageBytes`).
+  and one image is at most 20 MiB decoded (`model.MaxImageBytes`). From the
+  web page, or another client of its bridge, one image is at most 10 MiB
+  (`webMaxPutImageBytes` in `internal/remoteui/api_imagecache.go`); the web
+  page makes a larger picture smaller first (see [remote.md](remote.md)).
 - A session's cache holds at most 64 images and 128 MiB of image bytes. A
   paste that would exceed a bound evicts the oldest images (by the time they
   were put) and the put reply names the evicted numbers. An image still

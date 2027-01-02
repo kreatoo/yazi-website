@@ -45,7 +45,7 @@ replacing *Plugins & skills* and plugins staying reachable are pinned by
 | Home / End | first / last row |
 | Left / Right | change the period: Today · Week · Month · All time |
 | s | switch the scope between *All workspaces* and *This workspace* |
-| Enter | on a top session, close the page and open that session; on a model row in a terminal narrower than 74 columns, open or fold its details |
+| Enter | on a top session, close the page and open that session (**Deleted chats** opens nothing); on a model row in a terminal narrower than 74 columns, open or fold its details |
 | r | refresh now (asks the endpoints again, see [Refresh rules](#refresh-rules)) |
 | Esc | close the page |
 
@@ -124,7 +124,9 @@ its first columns (`TestAFullScreenPageReleasesTheHeaderPicture` in
   of calls, the cache hit rate, the five kinds of token, and one row per provider.
 - **Statistics** - tokens per day for the last 30 days, a table per model (calls, tokens
   by kind, cost, median time to first token, median output tokens per second) and the
-  five sessions that used the most tokens.
+  five sessions that used the most tokens. The tok/s medians are the rate samples the
+  footer shows: they include thinking a provider reports outside its output count, such
+  as Gemini's `thoughtsTokenCount` (see [footer-statistics.md](footer-statistics.md)).
 
 Every word and number format on the page comes from one place, the daemon's answer and
 the tables in `internal/usage/report.go` (`StateLabels`, `PeriodLabels`,
@@ -142,11 +144,12 @@ There are two sources for limits, and one for totals:
    back unchanged (`usageCaptureTransport` in `internal/app/usage_capture.go`; pinned by
    `TestUsageHeadersAreCapturedFromTheReplyWithNoExtraRequest` in
    `internal/app/usage_get_test.go`). Custom providers are not read.
-2. **Usage endpoints.** Four accounts have numbers no header carries: weekly
+2. **Usage endpoints.** Five accounts have numbers no header carries: weekly
    windows, credits, per-model quotas and OpenCode Go's rolling, weekly and monthly
-   windows. yazi asks their usage endpoints, one request each, but only while a
-   Usage page is open (`internal/usage/endpoints.go`); OpenCode Go has no headers at
-   all, so its endpoint is the only source.
+   windows and OpenDesign's plan windows. yazi asks their usage endpoints, one
+   request each (or two reads for OpenDesign), but only while a Usage page is open
+   (`internal/usage/endpoints.go`, `internal/usage/opendesign.go`); OpenCode Go and
+   OpenDesign have no headers at all, so their endpoints are the only source.
 3. **yazi's own records.** Totals and Statistics are computed from the usage row yazi
    writes for every provider call (`usage_events` in the session store;
    `Store.UsageReport` in `internal/store/usage_report.go`).
@@ -162,6 +165,7 @@ There are two sources for limits, and one for totals:
 | **Antigravity** (the Google Antigravity sign-in) | One row per model with a quota, as % used, with its reset time | The endpoint `POST <Antigravity endpoint>/v1internal:fetchAvailableModels` with your project: each model's `quotaInfo.remainingFraction` and `resetTime`. Google reports what is **left**; yazi shows what is **used** (1 − remaining). A quota with a reset time and no fraction is used up. No headers. |
 | **Google API key** | **Limits · Not reported**, and the last time Google refused a call with its retry time: `Last refusal 14:02 · retry in 38s` | Google sends no limit headers. A `429` reply's `Retry-After` header, or the `retryDelay` of the body's `google.rpc.RetryInfo`, becomes the refusal (at most a week). |
 | **OpenCode Go** (provider `opencode-go`) | **5h**, **Week** and **Month** windows, as % used with their reset times; a rate-limited window reads `100%` | The endpoint `GET https://opencode.ai/zen/go/v1/usage` with the stored `opencode-go` key: `usage.rolling`, `usage.weekly` and `usage.monthly`, each with `status` (`ok`, `rate-limited`, or omitted as `ok`), `percent` (0–100) and `resetsAt` (RFC 3339). A `rate-limited` window reads as 100% used whatever `percent` says (even when it is absent or lower). A missing, null or malformed window is skipped on its own; an unknown status or a missing or malformed percent skips that window; a malformed or wrong-typed `resetsAt` drops only the reset; an answer with no readable window at all is **Unexpected answer** and keeps the old values. No headers. |
+| **OpenDesign** (provider `opendesign`) | **5h** and **Week** windows (labels follow `durationSeconds`), as % used with their reset times; one card per yazi account | `GET https://amr-api.open-design.ai/api/v1/workspaces/current` then `GET .../workspaces/<id>/billing/preflight` (with a `?modelId=` fallback when the first read has no usable window). A browser-signed account uses the stored control key and its stored workspace/member; an API-key account tries the same reads with the key as bearer. Each window needs positive integer `durationSeconds`, digit-string `usedCredits`/`limitCredits`/`remainingCredits` with `limit > 0` and `remaining <= limit`, and a null or valid `resetsAt`; a bad window is dropped, and no readable window is **Unexpected answer**, never `0%`. No headers. |
 
 Proof: the header families and their units are in `ParseReply` and its helpers in
 `internal/usage/headers.go`, tested with recorded header sets, missing and malformed
@@ -171,8 +175,11 @@ values included, by `TestParseReplyWindows`, `TestParseReplyWithoutRelevantHeade
 `ChatGPTEndpoint`, `ClaudeEndpoint`, `AntigravityEndpoint` and `OpenCodeGoEndpoint`
 (`internal/usage/endpoints.go`), tested by `TestChatGPTEndpointFetch`,
 `TestChatGPTUsageShapes`, `TestClaudeEndpointFetch`, `TestAntigravityEndpointFetch`,
-`TestOpenCodeGoEndpointFetch` and `TestOpenCodeGoRecordedShapes`
-(`internal/usage/endpoints_test.go`). The Google refusal's body is read only on a 429,
+`TestOpenCodeGoEndpointFetch`, `TestOpenCodeGoRecordedShapes`
+(`internal/usage/endpoints_test.go`) and `TestOpenDesignEndpointBrowserWindowsAndLabels`,
+`TestOpenDesignEndpointFallsBackToModelScopedPreflight`,
+`TestOpenDesignEndpointAPIKeyAcceptedAndRefused`,
+`TestOpenDesignEndpointBadAnswersAndHostGuard` (`internal/usage/opendesign_test.go`). The Google refusal's body is read only on a 429,
 at most 64 KiB, and put back so the provider still reads the whole body
 (`usageRefusalPeek`, `internal/app/usage_capture.go`).
 
@@ -193,6 +200,22 @@ Proof: `OpenCodeGoEndpoint.Fetch`, `isOpenCodeGoErrorBody`, `AbsentError` and
 (`internal/usage/endpoints_test.go`); `TestOpenCodeGoAbsentStatusesLeaveTheAccountOut`,
 `TestOpenCodeGoRejectedAfterAnswerKeepsWindowsUnavailable` and
 `TestOpenCodeGoMissingAndMalformedWindows` (`internal/app/usage_get_test.go`).
+
+**OpenDesign's 401, 403 and API-key refusal.** A browser-signed account signs in
+with a control key: a `401` reads **Sign-in rejected**, a `403` reads
+**OpenDesign plan required**, an active workspace/member identity different
+from sign-in reads **Sign-in needs renewal** (signing in again refreshes it),
+and an unreadable answer is **Unexpected answer**. An API-key account asks the
+same two reads; a `401` or
+`403` reads **Sign in with the browser to see limits** and is not asked again
+until the key changes or yazi restarts. The card exists only while an
+`opendesign` credential is stored or `OPENDESIGN_API_KEY` is set; yazi never reads
+`~/.amr/config.json`. Proof: `OpenDesignEndpoint` and `parseOpenDesignPreflight`
+(`internal/usage/opendesign.go`), `Service.usageFetcher` and
+`Service.openDesignAPIKeyRefused` (`internal/app/usage_get.go`,
+`internal/app/opendesign.go`); `TestOpenDesignEndpointBrowserAuthReasonsAndIdentity`
+(`internal/usage/opendesign_test.go`) and the OpenDesign tests in
+`internal/app/opendesign_device_test.go`.
 
 **OpenCode Go's dollar allowance is not read.** OpenCode Go chat replies carry no usage
 windows in headers, and the inference API adds `usage.opencode.allowance` (a dollar
@@ -300,8 +323,9 @@ Settings › Providers is `ProvidersSection.svelte` in `web/src/ui/settings/`, o
 The reasons are fixed phrases, with one timed exception: **Network error** (also a
 timeout), **Unexpected answer** (an unknown shape, an unreadable 200, a non-OpenCode
 401/403, a redirect or a body over 1 MiB), **Sign-in needs renewal**, **Sign-in
-rejected** and **OpenCode Go plan required** (OpenCode Go's JSON-error 401/403 on a card
-that already has numbers), **Quota endpoint returned 404** (other non-2xx statuses) and
+rejected**, **OpenCode Go plan required** (OpenCode Go's JSON-error 401/403 on a card
+that already has numbers), **OpenDesign plan required** and **Sign in with the browser
+to see limits** (OpenDesign's browser and API-key refusals), **Quota endpoint returned 404** (other non-2xx statuses) and
 the 429 line `Rate limited · next try 14:32` as the reason of a card with no values
 (see [When an endpoint answers 429](#when-an-endpoint-answers-429)). They never contain
 a URL, a header value, a token, a response body or a server message. Proof: `FetchError`
@@ -341,7 +365,13 @@ The sources each parser follows are named at the top of `internal/usage/headers.
   rules: it is asked with the stored `opencode-go` key, only while a view is open, with
   one request in flight, 60 s reuse, a 10 s refresh gap and a 20 s deadline
   (`TestOpenCodeGoUsageEndpointThroughTheDaemon`, `internal/app/usage_get_test.go`;
-  `TestOpenCodeGoEndpointBodyLimitAndContext`, `internal/usage/endpoints_test.go`). A
+  `TestOpenCodeGoEndpointBodyLimitAndContext`, `internal/usage/endpoints_test.go`).
+  OpenDesign follows the same view-only rules with a 15 s timeout per
+  control-plane request inside the 20 s fetch deadline; it asks once per account
+  and tries the `?modelId=` preflight only when the first read has no window
+  (`TestOpenDesignUsageBrowserWindowsChipAndFallback`,
+  `TestOpenDesignUsageAPIKeyAcceptedRefusedAndNotAskedAgain`,
+  `internal/app/opendesign_device_test.go`). A
   429 from any endpoint overrides the 60 s and 10 s rules: that account is not asked
   again until its next-try time (see [When an endpoint answers 429](#when-an-endpoint-answers-429)).
 - **While the page is open** both clients read again every 60 seconds and on every
@@ -620,6 +650,13 @@ separate rows in *By provider* (`TestUsageReportAnthropicPlanAndBilledAreTwoAcco
 OpenCode Go rows are billed in dollars, and custom providers get a row each, under their
 display name.
 
+**OpenDesign calls are billed in dollars too.** Its Limits card is a plan card and
+its windows raise the chip and notify like OpenCode Go's, but its calls are never
+marked **plan** (`usagePlanCallFor` excludes it; `quotaPlanAccount` maps it to the
+OpenDesign card). A model is priced only when yazi's catalog already knows the
+same model id's list price from another provider; an unknown price stays
+unpriced rather than guessed.
+
 The same rule holds wherever yazi shows one session's cost, not only on this page. Each
 usage row still stores what the call would cost at API prices (the catalog price, since
 every answer is priced when it is recorded); for a plan call that number is shown apart,
@@ -650,6 +687,149 @@ connection stats, roster, roster totals, `/context`); the shared wording rule
 (`internal/tui2/host/plan_cost_test.go`); the web's `costText` and `apiPriceText`
 (`web/src/lib/usagereading.ts`) with `web/tests/usagereading_plan.test.ts`.
 
+### How a request is priced
+
+yazi multiplies the tokens the provider reported by the prices in its model catalog.
+Every request to the model is priced on its own:
+
+| Tokens | Price |
+| --- | --- |
+| Input | the model's input price |
+| Output, reasoning included | the output price |
+| Cache read | the cache-read price |
+| Cache write | the price for storing a prompt for the time it was stored. Claude takes 2 times the input price for an hour, which is what yazi asks for, and 1.25 times for 5 minutes. See "How long the cache lives" below. |
+
+**How long the cache lives.** A provider that keeps your chat in its cache reads it again for
+a fraction of the price. Some do that on their own. Others, Claude for one, have to be asked
+in every request, and they offer a choice of how long.
+
+yazi learns which it is from the provider, not from a list of names:
+
+- When the provider's model list says how long a cache can live and what that costs, yazi
+  goes by it. OpenRouter, NanoGPT and OpenCode Go publish this.
+- When the list says that the cache works by itself, or says nothing, the request stays as it is.
+- Anthropic's list says nothing, but its API has a place in the request for the time. So
+  yazi names one, there and at every service that speaks the same API.
+
+yazi asks for **an hour** wherever that is offered. Storing for an hour costs more than for 5
+minutes, but after a longer pause (you read an answer, a build runs) the chat does not have to
+be stored again. Where an hour is not one of the choices, yazi takes the longest one below it.
+
+A service can refuse the time, or list an hour and not deliver it. Then yazi sends the same
+request again at once without it. When that works, yazi leaves it out for that model: for a
+day when the service named it as the reason, for an hour when it only said something like
+"temporarily unavailable". You see nothing of it but the price.
+
+To change the time, set `PI_CACHE_RETENTION` in the environment the daemon starts with. It
+applies to every provider that has to be asked:
+
+| `PI_CACHE_RETENTION` | The cache lives |
+| --- | --- |
+| not set | an hour, or the longest time below it |
+| `short` | the shortest time offered (Claude: 5 minutes) |
+| `long` | the longest time offered (Claude: an hour) |
+| `none` | not at all, where yazi would have to ask for it |
+
+Limits:
+
+- OpenCode Go lists 30 minutes and 12 hours for some GPT models. yazi leaves them at the
+  provider's own 30 minutes, also with `long`.
+- Claude through Amazon Bedrock has no cache yet: yazi does not ask for it there.
+- A model your NanoGPT subscription covers is not asked for a cache: NanoGPT bills a request
+  that asks for one outside the subscription.
+
+Proof: `TestRecordedModelListsStateTheirCache`
+(`internal/catalog/loader/published_prices_test.go`, with the providers' own answers),
+`TestPreferredLifetime` (`internal/catalog/prompt_cache_test.go`),
+`TestALearnedCacheReachesTheRequest` (`internal/app/learned_cache_test.go`),
+`TestRefusedCacheLifetimeIsLeftOutAndRemembered`
+(`internal/provider/anthropic/cache_lifetime_test.go`) and
+`TestRefusedMarkerIsLeftOutAndRemembered` (`internal/provider/openai/prompt_cache_test.go`).
+
+**Long prompts can cost more.** Some models have a second price list for requests with a
+long prompt. Claude Haiku 5.5 is one: when the prompt is over 100,000 tokens, everything
+in that request costs five times as much, the answer too. The prompt is all of its input:
+fresh input, cache reads and cache writes together. Exactly 100,000 tokens still pay the
+normal price. Requests before and after the long one keep their own price.
+
+| Claude Haiku 5.5, dollars per million tokens | Input | Output | Cache read | Cache write, 5 min | Cache write, 1 hour |
+| --- | --- | --- | --- | --- | --- |
+| prompt up to 100,000 tokens | 0.10 | 0.50 | 0.01 | 0.125 | 0.20 |
+| prompt over 100,000 tokens | 0.50 | 2.50 | 0.05 | 0.625 | 1.00 |
+
+**The price is fixed when the answer is recorded.** yazi stores the cost next to the
+tokens and never works it out again. When a price in the catalog changes or is corrected,
+new answers use the new price and old ones keep the cost they were stored with. So
+sessions from before this section was written still show the old numbers: cache writes at
+$0, long Haiku 5.5 prompts at the normal price, and Sonnet 5.5 cache reads at twice their
+price.
+
+**Prices for your own models.** A catalog of your own (`custom_catalog` in `config.json`,
+the path of a JSON file) can state the same prices. All of them are optional, in dollars
+per million tokens:
+
+```json
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "my-gateway",
+      "name": "My Gateway",
+      "models": [
+        {
+          "id": "big-model",
+          "name": "Big Model",
+          "features": { "tools": true, "images": false, "reasoning": false, "streaming": true },
+          "context_window": 1000000,
+          "cost": {
+            "input_per_million": 2,
+            "output_per_million": 6,
+            "cache_read_per_million": 0.5,
+            "cache_write_per_million": 2.5,
+            "cache_write_1h_per_million": 4,
+            "long_prompt": [
+              { "over_tokens": 200000, "input_per_million": 4, "output_per_million": 12 }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+`long_prompt` can have several steps, the lowest limit first. A price that a step leaves
+out stays the normal one: in the example, cache reads cost 0.5 at every length. A catalog
+without the new fields works as before, with one price for every length; cache writes then
+cost what other input costs. A yazi from before these fields refuses a catalog that has them.
+
+When the provider's own model list states a price, that one counts, and yours fills in what
+the list leaves out.
+
+**What is still not exact:**
+
+- A model without a cache-write price counts its cache writes at the input price.
+- Only Claude Haiku 5.5 has long-prompt prices in yazi's own catalog, and yazi does not read
+  them from the providers' lists. Other models that cost more for long prompts are counted at
+  their normal price.
+- An agent such as Codex (see [acp.md](acp.md)) reports one sum for a whole turn, not each
+  request. When yazi has to estimate its cost, it uses the normal prices and leaves cache
+  writes out.
+- A provider that comes from a plugin cannot say which cache writes live an hour, so they
+  count at the 5-minute price.
+- Prices that depend on more than tokens are not known to yazi: Anthropic's extra charge
+  for US-only processing, discounts, or your own contract.
+- The price line in the terminal's `/model` list shows the normal prices only.
+
+Proof: `usageCostMicros` (`internal/app/usage_cost.go`) and `Cost.ForPrompt`
+(`internal/catalog/catalog.go`); `TestUsageCostFollowsThePromptLength`,
+`TestEachRequestIsPricedByItsOwnPrompt`, `TestCacheWritesAreBilled`,
+`TestOldCatalogKeepsItsOnePrice` and `TestACPTurnIsNotPricedAsOneLongPrompt`
+(`internal/app/usage_cost_test.go`); `TestCacheWritesCostWhatTheirLifetimeCosts`
+(`internal/app/learned_cache_test.go`); `TestBundledClaudePricesAreThePublishedOnes`
+(`internal/catalog/loader/claude_prices_test.go`) pins the Claude prices to
+[Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing).
+
 ### Session cost
 
 The **Session cost** setting decides how yazi words one session's cost, in the
@@ -677,8 +857,8 @@ was on a plan, not the plan calls' API price, so they keep `plan` / `$X`.
 Change it in the terminal with `/settings` (the **Session cost** row, under
 **Theme**) and in the browser in Settings › Appearance; each client writes the same daemon
 preference, so both follow. A home-manager installation pins it with
-`settings.preferences.cost_display` (`"plan"`, `"cost"` or `"cost_plan"`,
-[Managed settings](home-manager.md#managed-settings)), which locks the
+`pinned.cost_display` (`"plan"`, `"cost"` or `"cost_plan"`,
+[Pinned preferences](home-manager.md#pinned-preferences)), which locks the
 row in both clients while it is set.
 
 Proof: `usage.SessionCost` (`internal/usage/format.go`), whose vectors are the
@@ -704,13 +884,32 @@ and `web/tests/usagereading_plan.test.ts`.
   is a root of its own. (`usageTopSessionsSQL`, `internal/store/usage_report.go`;
   `TestUsageReportCountsSubagentsOnceAndFoldsThemIntoTheRoot`,
   `TestUsageReportTopSessionsLimitAndForkIsARoot`.)
+- **Requests outside the chat.** Every request that writes a summary counts, with the
+  model and the account that served it: when a chat is compacted, when you leave a
+  branch with a summary, and when a chat is handed to another agent. So do yazi's
+  automatic reviews of a chat ([refinement.md](refinement.md)) and side questions. A
+  request whose answer was cut off, or whose compaction was stopped, counts too. They are in the session's total cost
+  in the session list and on the Usage page. The line under the transcript leaves them
+  out, because it describes the answers on your branch. Versions before December 2026
+  did not record them, and those calls cannot be added later. For plugins: `usage.latest`
+  can return such a request, which has no `EntryID`. (`recordSummaryUsage`,
+  `internal/app/compaction_usage.go`; `TestACompactionCountsInTheSessionsUsage`,
+  `TestEverySummaryRequestIsCounted`,
+  `TestReviewsAndSideQuestionsCountInTheSessionsUsage`.)
 - **Forked copies.** Compacting into a fork copies the source's usage rows, so the
   fork's own meter keeps reading the same numbers. The report uses the stricter rule:
-  a copied row counts **only when its original row is gone** (its session was deleted),
-  and then only once, as the copy with the smallest id, so a call copied into several
-  forks still counts once. While the original exists, every copy is ignored. (The
-  predicate `usageCountedRow`, `internal/store/usage_report.go`;
+  a copied row counts **only when its original row is gone**, and then only once, as the
+  copy with the smallest id, so a call copied into several forks still counts once. While
+  the original exists, every copy is ignored. (The predicates `usageCountedRow` and
+  `usageCountedAnywhere`, `internal/store/usage_report.go`;
   `TestUsageReportCountsCompactForkCopiesOnce`. Older copies are found by migration 035.)
+- **Deleted chats.** What a chat or a subagent cost stays when you delete it: the totals,
+  the chart and the models show the same as before, also for one folder or one account. A
+  deleted subagent still counts for its chat. In **Top sessions** all deleted chats are one
+  row, "Deleted chats", because their names are gone; it opens nothing. The cost in the
+  agents view is about the chats that are there, so that number does get smaller. Chats
+  that a version before this one deleted are not counted. (`deleted_usage`,
+  `internal/store/migrations/042_storage.sql`; `TestUsageKeepsItsSums`.)
 
 ### Periods, days and scope
 
@@ -727,7 +926,8 @@ and `web/tests/usagereading_plan.test.ts`.
   `This workspace is off with no folder to scope to`, `web/tests/ui_usage.test.ts`.)
 - **By model** shows at most 50 models by tokens; the medians are taken over the calls
   that measured them, `—` when none did (`TestUsageReportMedians`,
-  `TestUsageReportModelsAreCappedAtMaxModels`). **Top sessions** shows five.
+  `TestUsageReportModelsAreCappedAtMaxModels`). **Top sessions** shows five,
+  and the row of the deleted chats if there is one.
 
 ### Number formats
 
@@ -784,18 +984,18 @@ Claude 5h limit reached   Resets 14:20
 Turn it on:
 
 - **Terminal:** `/settings notifications`, move to the **Usage limits** row (its hint
-  reads `90%, 100%`) and press Space on each output column you want.
+  reads `90%, 100%, fallback`) and press Space on each output column you want.
 - **Web:** Settings › Notifications, the **Usage limits** row, tick the outputs.
 - **home-manager:**
 
   ```nix
-  programs.yazi-agent.settings.preferences.notifications = {
+  programs.yazi-agent.pinned.notifications = {
     matrix.usage_limits = { browser = true; terminal = true; ntfy = true; };
   };
   ```
 
   (This manages the whole notifications object; see
-  [home-manager.md](home-manager.md#managed-settings).)
+  [Pinned preferences](home-manager.md#pinned-preferences).)
 
 Proof: the category `CategoryUsageLimits` with its hint (`internal/notify/settings.go`;
 `TestUsageLimitsCategoryIsInTheCatalogWithItsHint`, `TestUsageLimitsCategoryIsOffByDefault`,

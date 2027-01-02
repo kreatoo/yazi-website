@@ -23,10 +23,15 @@ There are two kinds:
   that directory, so `..` and a symlink out of it are refused rather than
   followed. Only `GET` and `HEAD` are served, and a single file over 512 MiB is
   refused. `http.ServeContent` answers the rest, so `Range` and
-  `Last-Modified` work (`staticHandler` in `internal/curio/serve.go`).
+  `Last-Modified` work (`staticHandler` in `internal/curio/serve.go`). On an SSH
+  endpoint the endpoint's own agent serves the folder with the same handler
+  (`staticsite.Handler` in `internal/staticsite`), so the files stay on that
+  machine.
 - **proxy** - a reverse proxy to a port the agent's own server listens on inside
   the sandbox, websockets included. This is how a framework dev server is
-  published (`proxyHandler` in `internal/curio/serve.go`).
+  published (`proxyHandler` in `internal/curio/serve.go`). With no sandbox on an
+  SSH endpoint, the port is on the endpoint's own loopback instead (see
+  [Curios over an endpoint](endpoints.md#curios-over-an-endpoint)).
 
 Each one gets a public port out of a configured range (default
 `44175-44199`), and its own URL such as `http://192.168.1.5:44180/`. The host in
@@ -74,10 +79,35 @@ gets one adjustment on the way in: when the chat itself was opened as `localhost
 or as an IP literal, the link's host is moved onto that same host (`frameURL` in
 `web/src/lib/curio.ts`, called from `linkFor`). That is what makes the panel work
 when the daemon advertised a LAN address but you are reading the chat on
-`127.0.0.1`. A DNS name is left alone, so opening the chat by a name the curio's
-certificate does not cover leaves the panel unable to frame it - the curio's Host
-check refuses that name. Use `localhost`, an IP address, or a `curio_tls_cert`
-whose DNS names include the one you type.
+`127.0.0.1`.
+
+Over HTTPS a DNS name is moved too: the chat and the curio serve the same
+certificate, so the name you opened the page on is one the certificate carries
+and the curio's Host check accepts. That is what makes the panel work with
+Tailscale, where the certificate is for the `*.ts.net` name and the daemon may
+advertise a LAN address. On plain HTTP a DNS name is left alone, because there
+is no certificate to accept it: opening an HTTP chat by a DNS name leaves the
+panel unable to frame the curio. Use `localhost`, an IP address, or turn HTTPS
+on. With an explicit `curio_tls_cert`, make sure its names include the one you
+open the chat on, or the moved link fails the certificate check.
+
+If you open the chat by an address the certificate does not cover - an IP
+address while the chat's certificate is the Tailscale `*.ts.net` one - the chat
+page itself loads only after a certificate warning, and the panel cannot work:
+the link is moved onto that address (an address host always is), and the
+browser then refuses the frame's certificate. "Open in new tab" fails the same
+way, because it gets the same adjusted link. A link the daemon minted still
+works where the panel is not involved: the terminal's `/curios` link (Enter)
+opens the curio, because the daemon named a host the certificate covers. Open
+the chat by a name the certificate covers instead - the tailnet name,
+`localhost`, or an address the certificate carries (the local CA covers every
+interface address) - or install a certificate that includes the address.
+
+When the page is HTTPS and the curio is still HTTP - one created before HTTPS
+was turned on - the browser refuses to frame it as mixed content. The panel then
+says so in one sentence and offers **Open it in a new tab** instead of showing an
+empty frame. Reopen the curio (from `/curios` or the globe) to get an HTTPS
+listener.
 
 The iframe is sandboxed with `allow-scripts allow-same-origin allow-forms
 allow-popups allow-modals`. That combination is safe here only because the frame
@@ -117,11 +147,14 @@ and the history entry (`authorized` in `internal/curio/serve.go`).
 
 - The token is valid for **12 hours** (`curio.LinkTTL`). It is not single-use:
   every use before it expires sets the cookie again.
-- A browser has **one live link per curio**. Minting again for the same paired
-  browser replaces the previous one, so the newest link wins and an older one
-  stops working (`evictTokensLocked` in `internal/curio/entry.go`). A terminal
-  link is not bound to a browser, so the TUI keeps up to **8** of them and drops
-  the oldest (`maxUnboundTokens`).
+- A paired browser keeps up to **two** live links, and asking again while the
+  newest one has more than half its life left returns that same link
+  (`linkReuseWindow`). "Copy link", or the same curio opened in a second tab,
+  therefore never kills the link the panel is showing; only a third link, added
+  when the first two are old, drops the oldest (`mintToken` and
+  `evictTokensLocked` in `internal/curio/entry.go`). A terminal link is not
+  bound to a browser, so the TUI keeps up to **8** of them and drops the oldest
+  (`maxUnboundTokens`).
 - A token dies at its expiry, when the curio closes, when the daemon shuts down,
   and when the browser it was minted for is signed out of the web chat
   (`RevokeDevice` in `internal/remoteui/devices.go`). The cookie it set stops
@@ -171,15 +204,16 @@ link or cookie is valid.
 
 ### A dev server, end to end
 
-The interesting case is a dev server, because the sandbox has to allow the
-listening socket first. On macOS the grant is compiled into the Seatbelt profile
+The interesting case is a dev server, because on macOS the sandbox has to allow
+the listening socket first. On Seatbelt the grant is compiled into the profile
 when it is approved, and applying it replaces the session's runtime - which kills
 whatever the agent already started. So the order matters: **ask first, then
-start the server, then expose it.**
+start the server, then expose it.** On `runc` no grant is needed (see
+[Limits](#limits)), so skip step 1.
 
 ```python
-# 1. Ask for the listening socket. The resource is a loopback address and port,
-#    never another machine's host:port.
+# 1. Seatbelt only: ask for the listening socket. The resource is a loopback
+#    address and port, never another machine's host:port.
 await request_access(
     permission="network.listen",
     resource="127.0.0.1:5173",
@@ -252,6 +286,7 @@ close on their own:
 | `user` | you closed it from `/curios` in the web chat or the TUI | yes |
 | `session_end` | the session was stopped or deleted | no - the session is gone |
 | `upstream_exit` | a proxy's server stopped answering (ten seconds of failed dials) | yes |
+| `endpoint_lost` | an SSH endpoint's machine stayed unreachable for ten minutes (`ErrMachineLost` in `internal/curio/curio.go`) | yes |
 | `runtime_rebuild` | the session's runtime was replaced, so its proxy targets are gone | yes |
 | `daemon_stop` | the daemon is shutting down | no - nothing survives the restart |
 
@@ -272,8 +307,8 @@ the workspace, not from the runtime, so it survives one.
 | Key | Default | What it does |
 | --- | --- | --- |
 | `curio_ports` | `44175-44199` | the public port range, as `min-max` |
-| `curio_tls_cert` | empty | certificate file; with the key set, curios are served over HTTPS |
-| `curio_tls_key` | empty | key file; the pair is what turns HTTPS on |
+| `curio_tls_cert` | empty | certificate file; with the key set it wins over the web chat's certificate |
+| `curio_tls_key` | empty | key file; the pair is what turns HTTPS on for every curio |
 | `remote_interface` | `0.0.0.0` | the interface curio listeners bind to |
 | `remote_cidr` | private networks + loopback | which client addresses may reach a curio |
 
@@ -327,18 +362,31 @@ HTTP after you asked for HTTPS (`TLSPair`, `TestCurioTLSHalfPairIsRefused`).
 
 A change reaches the curios that already exist where it can: the allowed client
 ranges and the framing origins apply to live curios at once, because every
-request reads one policy snapshot. The bind address, the port range and the TLS
-pair apply to curios created afterwards - an open one already has its listener
-(`SetConfig` in `internal/curio/curio.go`).
+request reads one policy snapshot. A renewed certificate is picked up by open
+curios too: each handshake asks the certificate source for the current pair. A
+change between HTTP and HTTPS applies to curios created afterwards - an open one
+already has its listener, so reopen it (`SetConfig` in `internal/curio/curio.go`).
 
-TLS is opt-in: with neither `curio_tls_cert` nor `curio_tls_key` set, curios are
-plain HTTP. With both set, every curio listener serves HTTPS at TLS 1.2 or above,
-the link is an `https://` URL, and the cookie is marked `Secure`. The DNS names in
-that certificate are also what the Host check below will accept, so a certificate
-for `dev.example.lan` lets you reach a curio as `https://dev.example.lan:44180/`.
-A certificate that does not load fails the create with the reason rather than
-falling back to HTTP (`newEntry` in `internal/curio/manager.go`,
-`TestBadTLSCertificateFailsTheCreate`).
+TLS follows the web chat: with neither `curio_tls_cert` nor `curio_tls_key` set,
+a curio is HTTPS exactly when the chat is, and serves the chat's certificate.
+The web process records what it serves in `web-tls/state.json`; the daemon reads
+that file and the named pair directly, as the same user, so the private key
+never crosses a socket or an RPC answer. All three chat modes are followed -
+files, the local CA and Tailscale - and a renewal is picked up without a restart.
+If the chat is HTTP, curios are HTTP. If the chat is HTTPS but its certificate
+cannot be had, the curio is HTTP and the panel says so (see above).
+
+An explicit pair wins: with both `curio_tls_cert` and `curio_tls_key` set, every
+curio listener serves that pair instead, at TLS 1.2 or above, the link is an
+`https://` URL and the cookie is `Secure`. The DNS names in the certificate are
+also what the Host check below accepts, so a certificate for `dev.example.lan`
+lets you reach a curio as `https://dev.example.lan:44180/`. When the certificate
+does not cover the advertised host, the link uses the certificate's first DNS
+name instead - the listener still binds `remote_interface`, so keep that at
+`0.0.0.0` (the default) or on an address the certificate covers, or the name
+will not reach it. A certificate that does not load fails the create with the
+reason rather than falling back to HTTP (`newEntry` in
+`internal/curio/manager.go`, `TestBadTLSCertificateFailsTheCreate`).
 
 ## Security model
 
@@ -365,9 +413,18 @@ machine. The rules that keep that from becoming a hole:
   `TestStripCurioCookiesRawHeader`).
 - **A token, then a cookie.** The link carries a random token bound to one
   browser (or to no browser, for a terminal link). The curio sets
-  `yazi_curio_<id>`: `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` under TLS.
+  `yazi_curio_<id>`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` under TLS.
   The token dies at 12 hours, on close, on shutdown, and when the browser that
   owns it is signed out of the web chat.
+  Lax rather than Strict because the token link is followed from another
+  origin, and Strict withholds the cookie on the `303` back to the curio, so a
+  freshly exchanged link answered "This curio is private". Lax sends the cookie
+  on that top-level `GET` and nothing else: a cross-site `POST`, frame,
+  websocket or subresource request still carries none, and a foreign page
+  cannot read the response (the curio is another origin). The one thing a
+  foreign site gains is the ability to navigate you to an authenticated `GET`
+  on the curio - the same thing clicking a link to it does - so a curio's
+  backing server must keep `GET` free of side effects, as HTTP says it should.
 - **No cookie, no page.** A request without a valid token or cookie gets a small
   `401` page. There is no directory index and no file listing to walk.
 - **Host header must be a name we expect.** The `Host` must be an IP literal,
@@ -417,7 +474,8 @@ Every door that could publish one or grant the sandbox reach to one refuses it,
 and the sandbox start skips it:
 
 - **Publishing.** `curios.expose` refuses one, naming the port and what it is
-  (`refuseCurioOwnPort`).
+  (`refuseCurioOwnPort`). This holds on an SSH endpoint too: the port is refused
+  before anything is dialled there.
 - **Asking.** `request_access(permission="network.listen", ...)` refuses it before
   you are asked, because the grant compiles "bind and reach this port" into the
   profile (`rejectProtectedPermissionRequest` in
@@ -455,38 +513,54 @@ on a port outside the range (5173, 3000, 8080 - anything but 44175-44199).
 
 ## Limits
 
-- **Local sessions only, in this phase.** A curio serves files from, or proxies a
-  port on, this machine: a Seatbelt sandbox, a local `runc` container, or an
-  unsandboxed local session. Two exceptions:
-  - A **proxy** curio is refused on `runc` with "not supported yet": the
-    container's own loopback is not reachable from the daemon
-    (`curioDialer` in `internal/app/curio_host.go`,
-    `TestCurioExposeRefusesRemoteAndContainerSessions`).
-  - **Either** kind is refused on an SSH-endpoint session, because that
-    session's workspace is on the other machine while a curio serves this one
-    (`TestCurioCreateRefusesEndpointSessions`,
-    `TestCurioExposeRefusesRemoteAndContainerSessions`).
+- **Where a curio can be published.** Every kind of session works, each by its
+  own path:
+  - **Local, no sandbox.** Any loopback port the agent's server listens on can
+    be proxied. The daemon's own ports are refused.
+  - **Seatbelt** (macOS). A proxy needs the standing `network.listen` grant for
+    its port (see above).
+  - **runc**, local or on an SSH endpoint. `curios.expose` reaches the
+    container's own loopback through a small relay started with the sandbox's
+    kernel. No grant is needed (see [Curios on runc](sandbox.md#curios-on-runc)).
+  - **SSH endpoint, no sandbox.** `curios.create` is served by the endpoint's own
+    agent, so the files stay there. `curios.expose` reaches a port on the
+    endpoint's loopback (`127.0.0.1`, then `::1`) through the agent's `net.dial`
+    method. Nothing else on that machine is reachable: a host name is never taken
+    from the caller (see [Curios over an endpoint](endpoints.md#curios-over-an-endpoint)).
+  Reserved ports are refused on every kind, endpoints included.
 - **`network.listen` is enforced on macOS, recorded on Linux.** On Seatbelt an
   approved grant compiles into the profile: the sandbox may bind and accept
   inbound connections on `localhost:PORT`, and may connect out to the same port
   (so the agent can curl its own server). The grant rebuilds the runtime, which
   kills running processes - ask before you start the server. On `runc` the
   container has unrestricted egress and no broker, so the approval is recorded
-  and enforces nothing, and `curios.expose` is refused there anyway; see
-  [Sandboxed execution](sandbox.md).
+  and enforces nothing. A curio on `runc` needs no grant: its relay reaches the
+  container's loopback (see [Curios on runc](sandbox.md#curios-on-runc)).
 - **Unsandboxed sessions skip the grant check.** With no sandbox there is no
   profile to compile, so any loopback port the agent's server listens on is
   reachable, and `request_access(permission="network.listen", ...)` answers that
   the session already runs on the host instead of asking you. The daemon's own
   ports are still refused, whatever the session.
 - **Everything dies with the daemon.** No persistence, by design.
-- **A proxy curio outlives its server by about ten seconds.** yazi connects to
-  the server every two seconds while the curio is open, whether or not anyone is
-  viewing it; after roughly ten seconds of failed connections the curio is
+- **A proxy curio outlives its server by about ten seconds.** On a local session
+  yazi connects to the server every two seconds while the curio is open, whether
+  or not anyone is viewing it; after roughly ten seconds of failed connections the curio is
   marked dead with `upstream_exit` and the agent is told (`watchUpstream` and
   `probeLoop` in `internal/curio/entry.go`, `TestProxyLivenessMarksDead`). A
   request that arrives while the upstream is down answers `502` with a short
   message rather than hanging (`TestProxyUpstreamDownIsBadGateway`).
+- **A curio on an SSH endpoint survives a dropped connection.** It keeps its link
+  and its page while the connection is down. Requests during the drop answer
+  `502` with one sentence. If the machine stays unreachable for ten minutes, the
+  curio closes with `endpoint_lost` and the agent is told. A server that refuses
+  the port closes the curio with `upstream_exit` after about ten seconds, as on a
+  local session. An idle endpoint curio keeps no ssh connection up: the next
+  request reconnects. A folder the agent refuses (missing, or a link out of it)
+  is a `404` or a failed create, never a lost machine: only a failed connect or a
+  lost transport counts as `ErrMachineLost` (`TestCurioStaticAgentErrorIsNotMachineLost`).
+  Proof: `TestMachineLostKeepsCurioOpenUntilTheWindowPasses`,
+  `TestRefusedDialClosesWithUpstreamExit`, `TestWatchWhileIdleDecidesWhoDials`,
+  `TestCurioEndpointDialErrorsClassifyTheMachine`.
 - **The port range is finite.** With the default 25 ports, the 26th open curio
   fails with "no free curio port in range". Widen `curio_ports` if you publish
   many at once. The range may be at most 1024 ports wide, because a create probes
@@ -512,7 +586,18 @@ seats and framing policy are `internal/remoteui` (`curios.go`, `remote.go`,
 `devices.go`) and `web/src` (`lib/curios.svelte.ts`,
 `ui/panels/CuriosPane.svelte`, `ui/header/CuriosButton.svelte`). The terminal
 surfaces are `internal/tui2/app` (`commands_curios.go`, `curios.go`,
-`root_events.go`).
+`root_events.go`). On an SSH endpoint the path is `internal/endpointconn`
+(`DialNet`, `CurioStatic`) with the agent side in `internal/endpointagent`; the
+runc relay is `OpenPortRelay` in `internal/sandbox/curio_relay.go`. The tests
+that hold the endpoint claims: `internal/app/curio_endpoint_test.go`
+(`TestCurioEndpointExposeServesHTTPThroughNetDial`,
+`TestCurioEndpointSandboxNeverDialsNet`, `TestCurioRelayDialerNeverUsesNetDial`,
+`TestCurioEndpointDialErrorsClassifyTheMachine`),
+`internal/curio/endpoint_liveness_test.go`
+(`TestMachineLostKeepsCurioOpenUntilTheWindowPasses`,
+`TestRefusedDialClosesWithUpstreamExit`, `TestWatchWhileIdleDecidesWhoDials`,
+`TestRemoteStaticServesGetHeadRangeAndErrors`), and
+`internal/endpointagent/netdial_test.go` (`TestNetDialClosedPortIsRefused`).
 
 The tests that hold the claims above: `internal/curio/serve_test.go`
 (`TestTokenExchangeSetsCookieAndRedirects`, `TestRequestWithoutCookieIs401`,
@@ -525,7 +610,14 @@ The tests that hold the claims above: `internal/curio/serve_test.go`
 `internal/curio/lifecycle_test.go`
 (`TestPortBusyReturnsPortErrorWithFreeAlternatives`,
 `TestFreePortsAndExhaustion`), `internal/curio/tls_test.go`
-(`TestTLSServesHTTPSWithSecureCookie`), `internal/sandbox/network_listen_test.go`
+(`TestTLSServesHTTPSWithSecureCookie`), `internal/curio/webtls_test.go`
+(`TestCurioFollowsTheWebChatCertificate`,
+`TestTLSCurioServesAReNewedCertificate`,
+`TestCurioStaysHTTPWhenTheChatDoesNotServeTLS`,
+`TestExplicitCurioPairWinsOverTheWebChat`,
+`TestFrameAncestorsAdmitTheCertificateName`),
+`internal/webui/tls/state_test.go` (`TestStateFileNamesTheServedPair`,
+`TestStateFileFollowsTheFilesPair`), `internal/sandbox/network_listen_test.go`
 (`TestNormalizeListenAddress`, `TestRequireListenGrant`),
 `internal/sandbox/network_listen_reserved_test.go`
 (`TestSeatbeltStoredListenPortsSkipsReservedPorts`,

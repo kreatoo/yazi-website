@@ -31,6 +31,28 @@ alike:
   message: the button's own text plus one `Label: value` line per answered field
   when it sits in a `Form`. Nothing else produces a turn, and no background
   process, timer or repaint sends anything.
+* **What a press sends is text, never a command.** A card's message goes to the
+  agent as it is, also when it starts with `/`. In the terminal it runs no slash
+  command, takes no pasted image from your draft, and leaves what you were typing
+  in the box. Up does not bring back one that starts with `/`, holds an `@` or
+  names a pasted image, in either client. A press that fails does not put it in
+  the box (press the button again). Where a sent card message does come back into
+  the box (the session tree, revert, edit, a refused regenerate), `> ` goes
+  before a leading `/` and `[image #1]` becomes `[image 1]`, so that nothing in
+  it runs or attaches, also after you set it aside. Pressing Enter without editing
+  it sends it as text once more. `internal/tui2/app/openui_send_test.go` and
+  `web/tests/ui_messageedit.test.ts` hold this.
+  The web chat and the terminal also mark what a card sends, so that an outside agent cannot take it
+  for one of its commands or open a file it names ([ACP agents](acp.md#what-an-agent-reads-in-a-message)).
+* **A fill cannot run by itself.** When the draft starts with `/` after a card
+  filled it (also a command you had half typed), it gets `> ` in front, so Enter
+  sends it as a message; delete the `> ` to run it yourself. The web chat and the
+  terminal do the same. Only the card itself can fill or send: a link written in
+  the answer's prose does neither.
+* **The terminal says what a press sends too**, under the control, by the web's
+  rules (point 5 of [Interaction](#interaction-how-a-value-reaches-the-agent)). A label too wide for the terminal gets the line as well,
+  buttons with a line have a row each, and a block so long that it is cut short
+  turns off the buttons that have a line.
 * **`@ToComposer("… {}")` fills, it does not send.** The text lands in the message
   box (web) or the draft (terminal) with the caret at the `{}` marker, and the
   reader edits and sends it themselves. A button without a literal `{}` sends its
@@ -47,6 +69,13 @@ can send) and `web/tests/openui_composer.test.ts` (the composer fill); the termi
 proves it with `TestNoOpenUIValueLeavesWithoutAPress`, `TestOpenUIFollowUpSendsItsOwnText`,
 `TestOpenUIComposerButtonFillsTheDraft`, `TestOpenUIFollowUpSendsItsTextVerbatim` and
 `TestOpenUIComposerButtonPrefillsTheDraftAndCaret`.
+
+## Where a block starts
+
+Name the top component `root`. The web chat also finds it without that name: a
+bare `Card([…])` line, or a `Card` given any other name, is drawn with everything
+in it. The terminal needs `root =` or the bare `Card([…])` line
+(`parseOpenUIProgram` in `internal/tui2/widgets/markdown/openui.go`).
 
 ## What the two clients share
 
@@ -102,9 +131,23 @@ proves it with `TestNoOpenUIValueLeavesWithoutAPress`, `TestOpenUIFollowUpSendsI
    other fields in the same block hold values. Two fields given the same name:
    the first keeps it and the form says so. Two forms with the same name are kept
    apart.
-5. A button whose action carries a *different* message than its label is not a
-   silent instruction: the block shows what the click will send, in small text
-   under the button (or under the row for a list item).
+5. A button says what its click sends. The only one with no line under it is one
+   whose message *is* its label. Capitals, runs of spaces and line breaks, and
+   quotes, brackets, dashes or `…` at either end do not count, nor do `. , ; : ? !`
+   at the end (`Go` that sends `go?!` is quiet). Nothing else falls away: `Logout`
+   that sends `/logout` gets the line, and so do `notes.txt` sending `@notes.txt`
+   and `env` sending `.env`. Every word counts, in order: `Yes` that sends
+   `Yes, do it` gets the line, and so does `Push to main` that sends
+   `Do not push to main`.
+   Anything else shows `Sends:` (or `Fills the box with:`) and the whole message in small
+   text under the button, or under the row for a list item. The line is also
+   there when the message holds characters that cannot be seen (they are written
+   out, as in `[U+202E]`), when it is longer than 4000 characters (its beginning
+   and its end are shown), when a label is cut short on screen, and when a label
+   without a letter or digit, such as a lone 👍, is not exactly the message. A
+   button in a form also writes out what cannot be seen in the answers it would
+   send (a value, a label, an option), and the line follows as you type. The line
+   changes nothing in what is sent.
 6. A `FollowUpBlock` is a row of buttons that send their own text — pressing one
    *is* the button press. A `ListBlock` row with an `action` behaves like a button;
    a row without one is plain text.
@@ -145,33 +188,40 @@ is a real button with `aria-expanded`.
 | `Callout` | `variant, title, description, visible?` | a banner: `info`, `warning`, `error`, `success`, `neutral` |
 | `Tag` / `TagBlock` | `text, icon?, size?, variant?` / `tags, size?` | one badge / a wrapped row of badges |
 | `CodeBlock` | `language, codeString` | monospace body with a language label and a Copy button |
-| `Image` | `alt, src?` | one image (alt first, as official has it) |
-| `ImageGallery` | `images` | a grid of `{src, alt?, details?}` with captions; a tile opens larger (Escape closes) |
+| `Image` | `alt, src?` | one image from a file path or web address (alt first, as official has it) |
+| `ImageGallery` | `images` | a grid of `{src, alt?, details?}` from file paths or web addresses; a tile opens larger (Escape closes) |
 | `Icon` | `name, category?` | a named glyph, or its name as text |
 
-Images are restricted to `http(s)` URLs and `data:image/<raster>;base64,` data.
-Anything else — `javascript:`, `file:`, `blob:`, SVG data URLs — is dropped and
-the alt text is drawn instead.
+A picture's `src` can be a file path in the project (relative, absolute, a
+Linux sandbox's `/workspace/...`, or `file:///...`), an `http(s)` URL, or
+`data:image/<raster>;base64,` data. Anything else — `javascript:`, `blob:`,
+SVG data URLs — is dropped and the alt text is drawn instead. A `ListItem`'s
+`image` is the same `{src, alt}` object.
 
-An `Image` or `ImageGallery` shows the real picture in both clients. Neither
-client contacts the picture's host: the daemon fetches the address with the
-`image.fetch` method, checks and re-encodes it, and the client draws the PNG it
-gets back. A `data:` picture in the reply is drawn from its own bytes. Whether
-pictures load is the **Load images in replies** setting:
+An `Image` or `ImageGallery` shows the real picture in both clients. For a
+file, the daemon copies the file when the reply is saved and renders it
+through `session.picture`; for a web address it fetches the address with
+`image.fetch`, checks and re-encodes it, and the client draws the PNG it gets
+back. Neither client opens a path or contacts a picture's host itself. A
+`data:` picture in the reply is drawn from its own bytes. Whether pictures
+load is the **Load images in replies** setting:
 
 * **Ask** (the default) — a picture from a site you have not allowed shows
   **Load from &lt;site&gt;**. Pressing it adds the site to **Allowed image
   sites** and loads the picture, and every other picture waiting on that site
-  loads with it. Later pictures from that site load without asking.
+  loads with it. Later pictures from that site load without asking. A file
+  picture loads without asking: nothing leaves the computer.
 * **On** — every picture loads.
 * **Off** — nothing is fetched. The terminal shows the framed tile; the web
-  chat shows the alt text with an **Open** link.
+  chat shows the alt text with an **Open** link. A file picture shows its
+  description and reason instead.
 
 Loading a picture tells its host that the conversation was opened, and the
 address is written by the model, so a picture can carry data out of the
 conversation in its query string; that is why ask is the default. The
-settings, the privacy note, the daemon's limits (8 MiB downloads, 4096 px a
-side, PNG/JPEG/GIF/WebP) and every test behind them are in
+settings, the privacy note, the daemon's limits (8 MiB downloads and 4096 px a
+side for web pictures; 20 MiB, 16 megapixels and 16384 px a side for files;
+PNG/JPEG/GIF/WebP) and how to show a screenshot or chart you made are in
 [Pictures in replies](reply-pictures.md). In the web chat a gallery tile that
 shows its picture opens an enlarged view (Escape or **Close** closes it); a
 picture is fetched only when it comes within 400 px of the visible page, and
@@ -219,7 +269,8 @@ wrote. A trend is `{ direction: "up" | "down", value: 12 }` and means percent.
 `rules` is the same object everywhere: `{required: true, email: true, min: 8,
 maxLength: 100, pattern: "^…"}`. In the web chat the client shows the error when a
 form button is pressed ("blocker"); the agent never writes error text. A group
-field's `required` means "at least one chosen".
+field's `required` means "at least one chosen". `null` in the `rules` place means
+no rules.
 
 ### Charts
 
@@ -568,7 +619,8 @@ same numbers by `TestContractBounds`.
 ## On a phone, and from the keyboard
 
 At 390 px wide the card goes to one column, buttons stack, chips and rows reach
-44 px, and the gallery is one image per row. Charts shrink to the card width and
+44 px (a long button label, or a list row's action, takes as many lines as it
+needs and is never cut), and the gallery is one image per row. Charts shrink to the card width and
 thin their axis labels instead of overlapping. Nothing depends on hover: every
 hover state has a focus state, and every click target is a real button or a real
 form control, so `Tab` reaches it and `Enter`/`Space` activates it.

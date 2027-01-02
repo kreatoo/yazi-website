@@ -24,9 +24,16 @@ recovery that keeps the session dispatchable:
   instructions and decisions stay verbatim, evidence keeps its identity, status
   and provenance, and the model reads a specific record with
   `task.evidence.search`.
-- An episode that reaches its hard token limit without a checkpoint handoff has
+- An episode that reaches its hard token limit, 80% of the model's window in
+  [the model's own tokens](compaction.md#how-yazi-knows-the-size), without a checkpoint handoff has
   the handoff forced: the current checkpoint is committed as a `turn_complete`
-  boundary and a fresh episode starts. No tool call is needed.
+  boundary and a fresh episode starts. No tool call is needed. With a small
+  window the instructions, the tools and the task can fill most of these 80%
+  already. The episode then goes on until its own messages take 20% of the
+  window. When the next request and its answer would not fit the window, 5% are
+  enough. Otherwise every episode would end before the model has seen its first
+  tool result
+  (`TestAFullWindowDoesNotEndEveryEpisode` in `internal/app/scaled_sizes_test.go`).
 
 Episode handoff still waits for a daemon-proven complete tool-result boundary,
 and unresolved external actions still block switching. Cold diagnostics remain
@@ -83,7 +90,9 @@ Optional local interactions are bounded and absent from cold diagnostics.
 A bounded episode also carries the newest workspace-instructions notice
 (AGENTS.md) explicitly. The notice is an ordinary user message before the
 boundary, so without this the model would run an entire episode without the
-project rules it was told to follow. A projection with no user turn appends a
+project rules it was told to follow. Notices of changed notes from before the
+boundary come along for the same reason
+(`TestEpisodeCarriesHarnessNotices`). A projection with no user turn appends a
 synthetic continuation turn, because every provider rejects a system-only
 request - which is what a handoff committed at the last durable entry produced.
 

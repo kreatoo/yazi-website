@@ -196,11 +196,13 @@ indent, so a full row keeps its last word.
 
 While pictures are off, or before one has loaded, an image is a framed tile:
 its alt text on the rule, two rows of a colour picked from the image's own
-address, and every cell linked to the address — `Enter` opens it in the
-browser. With the default setting the tile is replaced by the real picture
+address, and for a web address every cell linked to it — `Enter` opens it in
+the browser. With the default setting the tile is replaced by the real picture
 once you allow its site; see [Pictures in replies](#pictures-in-replies)
-below. Unsafe schemes (`javascript:`, `file:`, `blob:`, SVG data URLs) never
-become a link; the alt text is shown instead.
+below. An address with no scheme, or a `file:///…` address, is a picture file
+too (see below); its tile carries no browser link. Unsafe schemes
+(`javascript:`, `blob:`, SVG data URLs) never become a link; the alt text is
+shown instead.
 
 Every chart names itself: the plot's first row carries the component name at
 the right (the chart package paints it beside the agent's heading, or alone when
@@ -231,6 +233,55 @@ any reason goes back to the plain tile and is not retried on its own
 (`TestPictureFailureFallsBackToTheTile`, `TestRefusedApproveAsksAgainWithoutLooping`).
 With the setting off nothing is fetched and the tiles are drawn exactly as
 before (`TestPicturesOffKeepTheTile`, `TestPictureTilesUnchangedWhenTheAppAnswersTile`).
+
+**Pictures that are files.** An `Image` or `ImageGallery` src that has no
+scheme (`/tmp/chart.png`, `mockups/home.png`) or is `file:///…` is a picture
+file; it must not be empty, must be at most 4000 characters, must not carry
+control characters and must not begin with `//` (`IsFilePicture` in
+`internal/tui2/widgets/markdown/picture.go`, `TestIsFilePictureRules`). The
+daemon saved a copy of the file with the reply, so the terminal asks
+`session.picture` for the reply entry's copy and never opens the path itself.
+A live reply has no durable entry id until its `message_end`; until then the
+tile says `Loading…` and no request is made. The cache key is the chat, reply
+entry, src and box (a reply in another chat, or another entry, never shares a
+copy); switching chats drops answers still in flight
+(`TestFilePictureLoadsOnlyOnceTheEntryIsNamed`,
+`TestFilePictureSameSourceInTwoEntriesIsTwoFetches`,
+`TestFilePictureSwitchDoesNotDrawIntoTheOtherChat`,
+`TestProjectMessageEndCarriesEntryID` in `internal/tui2/host`).
+
+When a file cannot be shown, the framed tile carries the contract's sentence
+inside it instead of the fill: `<file> was not found`, `<file> is not allowed
+in this chat`, `<file> is too large`, `<file> is not a picture`, or `<file>
+could not be read` for a failed or timed-out call; an old daemon without
+`session.picture` says `Update yazi on the computer to see this picture`
+(`PictureProblemText`, `TestPictureProblemTextsMatchTheContract`,
+`TestFilePictureProblemsShowInsideTheTile`,
+`TestFilePictureFailedCallAndOldDaemonWords`). A failed call is forgotten on a
+reset or resync after a reconnect and asked once more, while a problem the
+daemon answered stays (`forgetFailedPictures`,
+`TestFilePictureCallFailureRetriedOncePerReconnect`,
+`TestFilePictureDaemonProblemSurvivesReconnect`). A message that streams text,
+thinking and text again gives its entry id to every assistant block of that
+turn (`TestSetAssistantEntryIDNamesEveryAssistantBlockOfTheMessage`), the live
+head keeps history paging from asking with a later live id
+(`TestLiveReplyEntryIDDoesNotDisturbHistoryPagingOrResync`), and a side
+thread's reply has no durable entry to ask for, so its file picture stays the
+description tile (`TestSideThreadFilePictureDrawsDescriptionAndNeverAsks`). `<file>` is the src without
+`file://`. When the sentence does not fit, the file name is cut from its front
+so the end of the name and the reason stay visible
+(`TestFilePictureProblemCutsTheNameKeepingItsEnd`). A file picture has no
+browser address: `o` does nothing on it and on its larger view, and the larger
+view's hint names only close (`TestFilePictureEnterLargeEscAndNoBrowser`).
+The larger view asks `session.picture` with `full: true` only when the screen
+box has fewer pixels than the file; otherwise it asks for the box, which the
+daemon never enlarges (`TestFilePictureEnterLargeEscAndNoBrowser`,
+`TestFilePictureSmallFileUsesABoxForTheLargeView`). File pictures use the same
+kitty, iTerm2, sixel and half-block paths, at 80 and 40 columns and across a
+resize (`TestFilePictureHalfBlocksAndPixelsAt80And40`), and a gallery keeps its
+one row of whole pictures (`TestImageGalleryFilePicturesKeepOneRow`). With the
+setting off the description tile is drawn and nothing is called
+(`TestFilePictureOffDrawsTheDescriptionTileAndCallsNothing`).
 
 **Size.** A picture keeps its shape, is as wide as its block at most, and is
 at most 12 rows tall (`MaxPictureRows` in
@@ -335,8 +386,8 @@ then `Tab`).
 | Gesture | On a picture | On a "Load from &lt;site&gt;" tile |
 | --- | --- | --- |
 | `Enter` or `Space` | opens the larger view | allows the site and loads the picture |
-| `o` | opens the address in the browser | opens the address in the browser |
-| click | opens the address in the browser | allows the site and loads the picture |
+| `o` | opens the address in the browser; does nothing on a file picture | opens the address in the browser |
+| click | opens the address in the browser; on a file picture opens the larger view | allows the site and loads the picture |
 
 The larger view is a panel the width of the screen with the picture fetched
 again at that size; it shows the caption and a hint naming the close key and `o open in browser`.
@@ -417,11 +468,16 @@ directions:
   schemes become links, deeply nested replies fall back instead of crashing, a
   500-tag block and every other container stop at their bound, and a non-finite
   chart value never reaches the grid.
-* `internal/tui2/app/picture_test.go`, `internal/tui2/widgets/markdown/picture_test.go`,
-  `internal/tui2/term/place_test.go` and `internal/tui2/app/transcript/pictures_test.go`
+* `internal/tui2/app/picture_test.go`, `internal/tui2/app/picture_file_test.go`,
+  `internal/tui2/widgets/markdown/picture_test.go`,
+  `internal/tui2/widgets/markdown/picture_file_test.go`,
+  `internal/tui2/host/sessionpicture_test.go`, `internal/tui2/term/place_test.go`
+  and `internal/tui2/app/transcript/pictures_test.go`
   — pictures in replies: what is fetched and when, the ask tile, the cap of six,
   the per-protocol placement and cropping, the half-block fallback, `NO_COLOR`,
-  the larger view, and clicks that count only inside a picture's box.
+  the larger view, clicks that count only inside a picture's box, and file
+  pictures: the session.picture wire, the entry id from message_end, the
+  problem sentences, the cache key and the larger view's full rule.
 * `internal/tui2/render/clean_bidi_test.go` — the cell boundary strips the bidi
   and format controls and keeps a zero-width joiner intact.
 * Captures at 80 and 40 columns of one block holding every component were

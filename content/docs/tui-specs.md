@@ -8,21 +8,29 @@ in its Spec pane; the words and the rules are the same in both.
 
 ## When a spec waits for you
 
-While a spec in this project needs you (the agent put it in review, or finished and asks you to
-accept the work), the footer shows a chip, and the key that opens the panel:
+While this conversation's own spec needs you (the agent put it in review, or finished and asks
+you to accept the work), the line above the prompt shows a chip, and the key that opens the panel.
+The conversation's own spec is the one attached to it and the one it wrote - a spec the agent
+created in this conversation lights the chip before it is ever attached, by the same rule
+`/spec` opens by.
 
 ```text
-● spec: review needed · Alt+s                                          ◔ 12k (6%)
+● spec: review needed · Alt+s                       Collapsed mode (Ctrl+O to expand)
+>
 ```
 
-A narrow terminal shortens it ("● spec: review", then "● spec"); it is never cut in the middle of a
-word. The chip is drawn from what the daemon says about the project's specs, never from text in the
-conversation, and it goes away as soon as nothing waits. Option+S is the key on macOS and Alt+S
+It stands after whatever else that line says ("working 30s · ● spec: review needed · Alt+s"). A
+narrow terminal shortens it ("● spec: review", then "● spec") or gives it a row of its own; it is
+never cut in the middle of a word. Only the conversation that wrote or attached the spec shows it:
+other sessions of the project stay quiet, and `/spec list` or `/projects` shows everything that waits. The chip is
+drawn from what the daemon says about the spec, never from text in the conversation, and it goes
+away as soon as nothing waits. Option+S is the key on macOS and Alt+S
 elsewhere; rebind it as `app.spec.open` in `keybindings.json` ([keybindings.md](keybindings.md)).
 The key opens the panel from the conversation only; inside a panel the letters below are the panel's.
 
-`/spec` opens the same panel: on the spec attached to this session, otherwise on the one spec that
-needs you, otherwise on the list of the project's specs (the ones that need you first).
+`/spec` opens the same panel on this conversation's latest spec, the one the web's header button opens too:
+its newest that waits for you, else its newest. A conversation without a spec gets the project's
+([the whole rule](spec-driven-development.md#which-spec-opens)); a project without one shows the empty list.
 `/spec list` always opens the list, and `/spec show <id>` opens one spec (the first characters of
 the id are enough).
 
@@ -55,6 +63,7 @@ Requirements │ Tasks │ Evidence │ History                              tab
 | `A` | Approve all N waiting requirements. The panel lists the keys first; Enter confirms, Esc cancels. All or none are approved |
 | `S` | Approve the spec (once every requirement is approved), or accept completion (when the agent asks for it) |
 | `b` | Send an approved spec back to review |
+| `C` | Cancel the spec for good. The panel asks first; Enter cancels it, Esc keeps it. A confirmation is withdrawn if the spec changes under it |
 | `r` | On the Tasks tab, release a stuck claim. The panel names the agent that holds it; Enter confirms |
 | `d` | Show the changes as a diff, per item, with `-` and `+` lines. On History it compares one revision with the one before it. Esc returns |
 | `o` | Show or hide the spec's objective |
@@ -85,7 +94,7 @@ panel refetches. The web pane says the same words.
 agent edits something your click depends on (the requirement you approve, or anything under a
 spec-level approval), the daemon refuses the click and nothing is applied. The panel keeps your
 place, shows the daemon's own sentence, exactly as it came ("The spec changed while you were reading: R5 was
-edited. Nothing was approved."; "Nothing was changed." for a reject, send back or release), and the click still carries the older revision until you have
+edited. Nothing was approved."; "Nothing was changed." for a reject, send back, release or cancel), and the click still carries the older revision until you have
 looked: a move, a tab switch or `d` counts. New evidence holds the revision too, because accepting completion rests on it: if the agent adds
 evidence while you read, `S` is refused with the daemon's sentence ("The agent added evidence while you were reading. Nothing was
 approved."; the web shows the same one), and the Evidence tab marks the new item with `Δ`; every other verb is unaffected.
@@ -124,6 +133,7 @@ look. If you do type a revision, it is the one you say you saw and the daemon ch
 /spec approve spec
 /spec approve completion
 /spec review                          # send an approved spec back to review
+/spec cancel                          # cancel the spec for good; asks first
 /spec release A1                      # release a task claim
 /spec attach approval-required        # or advisory
 /spec detach
@@ -146,12 +156,13 @@ none is attached, a shortcut asks which one instead of guessing.
 
 `internal/tui2/app/panels/spec_test.go`: the layout and keys (`TestSpecDetailPaintsTheMockup`,
 `TestSpecKeysFollowTheViewsActionLists`, `TestSpecApproveAllConfirmsWithTheKeys`,
-`TestSpecRejectTakesAComment`, `TestSpecReleaseConfirmsWithTheOwner`), the stale-click rule
+`TestSpecRejectTakesAComment`, `TestSpecReleaseConfirmsWithTheOwner`, `TestSpecCancelAsksFirst`,
+`TestSpecCancelQuestionDoesNotOutliveTheView`), the stale-click rule
 (`TestSpecAChangedItemKeepsTheOldRevisionUntilLooked`), marks and seen (`TestSpecSeenAndMarksSurvive`),
 the diff (`TestSpecDiffShowsUnifiedChangesPerItem`), text safety (`TestSpecTextIsSanitised`) and
 narrow terminals (`TestSpecNarrowTerminalsNeverClip`).
 `internal/tui2/app/commands_spec_test.go`: the shortcuts over `spec.review.apply`
-(`TestSpecVerbsNeedNoRevisionAndKeepTheirGrammar`), a fresh command id per action, the conflict
+(`TestSpecVerbsNeedNoRevisionAndKeepTheirGrammar`, `TestSpecCancelCommandAsks`), a fresh command id per action, the conflict
 (`TestSpecPanelConflictKeepsThePlace`), the push and chip (`TestSpecChangedRefreshesTheChipAndThePanel`,
 `TestSpecChipAndKeyThroughTheRoot`) and `spec.seen` (`TestSpecSeenIsPostedOncePerRevisionWhileVisible`).
 `internal/connection/global_event_test.go` and `internal/tui2/host/spec_changed_ingest_test.go`: the

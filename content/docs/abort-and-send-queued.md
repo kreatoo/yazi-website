@@ -11,7 +11,10 @@ was found that authorizes starting a follow-up-only queue on abort.
   in queue order. Do not change the configured steering mode. Later admissions
   are not part of that forced batch.
 - Without steering, return false and leave retained follow-ups parked. A later
-  prompt admission resumes scheduling. Queue edits alone do not resume it.
+  prompt admission resumes scheduling. Queue edits alone do not resume it, with
+  one exception: **Steer now** on a parked row means "send this", so it moves the
+  row to the steering lane and sends it
+  (`TestSteeringAParkedQueueSendsTheRow`, `internal/session/queue_later_test.go`).
 - Mixed lanes deliver the forced steering batch first. Follow-ups then use their
   normal delivery policy; they are not added to the forced steering turn.
 - Idle/empty and active/empty are successful abort-only operations, not errors.

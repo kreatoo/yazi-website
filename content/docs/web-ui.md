@@ -132,6 +132,16 @@ Tests: `web/tests/ui_sidebar.test.ts`.
 
 - The line under your name reads **Connected**, **Connecting…** or
   **Disconnected**, following the page's connection to the daemon.
+- When yazi is not running, for example after `yazi shutdown`, the page says
+  "yazi is not running. Open yazi to go on." and comes back by itself once it is,
+  as you left it: open windows and what you typed in them stay. After an update of
+  the web chat it loads anew, but only once nothing typed is left in a field (you
+  sent it or closed it). A lost network connection does not say this: the page
+  only shows that it is disconnected.
+  A settings field you were in is saved, and a desktop menu command or a clicked
+  notification runs, once yazi is back; a closed tab forgets them.
+  An open terminal starts yazi again itself; until it is up, what you do there
+  answers "yazi is starting again".
 - The gear opens **Settings**. The keyboard shortcuts dialog is in Settings
   too, and it also opens with `?` outside a text field.
 - Your **name and picture** show next to the gear. Set them in Settings ›
@@ -169,7 +179,7 @@ actions for the open conversation.
 
 Delete asks twice. The first press on **Delete…** swaps the item to **Delete
 permanently**, with the line "Can't be undone." Pressing Cancel leaves the
-conversation alone.
+conversation alone. On a phone these buttons are 40 px tall.
 
 Deleting the conversation you have open closes it and takes the row out of the
 sidebar, so you land on the new-chat view; deleting any other row just removes
@@ -260,15 +270,28 @@ scrolls.
   [Pasting images](pasting-images.md).
 - **Send** submits. While a turn runs, the composer shows **Stop** and **Send**
   together.
-- While a turn runs:
-  - **Enter** queues the message as a follow-up. It is sent when the turn ends.
-  - **⌘Enter** (Ctrl+Enter on other systems) steers the running turn with the
-    message now.
+- While a turn runs, a message can wait for the turn's end (**queue**) or go into
+  the turn at its next step (**steer**):
+
+  | Queue behavior | Enter and the send button | ⌘Enter (Ctrl+Enter on other systems) |
+  | --- | --- | --- |
+  | **Queue** (default) | queue | steer |
+  | **Steer** | steer | queue |
+
 - **Shift+Enter** starts a new line.
 
+The choice is **Queue behavior** in Settings > Conversation. The terminal and
+every browser share it, and an open page follows a change at once. The send
+button's tooltip, the placeholder and the shortcuts list (`?`) always say what
+the keys do now. On a phone the Enter key makes a new line and the send button
+submits, so **Steer** is the way to steer from a phone.
+
+How it works in the less obvious cases is the same as in the terminal and is
+listed in [Queue behavior](tui-queue-and-selection.md#queue-behavior-queue-or-steer).
+
 The shortcuts are defined in `web/src/lib/keys.ts` (`composer.send`,
-`composer.steer`, `composer.newline`). On a phone the Enter key makes a new
-line and the send button submits.
+`composer.steer`, `composer.newline`), the lanes in
+`web/src/lib/queuebehavior.ts`. Tests: `web/tests/queue_behavior.test.ts`.
 
 **Effort.** When the model you picked can reason at several levels, the model
 menu (click the model name in the composer) has an effort slider at the bottom,
@@ -302,14 +325,15 @@ The row under the composer has two sides.
   `web/src/ui/composer/AcpModelMenu.svelte`, the store's `seat` in
   `web/src/lib/usage.svelte.ts`), so a full window of a model you are not using
   never shows. Below it, the **detail mode** control (Collapsed, Details,
-  Expanded), the **tok/s** reading of the last turn, and the **context ring**.
+  Expanded), the **tok/s** reading of the last call, and the **context ring**.
   While the chip shows on a narrow composer, the chips on the left keep only
   their icons.
 
 Hover the ring to open its panel. It shows the context used (tokens and a
-percentage), how the context splits between the system prompt, tool
-definitions and messages, and the exact readings: cache hit, cache read and
-write, input, output, speed and cost. Those figures are not repeated in the
+percentage), then the same readings as the terminal's footer: *Cache hit* (`↺`, the tokens
+read from the cache and their share of the prompt), *Input this session* (`↑`, the prompt
+read afresh, including what was written to the cache), output, the speed of the last call and
+the average, and cost. Those figures are not repeated in the
 row. *Cost this session* reads, by default, `plan` when every call ran on a
 subscription and `$X + plan` when some did (X is the billed calls only; Settings
 › Appearance › Session cost changes this, see [usage.md](usage.md#session-cost)); for such a session the
@@ -349,13 +373,37 @@ waiting for, and has two pills.
 
 - **Subagents** shows the counts of running, idle and inactive agents. Clicking
   it opens the subagent tree.
-- **Queued** shows how many messages wait behind the turn. Clicking it opens
-  the queue, where you can edit, remove or save a message before it is sent.
+- **Queued** shows how many messages wait. Clicking it opens the queue, where
+  you can edit, remove or save a message before it is sent. Every follow-up
+  row you queued yourself (a message waiting for the turn's end) also carries
+  a **Steer now** button, which moves that message into the running turn at
+  its next step — the same change the terminal's `Alt+I` makes, sent through
+  the daemon so every attached client sees it. The move does not rewrite the
+  message: a follow-up that carries a pasted image keeps the image. Rows the
+  harness queued (the ⚙ rows, such as a `subagent completed` notice) carry no
+  button and the oldest-follow-up pick skips them. The button is disabled
+  while no turn runs; a message that already steers has a **Steer** tag and
+  leaves the list at the turn's next step; the others wait for the turn's
+  end. `Alt+I` (`queue.steer`, listed in
+  [Keyboard shortcuts](#keyboard-shortcuts)) steers the oldest follow-up of
+  yours without opening the queue, and the queue block above the terminal
+  prompt advertises the same key (`docs/tui-queue-and-selection.md`).
 
 ### The subagent tree
 
 - Each row is one subagent. Its mark shows its state (running, idle or
   inactive), and its name is on the row.
+- A limited child shows its notify limits on the row: the **total** limit as
+  the job's fixed budget (`notify 45m · 31m left`, restarts only on a message
+  from you or an extend) and the **idle** limit as the time without progress
+  (`idle notify 30m · 12m left`, restarts when the child writes or you message
+  it). These are notify limits: when one passes you get a notice and nothing
+  stops the child. Only a child whose clock is running counts down; a finished
+  child shows just the notify limits you set, with no "left". A running child's
+  countdown moves every second while the tree
+  is open, and a moved deadline (a message from you, an extend, new output)
+  reaches the open tree through the daemon's `subagent_update` event without
+  waiting for the roster poll. [Subagents](subagents.md) has the full rules.
 - **Click a row** to open that agent in the right-hand column. The
   conversation on screen stays the same.
 - **Stop** (on a running or idle row) ends that agent's current turn. It does
@@ -371,10 +419,17 @@ waiting for, and has two pills.
 
 The panel shows the agent's model, state and endpoint, then its **task**, its
 **recent tools** (up to three, newest first), and its output speed (tok/s)
-when the daemon reports them. A live line shows what it is doing now.
+when the daemon reports them. A live line shows what it is doing now. The
+detail bar carries the agent's two notify limits under the same rule as the
+tree: the total as the fixed budget with its time left, the idle as the time
+without progress with its own, and only a working child counts down. Hovering
+a limit says it is a notify limit - "Notify after" and "Idle notify": the
+parent is notified when it passes, nothing is stopped.
 
 The message box at the bottom sends a message to that agent. If the agent is
-running, the message is queued as a follow-up for its next turn. Stop in the
+running, the message is queued as a follow-up for its next turn. With **Queue
+behavior** set to **Steer** it joins the agent's running turn, and ⌘Enter
+(Ctrl+Enter) queues it. Stop in the
 panel does the same as Stop in the tree. Close the panel with its close button.
 
 The browser stays on the conversation you had open. Opening an agent never
@@ -451,8 +506,9 @@ you never type an id or a revision number, and nothing is approved by chat text.
 **Where it is.**
 
 - **Header button.** A checklist icon between the curios globe and the side-threads
-  button. It appears when the open conversation has a spec (attached to it, or the
-  project's live one). An amber dot means the spec waits for you; the tooltip says
+  button. It appears when the open conversation has a spec and opens the latest one: the
+  newest of its own that waits for you, else its newest, else the project's
+  ([which spec opens](spec-driven-development.md#which-spec-opens)). An amber dot means that spec is this conversation's own and waits for you: attached to it, or written by it (a spec the agent created in this conversation lights the dot before it is ever attached, by the same rule the button opens with; one that waits in another conversation shows no dot here); the tooltip says
   which (`Spec: Notifications — review needed`). Click, or press `⌘⇧S` /
   `Ctrl+Shift+S`, to show or hide the pane. The key only shows or hides it.
 - **The Spec pane** in the right-hand column, 560px wide (full screen on a phone).
@@ -468,7 +524,7 @@ you never type an id or a revision number, and nothing is approved by chat text.
   amber dot when its spec waits for you, and a workspace row when any of its
   conversations do.
 - **A card above the composer**, "Spec waiting for your review", appears while the
-  spec waits (with how many requirements are to approve and how many changed
+  conversation's own spec waits (with how many requirements are to approve and how many changed
   since you looked). Its only button is **Open spec** (and **Dismiss**): approving
   happens in the pane, never on the card or in the transcript.
 - **Palette and `/spec`.** `Open spec`, `Review spec changes` and `Specs: all` are
@@ -485,6 +541,10 @@ finishes, the footer offers **Approve completion**. What is offered is decided b
 the daemon (`spec.view`'s action lists), not by the page, so a button never
 appears for something the daemon would refuse. You cannot approve from the
 keyboard: Approve is a click or tap on a visible card.
+
+**Cancelling.** The pane's ⋯ menu has **Cancel spec** (on a phone too) while the
+spec is not finished. It asks *Cancel this spec? It cannot be reopened.*, with
+**Keep** and **Cancel spec**; see [Cancelling a spec](spec-driven-development.md#cancelling-a-spec).
 
 **What changed since you looked.** The first time you open a spec the agent
 changed, a banner says *The agent changed 2 requirements since you last looked*
@@ -533,7 +593,7 @@ Where this lives: `web/src/lib/spec.ts` (what the daemon answers, as text),
 `web/src/ui/conversation/cards/SpecReviewCard.svelte`, the bridge in
 `internal/remoteui/api_specs.go`. Tests: `web/tests/specs_store.test.ts`,
 `web/tests/ui_spec_pane.test.ts`, `web/tests/ui_spec_entries.test.ts`,
-`internal/remoteui/api_specs_test.go`.
+`web/tests/spec_cancel_browser.test.ts`, `internal/remoteui/api_specs_test.go`.
 
 ## Usage
 
@@ -588,10 +648,35 @@ wait, and only then does the turn's own line say so.
 | Background checkpoint | a quiet pill on its own row above the composer; the turn's live line is unchanged | A spinner, **Compacting in the background**, **part 3 of 8** (only once the daemon says how many parts), a thin progress bar (hidden on a phone) and the elapsed time. The context ring under the composer turns and reads **<share> · compacting**; its card (tap or click it) adds the size before and why (**automatic checkpoint**). |
 | Before the next step | the turn's live line (the pill steps aside) | **Compacting before the next step**, with **Summarizing older messages · part 5 of 8 · the agent continues as soon as it is done** under it and the compaction's own clock on the right. The daemon marks these events `blocking`; a dispatch that has to queue behind a background checkpoint still summarizing says so with a `waiting` progress, and the pill turns into this line. Plugin `compact.request` calls are `blocking` too. |
 | Manual `/compact` | the pill | **Compacting context**, the same parts and clock. |
-| Done | a divider in the transcript | **Context compacted 182k → 24k tokens · 1m 12s · Summary**. **Summary** opens *What the model now remembers*, the saved summary (a summary built from an extract rather than by the model says so). |
+| Done | a divider in the transcript | **Context compacted 182k → 24k tokens · 1m 12s · Summary**. **Summary** opens *What the model now remembers*, the saved summary (when no model could write it, the row says **Extract only** instead of **Summary**, on a phone **Extract**), with **your messages** under it (below). |
 | Failed | a card at the end of the transcript | **Compaction failed · <reason>**, then **Nothing was removed from the conversation · run /compact to try again**, with a **Retry** button that runs `/compact`, shown only while that command can run (the page is connected, no turn is running). A failed background checkpoint is a warning (amber mark, no red border); a failed manual compaction is an error. |
 | Stopped | one quiet line | **Compaction stopped · the conversation is unchanged**. |
 | Nothing to do | one quiet line, only for a manual or blocking run the page showed (a background checkpoint that finds nothing to cut leaves no row) | **Nothing needed compacting · the conversation is unchanged**. |
+
+**Your messages under the summary.** Opening **Summary** also lists everything you typed in the
+part that was compacted, and in the parts compacted before it: **Your messages · 84**, oldest first,
+as you typed them, line breaks included, as plain text. The model gets the same list right after the
+summary; what counts as your message and the size limits are in [compaction.md](compaction.md).
+
+- A shortened message ends in **…** and a small **cut** mark. The full message is still in the chat
+  above.
+- When the oldest messages no longer fit, a line above the list says how many:
+  **47 older messages left out for space**.
+- More than 8 messages start as the 3 oldest and the 3 newest. **Show 78 more** opens the rest right
+  where you clicked, so you read on from there; **Show less** at the end closes them again and puts
+  **Show 78 more** back under your pointer, or as near as the page allows. Both work the same when
+  the chat was scrolled to the bottom.
+- A chat compacted by an older yazi, or with nothing typed in the compacted part, has no list.
+
+A model can carry its own compaction threshold and summary model; **Settings >
+Model > Compaction** lists one row per configured model with both dropdowns
+and **Add a model**, and a field pinned in `config.json` shows managed and is
+read-only. The rules (chat > model > global for the threshold, the summary
+model's fallback and its one notice) are the daemon's and are described once in
+[docs/tui-compaction.md](tui-compaction.md#per-model-settings); the page only
+paints `model_compaction` and `model_compaction_managed`
+(`web/src/lib/settings.svelte.ts`, `web/src/ui/settings/SettingsDialog.svelte`,
+`web/tests/settings.test.ts` and `web/tests/ui_settings.test.ts`).
 
 The divider shows only figures the page really has. The size before comes from the daemon's end
 event; the duration is measured by the page from the start it saw to the end it saw; the size after
@@ -619,14 +704,16 @@ Where this lives: `web/src/lib/compaction.ts` (the state machine and the wording
 (mounted by `Strip.svelte`), `web/src/ui/composer/UsageReading.svelte` (the ring),
 `web/src/ui/conversation/LiveLine.svelte` (the before-the-next-step line),
 `web/src/ui/conversation/CompactionDivider.svelte` and `CompactionNotice.svelte` (mounted by
-`Transcript.svelte`). `compaction_progress` is transient (it is never replayed), so the bridge pushes
+`Transcript.svelte`), `web/src/ui/conversation/KeptMessages.svelte` (your messages under the summary,
+read strictly from the entry's `kept_messages` by `compactionOf`; `PlaceHold` in
+`web/src/lib/transcriptscroll.ts` keeps your place when the list opens or closes). `compaction_progress` is transient (it is never replayed), so the bridge pushes
 it to the page as its own frame (`internal/remoteui/api_acp.go`, `relayCompactionProgress`): only the
 lifecycle fields cross (a whitelist, so a field added to the daemon's event reaches the page only on
 purpose), never the partial summary text, and a repeat is dropped. The snapshot the bridge serves loses
 the partial text too (`stripSnapshotCompactionText`). The other two events arrive in the replay stream;
 the page orders only progress against the newest end, and a daemon restart (a new replay generation)
 resets the status.
-Tests: `web/tests/compaction.test.ts`, `internal/remoteui/api_acp_test.go`
+Tests: `web/tests/compaction.test.ts` (the `kept:` tests cover the list), `internal/remoteui/api_acp_test.go`
 (`TestAPIBridgeRelaysCompactionProgress`), `internal/app/compaction_blocking_test.go`.
 
 ## Transcript
@@ -638,7 +725,7 @@ Tests: `web/tests/compaction.test.ts`, `internal/remoteui/api_acp_test.go`
   it.
 - **Regenerate** sits on the last reply. Beside it the reply shows its model
   and how long the turn took, when the daemon recorded them. The measured output
-  speed of the last turn is the tok/s reading in the row under the composer
+  speed of the last call is the tok/s reading in the row under the composer
   (a reply's own tokens over the whole turn, tool calls included, would read
   near 0 on a long agent turn, so the reply does not show one).
 - **Stopped.** A reply you stopped is marked *Stopped*.
@@ -651,8 +738,53 @@ Tests: `web/tests/compaction.test.ts`, `internal/remoteui/api_acp_test.go`
   **Always** chip is disabled with the reason ("global rules are managed
   exclusively by home-manager") and `/sandbox allow <id> global` is refused
   before it is sent; see [sandbox.md](sandbox.md).
+  - **The whole path or command is shown.** A long one wraps after a slash, and
+    the file name moves to the next line instead of being cut. A very long
+    command scrolls inside its own box, and on a short screen the card scrolls
+    so that its top stays reachable.
+  - **Cut lines are marked, and Allow asks twice.** When the daemon sends only
+    the start of a long line in a diff, that row ends with *rest of this line
+    is not shown*; rows cut from the end say the diff is cut here. While any
+    content is hidden, the first click on **Allow** only arms a confirmation —
+    the button reads **Allow again** and a note says what would be written —
+    and the second click answers. **Deny** answers at once. Lines
+    that arrive whole wrap inside the diff, and a whole diff answers on the
+    first click as before.
+  - **An answer that could not be applied stays on screen.** For example: *The
+    file changed since this diff was made. Nothing was written.* If the request
+    is gone, a card titled *Could not apply your answer* names the file and
+    keeps the reason until you press **Dismiss** or a new prompt for the same
+    file arrives. If a new prompt is already there when the error arrives, you
+    see both. The card is kept in the page only, so reloading clears it.
+  - **Typing cannot answer a prompt.** An approval card never takes the keyboard
+    focus, and each new prompt gets new buttons, so an Enter or Space meant for
+    the previous one does nothing.
+  - **One press is one answer.** For half a second after a card comes up or
+    replaces another one, and after its button changes to **Allow again**,
+    **Allow** does nothing, so the second click of a double click or a double
+    tap does not allow something you have not read. **Undo** waits the same
+    way, because it changes files. The buttons look the same meanwhile. A held
+    Enter or Space counts once. **Deny** never waits. The question card below
+    follows the same rule: what only refuses (**Dismiss**, **Cancel**, **No**,
+    an option that starts with *Reject*, *Deny*, *No* or *Cancel*) answers at
+    once, everything else after the half second. Test:
+    `web/tests/approval_browser.test.ts` (real presses in a headless Chromium).
 - **Questions from an agent** appear as a card. When the question has a
-  deadline, the card counts down ("cancels in 0:47").
+  deadline, the card counts down ("cancels in 0:47"). The card's first line
+  names who asks: the connected agent, *An extension*, or *Yazi asks* for a
+  question the daemon itself raises (the quota fallback's "Ask first"), whose
+  message reads as prose instead of a code block. *Yazi* comes only from the
+  request's own `origin` field, which the daemon sets and a plugin cannot; a
+  payload that says `"source": "yazi"` is still labelled as an extension. A
+  long answer button wraps inside the card, so a phone page never grows wider
+  than the screen. A question that asks for text takes the keyboard focus only
+  when nothing else has it: if you are typing in the composer, you stay there
+  and click the field when you are ready. Code: `parsePrompt` in `web/src/lib/acp.svelte.ts`,
+  `web/src/ui/conversation/cards/QuestionPrompt.svelte`; tests:
+  `web/tests/question_origin.test.ts` (live and pending requests keep the
+  origin, a spoofed payload is not labelled Yazi) and "the question card
+  answers wrap inside a 390px phone instead of widening the page" in
+  `web/tests/layout.test.ts`.
 - **Edit** (the pencil) sits on each of your messages. It puts the message in
   the composer under an **Editing message** bar. Change it and send, and the
   conversation continues from just before that message with your new text. The
@@ -675,7 +807,10 @@ Revert, Fork, Regenerate and its model/time/speed label),
 `web/src/ui/conversation/UserMessage.svelte`, `web/src/ui/conversation/AssistantMessage.svelte`
 (Stopped), `web/src/ui/conversation/cards/FailureCard.svelte` (Retry, Switch model),
 `web/src/ui/conversation/cards/SandboxPrompt.svelte` (approval scopes; mounted by
-`ui/conversation/cards/ApprovalCard.svelte`), `web/src/lib/question.ts` (the countdown),
+`ui/conversation/cards/ApprovalCard.svelte`), `web/src/lib/sandboxfailure.ts` and
+`cards/ApprovalFailure.svelte` (answers that could not be applied), `cards/PathText.svelte`
+and `cards/ChangeDiff.svelte` (the path and the diff; tests in
+`web/tests/ui_approval_prompt.test.ts`), `web/src/lib/question.ts` (the countdown),
 `web/src/ui/conversation/Transcript.svelte` (Jump to latest). Tests:
 `web/tests/ui_conversation.test.ts`, `web/tests/ui_cards.test.ts`.
 
@@ -714,7 +849,15 @@ value back and shows the daemon's error under the row.
 - **Model**: **Default model** — the provider/model pair new conversations
   start on, with a **Clear** control beside it that sends both keys empty in
   one write; a cleared pair means new conversations follow the daemon's
-  `config.json` provider/model again.
+  `config.json` provider/model again. **On a spent plan**
+  (`quota_fallback_mode`: Off / Ask first / Switch automatically, stored as
+  `off` / `ask` / `auto`) says what happens at the plan limit. **Quota fallback model**
+  (`quota_fallback_provider` + `quota_fallback_model`) sits under it: when
+  the session's model reaches its plan limit, the turn continues on this
+  model; its **Off** option sends both keys empty in one write. Tests: "the
+  quota fallback pair parses, writes as one batch and Off clears both keys" and
+  "the quota fallback mode parses off|ask|auto and writes its one key" in
+  `web/tests/settings.test.ts`.
 - **Conversation**: **Auto-compaction**, **Auto-compact at** — the share of
   the context window at which a background compaction starts, shown as a
   percentage (`75%` by default, steps of 5 from 10 to 95, hint *Share of the
@@ -722,8 +865,11 @@ value back and shows the daemon's error under the row.
   while auto-compaction is off, and shows the managed lock when pinned
   (`compaction_threshold_percent`, see
   [tui-compaction.md](tui-compaction.md#when-automatic-compaction-starts)) —
-  **Steering messages**,
-  **Follow-up messages**, **Detail mode per client** (on: every browser keeps
+  **Queue behavior** (`queue_behavior`: **Queue** or **Steer**, what Enter and
+  the send button do with a message typed while a turn runs, see
+  [Composer](#composer)), **Steering messages** and **Follow-up messages** (when
+  several of a kind wait: one at a time, or all at once),
+  **Detail mode per client** (on: every browser keeps
   its own transcript detail mode, the default; off: all clients share the
   daemon's one `chat_detail` — the same switch the terminal's `/settings`
   row writes, and `web/src/lib/detail.svelte.ts` re-reads it when the row
@@ -778,7 +924,7 @@ no Remove while the grant is already gone; see
 A minimal pin looks like this in home-manager (`nix/home-manager.nix`):
 
 ```nix
-programs.yazi-agent.settings.preferences = {
+programs.yazi-agent.pinned = {
   compaction_enabled = true;
   traces = "manual";
 };
@@ -964,11 +1110,32 @@ Where this lives: `web/src/ui/settings/EndpointsSection.svelte` (list, ⋯ menu)
 `web/src/lib/endpointrows.ts` (the rows). Tests: `web/tests/endpointrows.test.ts`,
 `web/tests/endpoints.test.ts`.
 
+### Storage
+
+What takes up space in yazi, on this computer or on another machine, and what can
+go: open a group, choose, **Delete…**, confirm. **Clean up automatically** and
+**Shrink at next restart** are here too. The terminal's `/settings` has the same
+page with the same words. Everything about it is in [Storage](storage.md).
+
+- **Escape** goes back one step: it closes the question, then the list, then
+  Settings.
+- After a restart with **Shrink at next restart** the browser shows "Shrinking the
+  database…", with about how long it takes, until yazi is up, then shows the page
+  again as you left it, open windows and typed text included. If another program is
+  still writing to the database, it says that yazi could not start instead; if yazi
+  is killed meanwhile, that yazi is not running.
+- On a phone each row has its second line under the name, and the question comes
+  up from the bottom.
+
+Where this lives: `web/src/ui/settings/StorageSection.svelte`,
+`web/src/lib/storage.svelte.ts`, `web/src/lib/starting.svelte.ts`. Tests:
+`web/tests/storage_page.test.ts`, `web/tests/storage_words.test.ts`.
+
 ### Keyboard shortcuts
 
-The shortcuts dialog lists the shortcuts for the composer, the diagram viewer
-and navigation. It opens from Settings or with `?`. The shortcuts cannot be
-rebound in the web UI yet.
+The shortcuts dialog lists the shortcuts for the composer, the queue, the
+diagram viewer and navigation. It opens from Settings or with `?`. The
+shortcuts cannot be rebound in the web UI yet.
 
 Where this lives: `web/src/ui/settings/ShortcutsDialog.svelte`,
 `web/src/lib/keys.ts`. Tests: `web/tests/keys.test.ts`.

@@ -15,6 +15,10 @@ row of its own. The hint line reads, for example:
 side conversation · thread 2/3 · nanogpt follow-ups · ←→ threads · Esc to return
 ```
 
+The line belongs to the open side view. If you leave while an answer is still on
+its way, the answer is kept in its thread and the line does not come back.
+Switching to another session closes the side view.
+
 - `Esc` returns to the main conversation, and so does `←` once you are on
   the first thread. The main conversation keeps its own
   scroll position and the side view keeps its, so a reader who comes back

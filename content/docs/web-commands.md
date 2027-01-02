@@ -10,6 +10,29 @@ the rest stay out. The classification lives in one place in the code
 (`internal/commands/commands.go`, the `webModes` table, covered by
 `TestEveryBuiltinHasAWebMode` and `TestWebCommandsRunOnTheWeb`).
 
+## Where an answer appears
+
+A command's answer belongs to the conversation you typed it in. `/goal`,
+`/session`, `/heartbeat` and the rest, plugin commands included, show theirs
+above the message box of that conversation only. It stays there until you
+dismiss it or run another command there, also when you look at other
+conversations in between. `/new`, `/resume` and `/clone` show theirs in the
+conversation they open.
+
+If you switch away before an answer has arrived:
+
+- **Web:** it waits in its conversation. A plugin command that answers with a
+  prompt sends it there, and `/clone` then does not pull you into the copy.
+- **Terminal:** nothing is written into the conversation you are in. The answer
+  (or the error) is printed when you go back; a command's panel does not open.
+  A plugin's prompt is sent to the conversation that asked.
+
+An answer that is waiting lives in that page or terminal only: it is gone when
+you reload or quit, and only the newest one per conversation is kept.
+
+Tests: `web/tests/command_notice_browser.test.ts`,
+`internal/tui2/app/command_answers_test.go`.
+
 ## Commands the daemon runs for the page (`action`)
 
 These run inside the daemon through the same `commands.run` method the terminal
@@ -32,7 +55,9 @@ These do not need the daemon; the page opens the matching control:
 `/back`, `/revert`, `/scoped-models`, `/agents.md`, `/curios`, `/login`,
 `/logout`, `/mcp`, `/plugins`, `/remote`, `/usage`, and `/speed` — `/usage` opens
 the Usage page (plan limits and token totals, see [usage.md](usage.md)) as the
-sidebar's Usage row does, and on a phone closes the drawer; `/speed` toggles the
+sidebar's Usage row does, and on a phone closes the drawer; `/settings storage`,
+`/settings notifications` and `/settings endpoints` open that section, as in the
+terminal; `/speed` toggles the
 page's own usage-bar tok/s readout, a browser-local preference. `/back`
 leaves the side conversation the way the terminal's does: it closes the
 right-hand column's side panel and says so, and when no side conversation is

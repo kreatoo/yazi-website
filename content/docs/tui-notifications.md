@@ -21,24 +21,24 @@ Settings › Notifications   shared with the web UI
 
 Where
   Terminal               ● kitty notifications · 1 terminal open
+  Phone                  ● 1 phone
   ntfy                   on   ntfy.sh · yazi-k7f2q9
   Gotify                 off
   This browser           set in each browser
 
-What                     Browser  Terminal  ntfy  Gotify
-  Sandbox prompt         [x]      [x]       [x]    ·      default
-› Agent is blocked       [ ]      [x]       [ ]    ·
-  Agent needs input      [ ]      [ ]       [ ]    ·
-  Agent finished a task  [ ]      [ ]       [ ]    ·
-  Turn finished          [ ]      [ ]       [ ]    ·
-  Turn failed            [ ]      [ ]       [ ]    ·
+What                     Browser  Terminal  Phone  ntfy  Gotify
+  Sandbox prompt         [x]      [x]       [x]    [x]    ·      default
+› Agent is blocked       [ ]      [x]       [x]    [ ]    ·
+  Agent needs input      [ ]      [ ]       [x]    [ ]    ·
+  Agent finished a task  [ ]      [ ]       [x]    [ ]    ·
+  Turn finished          [ ]      [ ]       [x]    [ ]    ·
+  Turn failed            [ ]      [ ]       [x]    [ ]    ·
   · means that output is off.
 
 When
   Only when I'm away     on
   Quiet hours            off   23:00–08:00
   Agent notifications    6 an hour per session
-
 
 
 
@@ -49,36 +49,40 @@ When
 The capture uses the test sample's six events, so `TestNotificationsCapturesInTheDocsAreCurrent`
 (`internal/tui2/app/panels/notifications_docs_test.go`) can keep it current. Today's daemon lists
 two more, *Spec waiting for your review* and *Usage limits*; the longer label widens the label
-column, and the matrix of a fresh install then ends like this (ntfy and Gotify off):
+column, and the matrix of a fresh install then ends like this at 80 columns (ntfy and Gotify off):
 
 ```text
-  Turn failed                   [ ]      [ ]        ·     ·
-  Spec waiting for your review  [ ]      [ ]        ·     ·
-  Usage limits                  [ ]      [ ]        ·     ·      90%, 100%
+  Turn failed                   [ ]      [ ]       [x]     ·     ·
+  Spec waiting for your review  [ ]      [ ]       [x]     ·     ·
+  Usage limits                  [ ]      [ ]       [ ]     ·     ·
+    90%, 100%, fallback
   · means that output is off.
 ```
 
 The page has the web UI's three sections with the same names:
 
 - **Where** - *Terminal* (this terminal's method and how many terminals the daemon has heard
-  from), *ntfy*, *Gotify*, and *This browser* ("set in each browser": the browser's permission
+  from), *Phone* (how many signed-in phones registered for [push notifications](notifications.md#phone),
+  or "no phone yet"), *ntfy*, *Gotify*, and *This browser* ("set in each browser": the browser's permission
   belongs to the browser, so it is only a note here).
 - **What** - one row per event and one column per output. The rows and the columns come from the
   daemon's list (`notifications.settings.get` -> `catalog`), in its order, so an event the daemon
   adds later shows up without a terminal update. A `·` instead of `[ ]` means that output is off
   under *Where*: the cell keeps its value but cannot be changed until the output is on. A row may
-  carry the daemon's hint after its label: *Usage limits* reads `90%, 100%`, the two points
-  where it fires (see [usage.md](usage.md#the-usage-limits-notification)); on a narrow page the
-  hint moves to its own line when the label leaves no room (`TestNotificationsShowTheCategoryHint`,
+  carry the daemon's hint after its label: *Usage limits* reads `90%, 100%, fallback`, the points
+  where it fires: a plan window at 90% and at 100% (see
+  [usage.md](usage.md#the-usage-limits-notification)), and a switch to the quota fallback model
+  (see [quota-fallback.md](quota-fallback.md#notifications)). The hint moves to its own
+  line when the table or the narrow page leaves no room for it (`TestNotificationsShowTheCategoryHint`,
   `internal/tui2/app/panels/notifications_test.go`).
 - **When** - *Only when I'm away*, *Quiet hours* (sandbox prompts still notify), and how many
   notifications an agent may send per session per hour.
 
 ## Managed by home-manager
 
-While `preferences.notifications` is set in home-manager's `settings`, the whole
-settings object is config.json's and `notifications.settings.put` is refused
-([home-manager.md](home-manager.md#managed-settings) has the semantics). The
+While `pinned.notifications` is set in home-manager, the whole settings object
+is config.json's and `notifications.settings.put` is refused (see
+[What locked means](home-manager.md#what-locked-means)). The
 page shows it instead of letting you fight the refusal:
 
 - A banner under the title reads **Managed by home-manager in config.json**.
@@ -116,7 +120,7 @@ the daemon's `notifications.settings` event and repaints the open page without a
 
 ### Narrow terminals
 
-Below the width the table needs (65 columns with today's eight event labels; the longest, *Spec waiting for your review*, sets it) the page does what the web
+Below the width the table needs (72 columns with today's eight event labels; the longest, *Spec waiting for your review*, sets it) the page does what the web
 page does on a phone: **What** becomes one block per event with its outputs on a line, and Left / Right
 still move between them. Values that do not fit next to their label wrap under it, and the key hint wraps
 onto a second line. Nothing is cut off, down to about 24 columns, so you can use it over SSH from a phone.
@@ -130,6 +134,7 @@ Where
   Terminal
     ● kitty notifications · 1 terminal
     open
+  Phone                  ● 1 phone
   ntfy
     on ntfy.sh · yazi-k7f2q9 · token
     stored
@@ -139,23 +144,23 @@ Where
 
 What
   Sandbox prompt  default
-    [x] Browser  [x] Terminal  [x] ntfy
-     ·  Gotify
+    [x] Browser  [x] Terminal  [x] Phone
+    [x] ntfy   ·  Gotify
 › Agent is blocked
-    [ ] Browser  [x] Terminal  [ ] ntfy
-     ·  Gotify
+    [ ] Browser  [x] Terminal  [x] Phone
+    [ ] ntfy   ·  Gotify
   Agent needs input
-    [ ] Browser  [ ] Terminal  [ ] ntfy
-     ·  Gotify
+    [ ] Browser  [ ] Terminal  [x] Phone
+    [ ] ntfy   ·  Gotify
   Agent finished a task
-    [ ] Browser  [ ] Terminal  [ ] ntfy
-     ·  Gotify
+    [ ] Browser  [ ] Terminal  [x] Phone
+    [ ] ntfy   ·  Gotify
   Turn finished
-    [ ] Browser  [ ] Terminal  [ ] ntfy
-     ·  Gotify
+    [ ] Browser  [ ] Terminal  [x] Phone
+    [ ] ntfy   ·  Gotify
   Turn failed
-    [ ] Browser  [ ] Terminal  [ ] ntfy
-     ·  Gotify
+    [ ] Browser  [ ] Terminal  [x] Phone
+    [ ] ntfy   ·  Gotify
   · = that output is off
 
 When
@@ -183,6 +188,7 @@ Settings › Notifications › ntfy
   Access token
     stored, never shown
   Titles only            on
+  Hide chat details      off
   Send test              (t)
 
   ↑↓ move · Enter edit · Space toggle
@@ -190,13 +196,13 @@ Settings › Notifications › ntfy
 ────────────────────────────────────────
 ```
 
-*Terminal* has no switch of its own, and neither has *This browser*: the columns of the table decide
-which events use them (the same in the web UI). Space on the row only points you at the table.
+*Terminal* and *Phone* have no switch of their own, and neither has *This browser*: the columns of the
+table decide which events use them (the same in the web UI). Space on the row only points you at the table.
 
 ### ntfy and Gotify
 
 Enter on the row opens the form: *Server*, *Topic* (ntfy only), *Access token* / *App token*, *Titles
-only* and *Send test*. Each field is saved when you press Enter on it.
+only*, *Hide chat details* and *Send test*. Each field is saved when you press Enter on it.
 
 ```text
 ────────────────────────────────────────────────────────────────────────────────
@@ -207,6 +213,7 @@ Settings › Notifications › ntfy
     Anyone who knows this name can read your notifications
 › Access token           stored, never shown   (x) clear
   Titles only            on   no message text is sent
+  Hide chat details      off   no chat name, question or text
   Send test              (t)
 
   ! Plain HTTP: the token is sent unencrypted
@@ -232,6 +239,7 @@ Settings › Notifications › ntfy
     Anyone who knows this name can read your notifications
   Access token           not set (optional)
   Titles only            on   no message text is sent
+  Hide chat details      off   no chat name, question or text
   Send test              (t)
 
   ↑↓ move · Enter edit · Space toggle · x clear token · t test · Esc back
@@ -250,7 +258,7 @@ Settings › Notifications › ntfy
 this terminal's client id), so it lands here and not in another terminal you have open. A test
 ignores focus, so you see the real escape even while you look at the terminal. The page says what
 happened: sent, skipped (and why: no terminal has reported yet, the output is not set up) or
-failed (with the daemon's safe error). `t` on ntfy or Gotify sends the real push.
+failed (with the daemon's safe error). `t` on *Phone*, ntfy or Gotify sends the real push.
 
 ## What the terminal shows
 
@@ -302,10 +310,14 @@ and use the system notifier when you are local.
 
 ### How it knows you are looking
 
+You are looking at a terminal when it has focus **and** you used it in the last 2 minutes: a key,
+the mouse or a paste. Starting yazi and coming back to the window count too. A terminal left open
+and focused stops counting two minutes after your last input; the rule is the same as in the
+[browser](notifications.md#when-a-client-counts-as-active).
+
 The terminal asks for **focus reports** (DECSET 1004) when it starts: it then hears when the window
 gains or loses focus. A terminal that does not send them (or tmux without `focus-events`) is judged
-by keys instead: you are "looking" for 60 seconds after your last key press or paste. The first focus
-report settles it: from then on focus decides, whatever the keys say.
+by input alone. After the first focus report, input in an unfocused window does not count.
 
 ### What it will not do
 
@@ -322,9 +334,10 @@ report settles it: from then on focus decides, whatever the keys say.
 
 ## Presence
 
-The terminal tells the daemon (`notifications.presence`, kind `tui`) whether it is active and which
-session it shows: when anything changes (focus, the first key after being away, switching session),
-every 20 seconds as a heartbeat, and `active: false` when you quit. The id is stable for the
+The terminal tells the daemon (`notifications.presence`, kind `tui`) whether it is active, how long
+it has had no input (`idle_ms`) and which session it shows: when anything changes (focus, the first
+input after being away, the two minutes running out, switching session), every 20 seconds as a
+heartbeat, and `active: false` when you quit. The id is stable for the
 process (`tui-<pid>-<random>`). The daemon forgets a terminal after 75 seconds of silence, so a
 crashed one stops counting by itself. A daemon without these methods is asked once, not every 20
 seconds.
@@ -347,6 +360,7 @@ seconds.
 | Fallback runs with arguments, with a timeout | `Plan.Argv`, `Exec` | `TestArgvNeverBuildsAShellLine`, `TestExecPassesArgumentsVerbatimWithoutAShell`, `TestExecTimesOut`, `TestExecReportsFailureWithoutTheCommandLine`, `TestNotifySendBodyIsEscapedAsMarkup`, `TestSystemNotifierIsRunByTheAbsolutePathResolvedOnce` |
 | Target, focus gate, test ignores focus, dedupe, stale, ssh | `internal/tui2/app/notify_root.go` | `TestTerminalNotificationBackgroundKitty`, `...PerEmulator`, `...FocusedShowsANotice`, `...UsesKeysWhenFocusIsNotReported`, `TestTerminalTestNotificationIgnoresFocus`, `...IgnoresOtherTargetsAndOutputs`, `...DedupesReplaysAndStale`, `...SanitisesBeforeWriting`, `...FallsBackToTheSystemNotifier`, `...NeverRunsTheNotifierOverSSH` |
 | Focus reports | `internal/tui2/term/key.go`, `tty_unix.go` | `TestDecoderFocusReports`, `TestDecoderFocusAmongKeys`, `TestDecoderFocusSplitAcrossReads`, `TestFocusReportingModes` |
-| Presence | `internal/tui2/app/notify_presence.go` | `TestPresenceKeyWindow`, `TestPresenceFocusOverridesKeys`, `TestPresenceReportFields`, `TestPresenceReportsChangesAndHeartbeats`, `TestPresenceRunLoop`, `TestPresenceStopSendsGoodbye`, `TestRootReportsPresenceAndSaysGoodbyeOnClose` |
+| Presence | `internal/tui2/app/notify_presence.go` | `TestPresenceKeyWindow`, `TestPresenceFocusedButUntouchedGoesAway`, `TestPresenceFocusedReportsAwayWhenTheWindowEnds`, `TestPresenceReportsToADaemonWithoutIdle`, `TestMouseReachesPresence`, `TestLeavingTheEditorReachesPresence`, `TestPresenceFocusOverridesKeys`, `TestPresenceReportFields`, `TestPresenceReportsChangesAndHeartbeats`, `TestPresenceRunLoop`, `TestPresenceStopSendsGoodbye`, `TestRootReportsPresenceAndSaysGoodbyeOnClose` |
 | The page: keys, patches, catalog rows, masked token, http warning | `internal/tui2/app/panels/notifications.go`, `app/commands_notifications.go` | `TestNotifications*` in `panels/notifications_test.go` and `commands_notifications_test.go`; nothing clipped from 24 to 120 columns: `TestNotificationsNothingIsClippedOnNarrowTerminals` |
+| Esc goes back one step: field, form, page | `Notifications.SteppedBack`, `internal/tui2/app/root_key.go` (`steppedBack`) | `TestNotificationsEscStepsBackOneAtATime` (`internal/tui2/app/commands_notifications_test.go`) |
 | The captures above | the page's own paint | `TestNotificationsCapturesInTheDocsAreCurrent` |

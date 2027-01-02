@@ -11,7 +11,7 @@ sandbox is covered in the [sandbox contract](sandbox.md#mcp-bindings).
 ## Servers from config.json
 
 Servers listed under the `mcp` key of the daemon's `config.json` (home-manager
-writes them from `programs.yazi-agent.mcps`) are the operator's own
+writes them from `agent.mcp.servers`) are the operator's own
 configuration. They load as **read-only** connections: the daemon never writes
 `config.json`, so Remove and edit are refused ("this MCP server comes from the
 project or config.json and is read-only"), and `/mcp disable` turns one off for

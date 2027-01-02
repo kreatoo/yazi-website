@@ -108,14 +108,15 @@ client can show where a slow connect is stuck instead of a spinner.
 | `ssh_connect` | The first ssh to the endpoint: TCP, authentication, the multiplexing master. | The host is unreachable, or the key or port is wrong. |
 | `host_key` | The host key check. | The key is not in `known_hosts` (a first connection), or it changed. |
 | `platform_probe` | Asking the endpoint for its OS, architecture and home directory. | The endpoint cannot run a shell, or answers nonsense. |
-| `binary_build` | Compiling the endpoint agent (or the runtime binary) for the endpoint's platform on this host. | No Go toolchain and no source checkout, or the cached agent cannot be built. |
+| `binary_build` | Compiling the endpoint agent (or the runtime binary) for the endpoint's platform on this host, when no packaged one exists. | No packaged agent for that platform, no Go toolchain and no source checkout, or the cached agent cannot be built. |
 | `binary_upload` | Copying that binary over, gzip-compressed for the agent. `done`/`total` are bytes. | The endpoint's state directory is not writable, or the link dropped. |
 | `binary_verify` | Verifying the uploaded binary (the agent's sha in the handshake, or running the runtime once). | The upload was truncated, or the CPU cannot run it. |
 | `runtime_upload` | Copying the Python runtime the kernel needs. `done`/`total` are bytes. | The state directory is not writable, or the disk is full. |
-| `sandbox_image` | Preparing the sandbox image or container on the endpoint. | The image cannot be pulled or unpacked there. |
+| `sandbox_image` | Preparing the sandbox image, seeding its Nix store into the project (once per project), and starting the container on the endpoint. Large steps report bytes: the image download and the store seed. | The image cannot be pulled or unpacked there. |
 | `daemon_start` | Starting the endpoint daemon and waiting for it to answer. | The port is taken, or the daemon crashed (its log says why). |
 | `handshake` | Authenticating to that daemon with the endpoint token. | The state directory was replaced, so the token does not match. |
-| `ready` | The endpoint answers. | - |
+| `ready` | The endpoint answers. It is the terminal phase of a plain connect attempt. | - |
+| `done` | The terminal phase of a successful switch (a session moved to the endpoint and its runtime rebuilt there). Clients treat it like `ready` and drop the row after the status window. | - |
 | `failed` | The attempt ended. `message` is the error. | Read the message. |
 | `waiting_for_turn` | A live session switch was queued because a turn is running. | It starts when the turn ends, or is dropped if cancelled. |
 | `stopping_processes` | The switch is stopping the session's background processes on request. | A process could not be stopped; the switch did not run. |
@@ -181,19 +182,31 @@ install anything by hand.
 
 - **One ssh exec on the warm path.** The daemon runs
   `ssh -T -o BatchMode=yes ... -- <target> '<connect command>'`. The remote
-  command checks for `<state-dir>/agent/yazi-agent-<sha>`, execs it in `connect`
-  mode, or prints `YAZI_AGENT_MISSING` so the daemon can install it. Every tool
+  command checks for `<state-dir>/agent/v2/bin/yazi-agent-<sha>`, execs it in
+  `connect` mode, or prints `YAZI_AGENT_MISSING` so the daemon can install it. Every tool
   call after that is a frame on the open connection: no ssh process and no
   `python3` per call. `bash` output streams as it is produced, so the first
   byte reaches the tool before the command exits.
 - **Install once, cached locally.** When the binary is missing (or is a
   different protocol version), the daemon probes `uname -s -m` and `$HOME` in one
-  ssh call, cross-builds `yazi-agent` for that OS/architecture into
-  `<local-state>/agents/<os>-<arch>/<build-key>/yazi-agent` (the key is this
-  yazi's VCS revision, modified flag and Go version, so a cache hit builds
-  nothing), and uploads it gzip-compressed in one ssh call: the archive goes to
-  `yazi-agent-<sha>.tmp`, is fsynced, `chmod 700`, and renamed into place.
-  Older agent binaries are pruned once no running process references them.
+  ssh call and takes the agent from the first place that has it:
+  1. `<local-state>/agents/<os>-<arch>/<build-key>/yazi-agent`, the cache of
+     earlier connects (the key is this yazi's VCS revision, modified flag, Go
+     version and agent sources, so a cache hit builds nothing);
+  2. the packaged agent next to the runtime:
+     `lib/yazi/agents/<os>-<arch>/yazi-agent` under the binary's own directory
+     (the macOS app bundle and a versioned release install) or
+     `../lib/yazi/agents/<os>-<arch>/yazi-agent` (a Unix prefix); the Nix
+     package and `scripts/desktop/build.sh` ship all four Unix platforms
+     there, `agents/<os>-<arch>/yazi-agent` works beside the binary, and a flat
+     `yazi-agent` from `go install` covers this machine's own platform;
+  3. only then a cross-build from a source checkout - the development
+     fallback, and the one case that needs a Go toolchain.
+  The chosen binary is uploaded gzip-compressed in one ssh call: the archive
+  goes to a temporary file, is fsynced, `chmod 700`, and renamed into place.
+  The same upload first removes programs that no process runs and that are more
+  than ten minutes old. A packager that keeps the agents elsewhere sets
+  `YAZI_AGENT_DIR` to their root.
 - **The agent owns processes and kernels.** A command keeps running across a
   dropped tunnel; the daemon reconnects with backoff (0.2, 0.5, 1, 2, then 5 s)
   and re-attaches to open process streams with `proc.attach` from their last
@@ -210,10 +223,55 @@ install anything by hand.
   ready pooled kernel on the endpoint. Endpoint values are still validated as
   before, and the agent token never leaves the endpoint.
 
+### Several yazi versions on one machine
+
+Two computers often use the same machine with different yazi versions: one is
+updated and the other is not yet. They do not disturb each other. Each version
+of the agent runs beside the others, in a folder of its own, and none ever stops
+another.
+
+```
+<state-dir>/agent/                  the agent of yazi before this; left alone
+<state-dir>/agent/v2/bin/           the agent programs
+<state-dir>/agent/v2/1a2b3c4d/      one running agent: socket, token, log, job output
+<state-dir>/agent/v2/9e8f7a6b/      another one
+```
+
+The name of a folder is made from the agent's source code, so a release build, a
+Nix build and a build of your own from the same code share one agent. Each agent
+logs to `agent.log` in its folder, and its first line names the others it sees.
+
+- **Stopping yazi still ends the commands it started**, also those on an endpoint,
+  as before. An update stops yazi, so let a running command finish first.
+- **A command that survived** that stop, because yazi crashed or was killed, is in
+  the agent of before. yazi asks that agent for it, so you still get its output
+  and exit code. New commands start in the new agent right away.
+- **Cleaning up.** An agent stops after 30 minutes without a connection and
+  without a running command. A day after its folder was last written to, the
+  next agent that starts removes the folder, with the output kept in it.
+- **Memory.** An agent keeps a Python process ready only while a computer is
+  connected to it.
+
+What this does not protect:
+
+- yazi from before this version still stops any agent in `<state-dir>/agent/`
+  that is not its own build. Two computers that both run such a version still end
+  each other's commands.
+- A command you started before you updated runs in that old agent. Until it ends,
+  another computer with an old version can still end it. The agent is then told
+  `ended because another yazi version took over on <machine>`.
+- A reboot, or killing the agent by hand, ends everything in it.
+- Python on an endpoint ends when the connection to it drops, and its variables
+  go with it (see [saved chat states](saved-chat-states.md)).
+
+`TestProcessesOfTheHelperOfBeforeAreTakenOver` and
+`TestHelpersOfOtherSourcesRunSideBySide` cover this.
+
 ### When the agent cannot run
 
 If the agent cannot be installed or run - an unsupported platform, a state
-directory that is not writable, a unix socket path too long for the system, a
+directory that is not writable, a unix socket path too long for the system
+(the state directory may be at most 83 characters on macOS and 87 on Linux), a
 `noexec` mount - the endpoint falls back to the older per-call ssh tools for
 that session. It keeps working, and `endpoint.status` carries
 `agent unavailable: <reason>` on the ready phase so you can see why the faster
@@ -229,12 +287,35 @@ listing, with SHA-256 hashes when asked), `fs.put_tree` (a tar stream in, with
 deletions applied first and the folder created when missing) and `fs.get_tree`
 (a tar stream out, capped by bytes). They are available only on an agent whose
 hello advertises the `tree` capability; a client that calls one on an older
-agent gets a clear `endpointconn.ErrNoTreeCapability`, and the pool replaces the
-old agent on the next reconnect. Compression is per DATA frame on the existing
+agent gets a clear `endpointconn.ErrNoTreeCapability`. yazi installs an agent of
+its own version, so that is only the agent of an older version, which yazi does
+not use for transfers. Compression is per DATA frame on the existing
 streams (`z: true`), and data flows through the existing flow control rather
 than being buffered whole. Confinement rules match the other file tools: paths
 are relative and cleaned, nothing outside the root, and symlinks are never
 followed.
+
+## Helper on the endpoint
+
+A managed endpoint runs one small program for its sandboxes: `yazi-sandbox`, about
+7 MB (the full `yazi-runtime` daemon is about 60 MB and stays on your machine). Yazi
+uploads it gzip-compressed, once per version, into the endpoint user's cache at
+`~/.cache/yazi/endpoints/<sha256>/yazi`, keyed by the helper's `<sha256>`. The next
+connect reuses it.
+
+The Nix package carries it in `lib/yazi/remote/<os>-<arch>/yazi-sandbox`. An older package
+that still ships only `yazi-runtime` in that folder is used as a fallback, so an
+upgrade never needs the new layout first.
+
+The sandbox install also cleans the cache, under these rules:
+
+- A helper folder not used for 7 days is removed. A folder in use by a running process
+  or a mount is kept, and the folder of the current helper is never removed.
+- Leftover `*.tmp-*` files older than an hour are removed.
+- An older yazi does not touch that 7-day time: it leaves the folders alone and uploads
+  its helper again at its next start.
+- If a chat's helper disappears (the cache was cleared, or the cleanup removed it), the
+  next start installs it once more. Nothing else needs to be done.
 
 ## Security: an endpoint value is never an ssh option
 
@@ -272,11 +353,125 @@ quote stays a directory name and never becomes shell code. The endpoint's own
 Python programs expand `~` and not `$HOME`, so a `$HOME/...` value is normalized to
 `~/...` before it is handed over.
 
+## Starting a chat in a folder on an endpoint
+
+The new-chat folder picker has two sources, and one control switches between
+them: the source line **`tulip` / `This computer`** in the terminal (Tab
+switches) and the switch **`tulip | This computer`** in the web chat. Both start
+the chat in the folder you picked, but they do different things with the
+project:
+
+- **A folder on the endpoint** starts the chat there with an explicit remote
+  folder. Nothing is looked for on this computer and nothing is copied: the
+  folder already exists on the machine that will work in it. The chip reads
+  `~/src/x` with a folder-in-a-cloud glyph, and the heading over the composer is
+  the folder's name with `tulip: ~/src/x` under it.
+- **A folder on this computer, with an endpoint chosen**, is the synced flow:
+  the project is copied to the endpoint's project folder and kept in two-way
+  sync, and the chat runs there. The chip reads `~/Sources/yazi` with a
+  folder-and-sync-arrows glyph, and the picker says `Synced to tulip when the
+  chat starts`.
+
+The daemon tells the two apart in the request it receives:
+
+```json
+// a folder on tulip: one create, run there in that folder, sync nothing
+{"cwd": "/home/rocky/src/x", "remote_cwd": "/home/rocky/src/x", "execution_endpoint": "tulip"}
+```
+
+```json
+// a local project synced to tulip: create here, then point the session at the endpoint
+{"cwd": "/Users/you/Sources/yazi"}
+{"session_id": "…", "execution_endpoint": "tulip"}
+```
+
+With `remote_cwd`, `cwd` may be a path that exists only on the endpoint (or an
+absolute placeholder): the local "does this directory exist" check is skipped,
+because the directory is not on this machine.
+`TestSessionCreateWithRemoteCWDSkipsTheLocalStat` covers that, and
+`TestSessionCreateWithEndpointSyncsTheProject` covers the synced path (the
+project reaches the endpoint's folder and a pairing marker is written) - a
+create that carries `execution_endpoint` without `remote_cwd` runs that same
+switch itself, so either spelling syncs. A relative `cwd`, an unregistered
+endpoint, or a plugin naming either field is refused
+(`TestSessionCreateEndpointRefusals`).
+
+The picker's two sides and their labels are the clients' own:
+`TestFolderPickerTabSwitchesSource`, `TestFolderPickerChipNamesTheChoice`,
+`TestFolderPickerUseEndpointFolderStartsWithRemoteCWD` and
+`TestFolderPickerUseLocalFolderUsesTheSyncedFlow` in the terminal UI, and
+`web/tests/endpointfolders.test.ts` in the web chat. A failed start keeps the
+picker and the choice, so you can fix the reason and send again
+(`TestFolderPickerFailedStartKeepsThePickerAndItsChoice`; in the web chat the
+picks ride with the draft, `web/tests/draft_picks.test.ts`).
+
+### Browsing an endpoint's folders
+
+The endpoint side of the picker reads folders with `endpoint.browse`:
+
+```json
+{"endpoint": "tulip", "path": "~/src", "hidden": false}
+```
+
+`path` is optional and is the folder on the endpoint: `""` or `~` is the
+endpoint user's home, `~/...` expands there, and an absolute path is used as
+given. `hidden` asks for names starting with `.` too. The answer has the same
+shape as the local `fs.browse`:
+
+```json
+{
+  "path": "/home/rocky/src",
+  "parent": "/home/rocky",
+  "home": "/home/rocky",
+  "entries": [
+    {"name": "x", "path": "/home/rocky/src/x", "repo": true, "link": false}
+  ],
+  "truncated": false
+}
+```
+
+Only directory names cross - never file names, sizes or contents - and at most
+500 of them, with `truncated` saying there were more. Entries are sorted by
+name ignoring case, like `fs.browse`; `repo` marks a folder holding a `.git`
+entry and `link` a symbolic link that points at a folder
+(`TestEndpointBrowseListsTheEndpointsDirectories`,
+`TestEndpointBrowseCapsAtFiveHundred`).
+
+The read goes through the endpoint agent, over the same connection every other
+endpoint call uses, so the picker shows the connect phases
+(`endpoint.progress`) while a cold endpoint comes up. One successful answer is kept
+for 30 seconds per endpoint, folder and hidden flag: stepping back up a
+breadcrumb is instant, and a folder you changed is at most 30 seconds stale. A
+refusal is not kept, so fixing a path and asking again is immediate
+(`TestEndpointBrowseCachesPerEndpointPathAndHidden`,
+`TestEndpointBrowseProgressIsReported`). It reads the endpoint's filesystem,
+never this computer's: `TestEndpointBrowseReadsTheEndpointHomeNotTheLocalOne`
+changes this process's home and checks the answer still comes from the agent.
+
+Refusals are one sentence each, with a code a client can switch on:
+
+| code | sentence | when |
+| --- | --- | --- |
+| `unreachable` | `tulip is not reachable` | the endpoint cannot be connected |
+| `not_found` | `~/x does not exist on tulip` | the folder is not there |
+| `not_dir` | `~/x is not a folder on tulip` | the path is a file |
+| `denied` | `you may not read ~/x on tulip` | the endpoint user cannot read it |
+
+(`TestEndpointBrowseRefusalCodes`.) The picker shows the connecting panel while
+the first listing is on its way, and on `unreachable` the one sentence plus
+**Use this computer's folders** (`web/tests/endpointfolders.test.ts`,
+`TestFolderPickerUnreachableShowsOneSentenceAndAWayOut`).
+
+The endpoint's **Recent** list is what `endpoints.workspaces` already knows:
+the endpoint's configured folder first, then the folders its sessions have run
+in, newest activity first. No separate method and no remote scan is added for
+it (`web/tests/endpointfolders.test.ts`).
+
 ## Describing an endpoint and refusing source
 
 Every endpoint can carry a short description, such as "work mac" or "build
 server with GPU", so you and the agent can tell the machines apart. An endpoint
-can also be marked **Never send source**: the daemon then refuses a project copy
+can also be marked **Keep code local**: the daemon then refuses a project copy
 or a tracked source file for that endpoint, while binaries, testdata and
 untracked build output remain allowed.
 
@@ -292,16 +487,16 @@ yazi endpoint show tulip
 ```
 
 `yazi endpoint list` prints each endpoint's description and adds
-`never send source` to a marked row. `yazi endpoint show <name>` prints the
-description and `never send source: true|false`, plus the endpoint's other
+`keep code local` to a marked row. `yazi endpoint show <name>` prints the
+description and `keep code local: true|false`, plus the endpoint's other
 fields. Both accept `--json`, which carries the same values under
 `description` and `no_source`. `yazi endpoint edit --description ""` clears a
 description; `--no-source` and `--allow-source` are mutually exclusive.
 
 In the web chat, open Settings > Endpoints: the add/edit form has a
-**Description (optional)** field, the row menu has a **Never send source**
-check item, and a marked row shows a small `no source` tag. The TUI shows the
-same description and no-source marker in Settings > Endpoints.
+**Description (optional)** field, the row menu has a **Keep code local**
+check item, and a marked row shows a small `code local` tag. The TUI shows the
+same description and code-local marker in Settings > Endpoints.
 
 The two fields are stored in `endpoints.json` as `description` and
 `no_source`. A description is trimmed and limited to 120 characters; control
@@ -310,17 +505,17 @@ TUI and a hand-edited registry file.
 
 The description is also returned to the agent with the endpoint list, so the
 agent can map a phrase like "the work mac" to a registered endpoint and ask when
-a phrase is ambiguous. The **Never send source** rule is enforced by the daemon
+a phrase is ambiguous. The **Keep code local** rule is enforced by the daemon
 for spawned children and live session switches: a project send and tracked source
-files are refused. Switching a session to an endpoint marked **Never send source**
-without an explicit `remote_cwd` is refused with `"<name> never receives source;
+files are refused. Switching a session to an endpoint marked **Keep code local**
+without an explicit `remote_cwd` is refused with `"<name> is set to keep code local;
 switch with an explicit remote folder or not at all"`; choose a folder explicitly
 to use that machine without copying the project there.
 
 ## Spawning a subagent on another machine
 
 The agent can put a subagent on a registered endpoint with
-`await rlm.spawn(prompt, name=..., endpoint="tulip", ...)`, and it can ask what
+`await rlm.spawn(prompt, name=..., endpoint="tulip", time_limit="1h", ...)`, and it can ask what
 machines exist with `await rlm.endpoints()`:
 
 ```json
@@ -471,6 +666,140 @@ the steps card.
 - **Modify/delete.** If one side edits a file while the other deletes it, the
   edited copy wins and is restored on both sides; it is not a conflict. A
   conflict is only when both sides changed the same path to different content.
+- **What counts as deleted on the endpoint.** A file that you, the model or a
+  program removes inside the project folder on the endpoint is removed on your
+  computer too, once the folder has been quiet for about a second, also when it
+  happened while yazi was not running. yazi only does that for the copy it last
+  synced with, which it knows by a marker file in the folder, `.yazi-sync`.
+  - Git commands in the copy work as usual. A copy of a repository has one line
+    in its own `.git/info/exclude` (never in yours), so that `git status`,
+    `add -A`, `clean -fd` and `stash -u` leave the marker alone. It also holds
+    the marker a second time, in `.git/yazi-sync`.
+  - `git clean -fdx`, `git stash -a` and removing `.yazi-sync` by hand take the
+    marker away. The repository still says it is the same copy, so changes go
+    both ways and what you delete here is deleted there, but what the folder
+    lacks is not deleted here: it is sent again. So untracked files that
+    `clean -fdx` removed come back once, and `git stash -a` cannot be popped
+    until you remove them again (the stash stays). The same holds for a removal
+    by hand that broke off after it took the marker.
+  - With no matching marker at all (the folder was removed and written into
+    again, only half sent, or sent by another computer) nothing is deleted or
+    written over. Both sides are put together: files that are only on one side
+    are copied to the other, and a file that differs is kept both ways, as a
+    conflict. So a file you deleted since the last sync can come back once.
+  - A copy that suddenly holds nothing that was synced, or only what yazi had
+    just sent there, deletes nothing here: both sides are put together. That
+    applies to more than four files; a command that deletes a few, or moves
+    files, is taken as it is.
+  - While a project is being sent into the copy, from this computer or another,
+    yazi leaves the copy alone: a command waits, and says to try again if that
+    takes too long. A sending that broke off is believed until nothing has
+    changed there for a minute. If another computer's sending stalls for longer
+    than that and then goes on, what was changed here meanwhile can be written
+    over.
+  - A folder or a file that becomes a link in the copy (`ln -s`) is not looked
+    into. What yazi had synced there stays on your computer as it was, and
+    nothing is copied either way until the link is gone. The daemon's log says
+    so once.
+- **Git runs nothing the copy wrote.** The machine on the other end is taken
+  to be able to write anything into the copy, and git on this computer runs
+  programs that its own repository files name. A sync therefore treats the
+  copy's git files as data:
+  - In a git config file (`.git/config`, every `config.worktree`, the configs
+    of submodules and worktrees, and a repository folder outside `.git` that
+    has a `HEAD`) a setting that makes git run a program, read another config
+    file or write outside the repository keeps the value it has here, and a
+    new one is not taken: `core.hooksPath`, `core.fsmonitor`,
+    `core.sshCommand`, every `alias.*`, `MERGE_RR` paths, `filter.*.smudge`, `diff.*.textconv`,
+    `merge.*.driver`, `credential.helper`, `include.path`,
+    `url.*.insteadOf`, `remote.*.uploadpack`, `gpg.*.program`,
+    `lfs.*.clean` and the rest of `internal/gitexec`. A setting that names a
+    folder of this computer as a remote's address, or as a branch's remote
+    where that is no remote the config has, is taken from the copy only when
+    this computer already has the same value: a fetch from such a folder would
+    bring a private folder into the project, and the sync then sends it away.
+    The other settings of the file change as usual, so `git sparse-checkout`
+    made in the copy arrives working: `extensions.worktreeConfig` comes along
+    and the settings in `config.worktree` are checked like any other. A
+    repository that is here, or was at the last sync, keeps how git reads its
+    files: `core.repositoryFormatVersion`, `extensions.objectFormat`,
+    `extensions.compatObjectFormat` and `extensions.refStorage`. `core.worktree`
+    may change in a submodule's config when it names a folder of the project
+    outside `.git`, as `git submodule add` writes it.
+  - Hooks are not written or deleted from the copy, nor `commondir`, `gitdir`,
+    old-style `remotes/` and `branches/` files, a `.git` file that points
+    anywhere but into the project's own `.git/modules` or `.git/worktrees`,
+    or `.git` spelled another way on a disk that does not tell names apart
+    (`.GIT`, `git~1`). A linked worktree's files under `.git/worktrees/` are
+    taken: its `commondir` has to be `../..` and its `gitdir` an absolute
+    path, and a `.git` file of a worktree made in the copy is pointed at the
+    place here. The files of a rebase, cherry-pick or revert that is under
+    way are taken only when they are known files, and a list of commands only
+    when it runs no command that the list here did not already have.
+  - The index is not copied. Git trusts the paths in an index and does not
+    look at them again, so a copied index could make `git restore .` write a
+    hook, or a file outside the project. The sync reads which paths and
+    contents the copy has staged, checks every path, and has git make the
+    index here.
+  - A `MERGE_RR` from the copy (the paths of open conflicts) is taken only
+    when every path in it is relative, clean, outside `.git` and has no link
+    on the way here; the next `git commit` copies what it names into
+    `.git/rr-cache`, so a path like `../../.ssh/id_rsa` would put a private
+    file into the repository. `.git/rr-cache` and `MERGE_RR` are never sent
+    to the copy: before this rule the whole `.git` was sent, these included,
+    which gave the endpoint this computer's conflict history and the paths of
+    its open conflicts. They stay here (what the copy has of them still comes
+    here, checked).
+  - A deletion in the copy of a file a repository here cannot lose does not
+    arrive: `HEAD`, `config`, `index`, `packed-refs` and `sharedindex.*` of a
+    repository, and the `.git` file of a worktree or submodule. They are
+    treated as the hooks are: what is here stays, the copy keeps its state,
+    and the ones that were left out are named once. If any of them goes while
+    the rest of its folder stays, every deletion in that git directory waits,
+    so the repository here stays whole: `rm -rf .git` in the copy leaves the
+    repository here. A repository whose whole folder goes in the copy - a
+    worktree, a repository inside the project, a bare one such as
+    `testdata/x.git`, a submodule's under `.git/modules` - is removed here
+    whole (`TestPullLetsAWholeBareRepositoryFolderGo`,
+    `TestPullLetsASubmodulesGitDirGoWhenItIsRemovedWhole`). Ordinary work still arrives: removing
+    a worktree, `git submodule deinit`, deleting a branch (loose or packed),
+    `git gc` and `rm .git/index && git reset`. New files and changed files are
+    written here before anything is deleted, and a copy's deletion of a ref
+    or an object makes an incremental sync take a full listing first, so the
+    packed-refs or pack that replaces them is written before the loose ones
+    go; a connection cut at any request leaves this repository with every ref
+    and object it had (`TestGCPulledWithTheConnectionCutNeverLosesARefOrAnObject`).
+  - What is left out is named once in the chat: "Project sync left out of what
+    came from tulip: .git/config (core.fsmonitor), .git/commondir." This
+    computer keeps what it had; nothing is deleted or refused for the rest of
+    the sync. The pairing state remembers what was left out, so the next sync
+    says nothing and changes nothing until one side changes the file.
+  - Limits: a program that your own config already points into the project
+    (`.husky/`, `core.hooksPath = .githooks`, a filter script in the project)
+    runs project files, and those are ordinary synced files. A sparse index is
+    left out and named. A `.git` file that names a directory by an absolute
+    path outside the project's own `.git/modules` or `.git/worktrees` is left
+    out. Submodules are not fetched or updated. Git lists a submodule or
+    another repository inside a project as one name; what the copy has inside
+    one comes here and stays, but what is changed inside one here is not sent.
+  - The limit: files removed from a folder that still has its `.yazi-sync`
+    count as deleted on purpose. That includes a removal by hand that broke off
+    before it reached the marker, and an older backup of the folder that was put
+    back with it.
+- **A copy that is gone.** A copy under `~/yazi-projects` can disappear while a
+  chat still works in it: deleted on the Storage page of another computer, or by
+  hand. The next command or start of that chat sends your project there again
+  and says so in the chat: "The copy on tulip was gone, so your files were sent
+  again. Anything changed only there is lost." Switching such a chat back to this
+  computer leaves your files as they are and says the same way that the copy was
+  gone. This only happens when the machine answers and can show that the folder
+  is not there: an unreachable machine or a folder that may not be read changes
+  nothing, and neither does a deletion that is looking at the copy once more
+  right then. (A deletion that was interrupted at that moment leaves the copy
+  under another name. After half an hour your project is sent again, and the old
+  folder comes back next to it, ending in `-kept`, when the machine is next
+  counted on the Storage page.) A machine that is set to receive no files gets none this way. A
+  folder that you named for a chat or a machine is never made again.
 - **Switching back.** A live switch finishes the old pairing after the new
   runtime and preferences commit: `Syncer.Finish` runs a final reconcile so
   remote changes are applied locally, removes the persisted pairing state and
@@ -513,6 +842,11 @@ the steps card.
   and `truncated`; each copy is capped at 256 KiB, and a binary copy (NUL or
   invalid UTF-8) returns empty text with `local_binary` or `remote_binary` set
   (`binary` is also set when both sides are binary). Plugins cannot call either method; the user's own client can.
+- **When a note about the sync appears.** While the model is at work, a note
+  from the sync (a conflict, a copy that was gone) waits and reaches the chat
+  with the model's next request, after the result of the command that was
+  running. If the turn has no request left, it comes with your next message; the
+  sync status shows a conflict at once either way.
 - **The moved notice.** After a completed switch the transcript gets an
   `endpoint_switch` notice with `{from, to, folder, children_elsewhere, names}`
   and the text `Moved to <endpoint> · <folder> · N subagents stay on this
@@ -552,7 +886,7 @@ for b in built["binaries"]:
     paths.append(b["path"])
     if b["testdata"]:
         paths.append(b["testdata"])
-await rlm.spawn(prompt, name="tests", endpoint="tulip", send=paths)
+await rlm.spawn(prompt, name="tests", endpoint="tulip", time_limit="30m", send=paths)
 ```
 
 `packages` is a list of Go package patterns relative to the session's project
@@ -669,7 +1003,7 @@ Secret-looking files inside the project are skipped by default too (never
 opted in from `rlm.spawn`): the spawn result's `sent.skipped` carries the count
 and the first ten names, and the child's preamble says how many secret-looking
 files were not sent.
-On an endpoint marked **Never send source**, `send="project"` is refused by the
+On an endpoint marked **Keep code local**, `send="project"` is refused by the
 daemon before anything is copied, and in a list any file tracked by git - or
 anything inside `.git` - is refused by `projectcopy.TrackedSource`; untracked
 binaries, testdata and build output are allowed
@@ -692,7 +1026,14 @@ with `local_path`, `files`, `bytes`, `truncated` and `missing` in
 the endpoint and folder (`TestAgentSpawnBringBackReportsResult`,
 `TestAgentSpawnNeverSendSourceAndBringBackCap`). A failed copy is recorded and
 logged with the child id, and the notice says the folder was left untouched
-rather than silently omitting the files.
+rather than silently omitting the files. An entry named `.git` (in any spelling
+a disk takes for it) is refused, and so is an entry that, with what the archive
+already put in the folder, would make of a folder a repository to git: `HEAD`
+together with `objects/` and `refs/`, or `HEAD` with `commondir`. A lone `HEAD`
+is a file like any other and is brought back; the folder is left untouched
+when anything is refused
+(`TestBringBackRefusesGitFilesFromAnotherMachine`,
+`TestBringBackRefusesWhatMakesAFolderARepository`, `TestBringBackTakesALoneHead`).
 
 ## `yazi endpoint test` checks four things
 
@@ -732,11 +1073,11 @@ daemon's port is chosen by the endpoint itself.
 ### Describing machines in Settings
 
 `/settings` -> **Endpoints** opens the machine list. Each row shows its
-description under the name and a `no source` tag when the never-send-source rule
-is set; Enter opens the row menu (`Make default`, `Never send source`, `Edit`,
+description under the name and a `code local` tag when the keep-code-local rule
+is set; Enter opens the row menu (`Make default`, `Keep code local`, `Edit`,
 `Remove`), and `+ Add endpoint` opens the add form with `Description
 (optional)`. The Ctrl+E endpoint tree also shows each endpoint's description
-and `no source` tag. Remote subagent rows in the sessions list append their
+and `code local` tag. Remote subagent rows in the sessions list append their
 endpoint name, and the session header detail shows the endpoint folder.
 
 ### Ctrl+E: the endpoint panel
@@ -807,9 +1148,9 @@ The web chat shows the same endpoints as the TUI, in its sidebar. Where the
 workspace list is, see [The web UI](web-ui.md#sidebar).
 
 Settings > Endpoints shows each endpoint's description under its name and a
-small `no source` tag when marked; the add/edit form has a **Description
+small `code local` tag when marked; the add/edit form has a **Description
 (optional)** field with the placeholder `e.g. work mac`, and the row menu's
-**Never send source** item toggles the rule. A remote child shows an endpoint
+**Keep code local** item toggles the rule. A remote child shows an endpoint
 badge in the subagent tree and its endpoint and folder in the subagent pane; the
 endpoint permission prompt reads **Run subagent <child> on <endpoint>** with the
 existing once/session/project/always scopes.
@@ -983,6 +1324,17 @@ path; the live-switch end-to-end test is
 `TestLiveSwitchCopiesProjectAndSyncsAroundToolCalls` in
 `internal/app/e4_sync_test.go`.
 
+The folder picker's endpoint listing has its own budget: the first listing
+within **1 s** on a warm endpoint connection, and each further folder within
+**300 ms**. Measured on **2026-12-21** against tulip over the tailnet with the
+real endpoint agent (the `endpoint_folder_pick` cell of
+`.yazi/rig/e2e/e2e.py`, which is the test for these numbers): a warm
+connection's first listing took **60-66 ms**, another folder **68-71 ms** (a
+repeat of the same folder, from the daemon's 30 s cache, **5-13 ms**); a cold
+connection's first listing took **0.7 s** to **2.4 s** including the connect.
+The same cell starts a chat in the picked folder and checks the turn runs there
+with no project sync.
+
 ### First copy and live switch
 
 Measured on **2026-12-16** in the E10 real-mode run (median of 5, real sshd in
@@ -1016,6 +1368,70 @@ The Linux watchers are tested on Linux itself (Colima VM, linux/arm64):
 not the 2 s scan fallback, delivers the events (about 21 ms for the agent with
 its 20 ms debounce, under 1 ms for the local watcher), that new subfolders are
 watched, and that an overflow leads to a full rescan.
+
+## Curios over an endpoint
+
+A [curio](curios.md) works on an endpoint session. Nothing has to be installed by
+hand: the endpoint's agent does the work over the connection it already has.
+
+- **`curios.create` stays on the endpoint.** The folder is served by the agent,
+  with the same static handler the local daemon uses (`staticsite.Handler` in
+  `internal/staticsite`). The files do not cross to this computer. The daemon
+  opens one stream per HTTP connection with the agent method `curio.static`
+  (`(*Conn).CurioStatic` in `internal/endpointconn`).
+- **`curios.expose` with no sandbox reaches the endpoint's loopback.** The daemon
+  asks the agent to dial a port with `net.dial` (`(*Conn).DialNet` in
+  `internal/endpointconn`). The agent dials `127.0.0.1` and then `[::1]`, and
+  nothing else. A host name is never taken from the caller, so a server on another
+  machine on the endpoint's network is not reachable through a curio. Proof:
+  `TestCurioEndpointExposeServesHTTPThroughNetDial`,
+  `TestNetDialClosedPortIsRefused`, and `TestCurioEndpointSandboxNeverDialsNet`
+  (a sandboxed session never sends `net.dial`).
+- **`curios.expose` on a sandboxed session** reaches the container's loopback
+  through the runc relay, the same as a local `runc` session. See
+  [Curios on runc](sandbox.md#curios-on-runc). The relay dialer never uses
+  `net.dial` (`TestCurioRelayDialerNeverUsesNetDial`).
+- **A folder the endpoint refuses** (missing, or a link out of it) is a `404` or
+  a failed `curios.create`, not a lost machine. The agent serves the folder with
+  `curio.static`, and its errors come back as errors
+  (`TestCurioStaticRefusesLinksOutOfTheFolder`,
+  `TestRemoteStaticServesGetHeadRangeAndErrors`).
+- **Closing a curio's connection** flushes what was written, then sends the end of
+  the stream and resets it in the background within a few seconds
+  (`netCloseGrace` in `internal/endpointproto/netconn.go`). Reads after `Close`
+  are not promised. Proof: `TestNetConnSmallWriteThenCloseArrives`,
+  `TestNetConnAbandonedEndlessStreams`, `TestCurioStaticAbandonedRequestsLeaveNothing`.
+- **Reserved ports are refused here too**: the web chat's port, the curio range,
+  and the sandbox broker's port (see [Curios](curios.md#reserved-ports)).
+- **A dropped connection does not close the curio.** See
+  [Limits](curios.md#limits) for the 502 during a drop, the ten-minute
+  `endpoint_lost` close, and the idle behaviour.
+
+```python
+site = await curios.create(path="site", title="Report")  # the files stay on the endpoint
+print(site["url"])                                        # the link is on this computer
+```
+
+## Sandboxes left behind on an endpoint
+
+A sandboxed chat on an endpoint runs in a runc container there. Closing the
+chat, switching it back to this computer, or stopping the daemon removes the
+container. A daemon that crashes, or loses the machine, cannot, so yazi keeps
+a lease for every remote container: a file under the endpoint's sandbox
+state (`leases/<container id>`) whose modification time the daemon renews
+every minute while the chat holds the sandbox, and on every command or kernel
+start in it (`TouchLease` in `internal/sandbox/runc_backend.go`,
+`startLease` in `internal/sandbox/remote_backend.go`).
+
+The next sandbox start on that endpoint removes a container only when its
+lease is more than ten minutes old **and** nothing but the container's own
+init is running in it (`ReapLeased`); a container a live chat uses is never
+touched, whichever daemon or connection started it. The endpoint harness
+proves it on a real machine: `orphan_is_reaped` kills the daemon with a
+sandbox open and checks that the next start removes the leftover while the
+new chat works, and `two_sandboxes_at_once` checks that starting a third
+sandbox leaves two live ones alone (`TestReapLeasedNeedsAStaleLeaseAndAnIdleContainer` in
+`internal/sandbox/runc_reap_inits_test.go`).
 
 ## Troubleshooting
 
@@ -1150,5 +1566,56 @@ It is listed so you can start a session there without typing the path.
   `TestTwoSessionsSharePairingAndPostToolRefreshOnError`.
 - `internal/projectsync` - the two-way sync engine (`Open`, `Start`, `Flush`,
   `Finish`, `Resolve`, the persisted base); its tests cover push/pull,
-  conflicts, watch overflow and restart. `internal/endpointagent/watch*.go` and
+  conflicts, watch overflow and restart; the `guard_*_test.go` files cover
+  what is never deleted here (`guard.go`), `real_git_test.go` git in a copy.
+  What a sync never takes from the copy is in `incoming.go`, `incomingconfig.go`,
+  `incomingindex.go` and `leftout.go`, with `TestPull*`, `TestResolveTakes*`
+  and `TestWhatIsLeftOutIsToldOnce` in `incoming_test.go`, `disguise_test.go`
+  and `leftout_test.go` (the attack tests among them fail on the tree before
+  the change); `everyday_test.go` runs a day of ordinary git work in the copy
+  and nothing may be left out; the rule of which settings run something is
+  `internal/gitexec` (`TestRuns`); the notice's text is
+  `internal/app/sync_leftout.go` (`TestSyncLeftOutTextIsSafeToShow`). The
+  flows by which the copy's files reach this computer are the initial full
+  sync (`TestStartTakesNoProgramsOfTheCopy`), the ongoing pull, the conflict
+  copy (`TestResolveTakesNoProgramsOfTheCopy`), the final reconcile when the
+  chat goes back to this computer (`TestFinishTakesNoProgramsOfTheCopy`),
+  taking the copy's side in `Resolve` (`TestResolveChecksTheIndexItTakesFromTheCopy`,
+  `TestResolveTakesNoProgramsOfTheCopy`), and bring-back
+  (`internal/projectcopy/bringback_test.go`). All but bring-back go through
+  `vet`; bring-back refuses git's files. What a deletion may not take is
+  `keep.go` (`TestPullKeepsTheFilesARepositoryCannotLose`,
+  `TestRemovingTheGitDirectoryInTheCopyLeavesItHere`,
+  `TestGCPulledWithTheConnectionCutNeverLosesARefOrAnObject`); `MERGE_RR` and
+  the settings that name folders of this computer are in `conflicts.go`,
+  `incomingconfig.go` and `remotes_test.go`; `PrivateGitState`
+  (`internal/projectcopy/git.go`) keeps the rerere cache and `MERGE_RR` out of
+  copies (`TestPrivateGitStateIsNotSent`, `TestGitPrivateStateStaysOnThisComputer`);
+  `objects/info/alternates` and `http-alternates` are refused
+  (`TestPullRefusesAlternatesThatNameFolders`), and a submodule's `.git` pointer
+  goes only with its folder (`TestPullKeepsASubmodulePointerUnlessItsFolderGoes`).
+  `internal/endpointagent/watch*.go` and
   `internal/endpointconn/watch.go` - `fs.watch` change batches.
+- `internal/app/endpoint_browse.go` - `endpoint.browse`, its 30 s cache and its
+  refusal codes; `internal/app/endpoint_browse_test.go` -
+  `TestEndpointBrowseListsTheEndpointsDirectories`,
+  `TestEndpointBrowseReadsTheEndpointHomeNotTheLocalOne`,
+  `TestEndpointBrowseRefusalCodes`, `TestEndpointBrowseProgressIsReported`,
+  `TestEndpointBrowseCachesPerEndpointPathAndHidden`,
+  `TestEndpointBrowseCapsAtFiveHundred`, `TestEndpointBrowseBadRequests`.
+  `internal/app/session_create_endpoint_test.go` -
+  `TestSessionCreateWithRemoteCWDSkipsTheLocalStat`,
+  `TestSessionCreateWithEndpointSyncsTheProject`,
+  `TestSessionCreateEndpointRefusals`.
+- `internal/endpointagent/fs.go` + `internal/endpointproto/methods.go` -
+  `fs.list`'s `dirs_only` / `skip_hidden` options and the resolved path,
+  truncation, repo and link fields; `internal/endpointagent/fs_list_test.go` -
+  `TestFsListDirsOnly`.
+- `internal/remoteui/api_endpoint_browse.go` - the web bridge seat; tests
+  `TestAPIBridgeEndpointBrowseForwardsTheThreeFields`,
+  `TestAPIBridgeEndpointBrowseRefusesBeforeTheDaemon`,
+  `TestAPIBridgeEndpointBrowseCarriesTheDaemonRefusal`, and
+  `TestWebDaemonMethodsMatchTheBridge` for the allowlist derivation.
+- `.yazi/rig/e2e/e2e.py` - the `endpoint_folder_pick` cell: browse tulip, pick a
+  folder, start a chat there, check the turn runs in it with no sync, and the
+  listing timings in "Speed".
